@@ -1,0 +1,48 @@
+"""Escrituras en chats y notificaciones (probadas en vivo en un chat de pruebas): invitar,
+editar, fondo, burbuja y marcar notificaciones como leídas. Aquí se comprueba qué ruta y qué
+datos manda cada una."""
+
+import unittest
+
+from tests.ayudantes import modulo
+from zarpa.api._async.sub.chats import CommunityChatsModule
+from zarpa.api._async.sub.community import CommunityModule
+
+
+class PruebasChats(unittest.IsolatedAsyncioTestCase):
+    async def test_invitar(self):
+        chats = modulo(CommunityChatsModule, {})
+        await chats.invite_to_chat("c1", ["u1", "u2"])
+        metodo, ruta, datos = chats.req.llamadas[0]
+        self.assertEqual((metodo, ruta, datos["uids"]), ("POST", "/x123/s/chat/thread/c1/member/invite", ["u1", "u2"]))
+
+    async def test_editar_solo_manda_lo_que_cambia(self):
+        chats = modulo(CommunityChatsModule, {"thread": {"threadId": "c1", "title": "Nuevo"}})
+        chat = await chats.edit_chat("c1", title="Nuevo")
+        self.assertEqual(chat.chatId, "c1")
+        _, ruta, datos = chats.req.llamadas[0]
+        self.assertEqual(ruta, "/x123/s/chat/thread/c1")
+        self.assertEqual(sorted(datos), ["timestamp", "title"])
+        await chats.edit_chat("c1", content="Texto", icon="https://img/i.jpg")
+        self.assertEqual(sorted(chats.req.llamadas[1][2]), ["content", "icon", "timestamp"])
+
+    async def test_fondo_y_burbuja(self):
+        chats = modulo(CommunityChatsModule, {"thread": {"threadId": "c1"}})
+        await chats.set_chat_background("c1", "https://img/f.jpg")
+        await chats.apply_chat_bubble("c1", "b1")
+        (_, ruta1, datos1), (_, ruta2, datos2) = chats.req.llamadas
+        self.assertEqual(ruta1, "/x123/s/chat/thread/c1/member/yo/background")
+        self.assertEqual(datos1["media"], [100, "https://img/f.jpg", None])
+        self.assertEqual(ruta2, "/x123/s/chat/thread/apply-bubble")
+        self.assertEqual((datos2["bubbleId"], datos2["threadId"], datos2["applyToAll"]), ("b1", "c1", 0))
+
+
+class PruebasNotificaciones(unittest.IsolatedAsyncioTestCase):
+    async def test_marcar_leidas(self):
+        comunidad = modulo(CommunityModule, {})
+        await comunidad.mark_notifications_read()
+        self.assertEqual(comunidad.req.llamadas[0][:2], ("POST", "/x123/s/notification/checked"))
+
+
+if __name__ == "__main__":
+    unittest.main()

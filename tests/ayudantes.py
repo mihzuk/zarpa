@@ -15,6 +15,7 @@ class PeticionesFalsas:
     def __init__(self, respuesta=None):
         self.respuesta = respuesta if respuesta is not None else {"api:statuscode": 0}
         self.llamadas = []
+        self.userId = "yo"
 
     async def make_async_request(self, metodo, ruta, datos=None, **opciones):
         self.llamadas.append((metodo, ruta, datos))

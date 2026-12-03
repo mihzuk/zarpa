@@ -96,6 +96,13 @@ class CommunityModule(SyncBaseClass):
 		data = (self.req.make_request("GET", url)).json()
 		return Page(list(data.get("notificationList") or []), (data.get("paging") or {}).get("nextPageToken"))
 
+	def mark_notifications_read(self, comId: str | int | None = None) -> dict:
+		"""
+		Mark all the notifications of the account in the community as read (tested live).
+		"""
+		data = {"timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/notification/checked", data)).json()
+
 	def get_avatar_frames(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
 		"""
 		The avatar frames the account has (tested live).
