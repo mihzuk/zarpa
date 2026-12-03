@@ -1,0 +1,51 @@
+name: Versiones
+
+#con cada push a main, release-please lee los commits (feat:, fix:...) y mantiene abierto un pull
+#request «chore: versión X.Y.Z» con el CHANGELOG. Al fusionarlo crea la etiqueta vX.Y.Z y la
+#Release de GitHub y, si está activado, publica esa versión en PyPI.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  versiones:
+    name: Preparar la próxima versión
+    runs-on: ubuntu-latest
+    outputs:
+      publicada: ${{ steps.release.outputs.release_created }}
+      etiqueta: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  #PyPI con Trusted Publishing: sin tokens guardados. Se activa poniendo la variable del
+  #repositorio PUBLICAR_PYPI=si cuando el proyecto ya esté dado de alta en PyPI.
+  #Va aquí y no en otro workflow porque las Releases que crea Actions no lanzan otros workflows
+  pypi:
+    name: Publicar en PyPI
+    needs: versiones
+    if: needs.versiones.outputs.publicada == 'true' && vars.PUBLICAR_PYPI == 'si'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/zarpabot
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.versiones.outputs.etiqueta }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install build
+      - run: python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1

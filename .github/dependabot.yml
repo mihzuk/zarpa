@@ -1,0 +1,22 @@
+#dependabot avisa con un pull request cuando hay versiones nuevas. Sus commits empiezan por ci:
+#(no publican versión) y llevan la etiqueta dependencias
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [dependencias]
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    labels: [dependencias]
+    commit-message:
+      prefix: ci
+    groups:
+      librerias:
+        patterns: ["*"]

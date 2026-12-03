@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "c665793051ff243be4af82351b2d39ebb27e5a93",
+  "include-v-in-tag": true,
+  "include-component-in-tag": false,
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "pull-request-header": "Próxima versión de zarpabot. Al fusionar este pull request se publica con estas novedades.",
+  "pull-request-footer": "Historial completo en [CHANGELOG.md](https://github.com/mihzuk/zarpabot/blob/main/CHANGELOG.md).",
+  "packages": {
+    ".": {
+      "release-type": "python",
+      "package-name": "zarpabot",
+      "changelog-path": "CHANGELOG.md",
+      "pull-request-title-pattern": "chore: versión ${version}",
+      "changelog-sections": [
+        {
+          "type": "feat",
+          "section": "Novedades"
+        },
+        {
+          "type": "fix",
+          "section": "Arreglos"
+        },
+        {
+          "type": "perf",
+          "section": "Más rápido"
+        },
+        {
+          "type": "revert",
+          "section": "Deshecho"
+        },
+        {
+          "type": "docs",
+          "section": "Documentación",
+          "hidden": true
+        },
+        {
+          "type": "refactor",
+          "section": "Por dentro",
+          "hidden": true
+        },
+        {
+          "type": "test",
+          "section": "Pruebas",
+          "hidden": true
+        },
+        {
+          "type": "ci",
+          "section": "Automatización",
+          "hidden": true
+        },
+        {
+          "type": "chore",
+          "section": "Mantenimiento",
+          "hidden": true
+        }
+      ]
+    }
+  }
+}
