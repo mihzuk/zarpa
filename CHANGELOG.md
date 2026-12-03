@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/mihzuk/zarpa/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+
+### Novedades
+
+* tipos completos: py.typed y mypy en el CI ([fb0b10f](https://github.com/mihzuk/zarpa/commit/fb0b10faf9e0d780e8876fb4c6e3347210969f53)), closes [#12](https://github.com/mihzuk/zarpa/issues/12)
+
+
+### Arreglos
+
+* los eventos de escribiendo y grabando llegan a sus manejadores ([ca6e31b](https://github.com/mihzuk/zarpa/commit/ca6e31b2a7a0a5e2bd9d6b1158c1fe717860adfe))
+* upload_media acepta bytes en todos los clientes y el cliente síncrono entra y sale de chats ([92994e1](https://github.com/mihzuk/zarpa/commit/92994e1ed22d0297400742ec83de8acc8c3e6a4d))
+
 ## [0.2.0](https://github.com/mihzuk/zarpa/compare/v0.1.1...v0.2.0) (2026-12-03)
 
 
