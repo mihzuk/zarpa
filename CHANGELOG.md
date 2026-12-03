@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/mihzuk/zarpa/compare/v0.1.0...v0.1.1) (2026-12-03)
+
+
+### Arreglos
+
+* el mensaje enviado trae su messageId ([210a60d](https://github.com/mihzuk/zarpa/commit/210a60d76b081b5e445600a8f1748cf56686db1d))
+
 ## 0.1.0 (2026-12-03)
 
 
