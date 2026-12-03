@@ -1,6 +1,18 @@
+#GENERADO por herramientas/sincrono.py desde zarpa/api/_async/sub/chats.py: no lo edites a mano;
+#cambia el asíncrono y vuelve a generar.
 from __future__ import annotations
 from zarpa.api.base import SyncBaseClass
 from zarpa.objects import args, resp
+from zarpa import args
+from zarpa.utils.generators import b64encode
+
+
+from typing import Any, BinaryIO
+from mimetypes import guess_type
+from time import time
+from urllib.parse import quote
+
+from zarpa.utils.pagination import Page
 
 
 class CommunityChatsModule(SyncBaseClass):
@@ -22,7 +34,54 @@ class CommunityChatsModule(SyncBaseClass):
 			mentions = [{"uid": mention_uid} for mention_uid in mentionUserIds]
 			data["extensions"] = {"mentionedArray": mentions}
 
-		return resp.Message(self.req.make_request("POST",  f"/x{self.comId}/s/chat/thread/{chatId}/message", data).json())
+		return resp.Message((self.req.make_request("POST",  f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
+
+
+
+	def send_sticker(self, chatId: str, stickerId: str) -> resp.Message:
+
+		data = {
+		"type": args.MessageTypes.Sticker,
+		#"clientRefId": clientrefid(),
+		"uid": self.userId,
+		"stickerId": stickerId
+		}
+
+		return resp.Message((self.req.make_request("POST",  f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
+
+	def send_media(self, chatId: str, file: BinaryIO, fileType: str | None = None, mediaUhqEnabled: bool = False) -> resp.Message:
+		
+		if fileType is None:
+			fileType = guess_type(file.name)[0]
+
+		data = {
+			"type": args.MessageTypes.Text,
+			"content": None,
+			#"clientRefId": clientrefid(),
+			"attachedObject": None,
+			"mediaUploadValueContentType": fileType,
+			"uid": self.userId
+			}
+
+
+		data["mediaUploadValue"] = b64encode(file.read()).decode()
+		if fileType == args.UploadType.audio:
+			data["type"] =  args.MessageTypes.Voice
+			data["mediaType"] = 110
+		elif fileType in [
+			args.UploadType.gif,
+			args.UploadType.image_jpeg,
+			args.UploadType.image_jpg,
+			args.UploadType.image_png]:
+			data["mediaUhqEnabled"] = mediaUhqEnabled
+			data["mediaType"] = 100
+
+		return resp.Message((self.req.make_request("POST",  f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
+
+
+
+
+
 
 
 	def join_chat(self, chatId: str) -> resp.BaseObject:
@@ -32,7 +91,7 @@ class CommunityChatsModule(SyncBaseClass):
 		**Parameters**
 		- chatId : ID of the Chat.
 		"""
-		return resp.BaseObject(self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}", headers={"Content-Type": "application/x-www-form-urlencoded"}).json())
+		return resp.BaseObject((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}", headers={"Content-Type": "application/x-www-form-urlencoded"})).json())
 
 	def leave_chat(self, chatId: str) -> resp.BaseObject:
 		"""
@@ -41,4 +100,214 @@ class CommunityChatsModule(SyncBaseClass):
 		**Parameters**
 		- chatId : ID of the Chat.
 		"""
-		return resp.BaseObject(self.req.make_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}", headers={"Content-Type": "application/x-www-form-urlencoded"}).json())
+		return resp.BaseObject((self.req.make_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}", headers={"Content-Type": "application/x-www-form-urlencoded"})).json())
+
+
+
+	def add_co_hosts(self, chatId: str, coHosts: list, comId: str | int | None = None):
+		"""
+		Add assistants to chat
+
+		**Parameters**
+		- chatId : id of the chat
+		- coHosts : user id's
+		"""
+		data = {
+			"uidList": coHosts
+		}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host", data)).json()
+
+	def delete_co_host(self, chatId: str, userId: str, comId: str | int | None = None):
+		"""
+		Remove co-host from chat
+		**Parameters**:
+		- chatId: id of the chat 
+		- userId: id of the user 
+		"""
+		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/chat/thread/{chatId}/co-host/{userId}")).json()
+
+
+	def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None):
+		"""
+		transfer host from chat
+
+		**Parameters**:
+		- chatId: id of the chat 
+		- userIds: id of the user's
+		"""
+		data = {"uidList": userIds }
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/transfer-organizer", data)).json()
+
+	def accept_host(self, chatId: str, requestId: str, comId: str | int | None = None):
+		"""
+		Accepting host in chat.
+
+		**Parameters**:
+		- chatId: id of the chat 
+		- requestId: host transfer request ID
+		"""
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/transfer-organizer/{requestId}/accept")).json()
+
+	def kick(self, userId: str, chatId: str, allowRejoin: bool = True, comId: str | int | None = None):
+		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/member/{userId}?allowRejoin={int(allowRejoin)}")).json()
+
+
+	def delete_chat(self, chatId: str):
+		"""
+		Delete a Chat.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		"""
+		return (self.req.make_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}")).json()
+
+
+
+	def get_my_chats(self, start: int = 0, size: int = 25) -> list[resp.Chat]:
+		"""
+		List of Chats the account is in.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+
+		"""
+		result = ((self.req.make_request("GET", f"/x{self.comId}/s/chat/thread?type=joined-me&start={start}&size={size}")).json())["threadList"]
+		return [resp.Chat(x) for x in result]
+
+
+	def get_chat(self, chatId: str) -> resp.Chat:
+		"""
+		Get the Chat Object from an Chat ID.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		"""
+		return resp.Chat((self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}")).json())
+
+	def get_chat_users(self, chatId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Getting users in chat. 
+
+		**Parameters**:
+		- chatId : ID of the Chat.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		result = ((self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/member?cv=1.2&type=default&start={start}&size={size}")).json())["memberList"]
+		return [resp.UserProfile(x) for x in result]
+
+	def get_chat_messages(self, chatId: str, size: int = 25, pageToken: str | None = None) -> list[resp.Message]:
+		"""
+		The last messages of a chat, from newest to oldest. Deleted messages show up as
+		type 100 without content (the server does not send an event when a message is deleted).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- size : Size of the list.
+		- pageToken : To ask for older messages (see ``get_chat_messages_page``).
+		"""
+		return (self.get_chat_messages_page(chatId, size, pageToken)).items
+
+	def get_chat_messages_page(self, chatId: str, size: int = 25, pageToken: str | None = None) -> Page[resp.Message]:
+		"""
+		A page of messages of a chat, with the token of the next (older) page. To go through
+		the whole history: ``paginate(sub.get_chat_messages_page, chatId, size=100)``.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- size : Size of the page.
+		- pageToken : The ``next_page_token`` of the previous page (None: the newest).
+		"""
+		url = f"/x{self.comId}/s/chat/thread/{chatId}/message?v=2&pagingType=t&size={size}"
+		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
+		data = (self.req.make_request("GET", url)).json()
+		return Page([resp.Message(x) for x in data.get("messageList") or []], (data.get("paging") or {}).get("nextPageToken"))
+
+	def send_voice(self, chatId: str, audio: bytes, replyId: str | None = None) -> resp.Message:
+		"""
+		A voice note, like the ones recorded in the app.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- audio : AAC audio in ADTS (what the app records), as bytes.
+		- replyId : ID of the message to reply to.
+		"""
+		data = {
+			"type": args.MessageTypes.Voice,
+			"content": None,
+			"attachedObject": None,
+			"mediaType": 110,
+			"mediaUploadValueContentType": args.UploadType.audio,
+			"mediaUploadValue": b64encode(audio).decode(),
+			"uid": self.userId,
+		}
+		if replyId: data["replyMessageId"] = replyId
+		return resp.Message((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
+
+	def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list | None = None, contentType: str = "image/jpeg") -> resp.Message:
+		"""
+		An image and a text in the same message.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- image : The image (bytes).
+		- message : Text under the image.
+		- replyId : ID of the message to reply to.
+		- mentionUserIds : IDs of the mentioned users.
+		- contentType : "image/jpeg", "image/png" or "image/gif".
+		"""
+		data: dict[str, Any] = {
+			"type": args.MessageTypes.Text,
+			"content": message,
+			"mediaType": 100,
+			"mediaUploadValue": b64encode(image).decode(),
+			"mediaUploadValueContentType": contentType,
+			"attachedObject": None,
+		}
+		if replyId: data["replyMessageId"] = replyId
+		if mentionUserIds: data["extensions"] = {"mentionedArray": [{"uid": uid} for uid in mentionUserIds]}
+		return resp.Message((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
+
+	def delete_message(self, chatId: str, messageId: str, asStaff: bool = False, reason: str | None = None) -> dict:
+		"""
+		Delete a message. With asStaff, the message of anyone (curator or leader only),
+		and the reason stays in the moderation log.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the Message.
+		- asStaff : Delete it as staff.
+		- reason : Reason (only with asStaff).
+		"""
+		if not asStaff:
+			return (self.req.make_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}")).json()
+		data = {"adminOpName": 102, "adminOpNote": {"content": reason}, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/admin", data)).json()
+
+	def start_chat(self, userIds: list[str], message: str, chatType: int = 0) -> resp.Chat:
+		"""
+		Start a chat with someone, with a first message (0: private chat).
+
+		**Parameters**
+		- userIds : IDs of the invited users.
+		- message : The first message.
+		- chatType : 0 private, 1 group, 2 public.
+		"""
+		data = {"type": chatType, "inviteeUids": userIds, "title": None, "content": None,
+				"initialMessageContent": message, "timestamp": int(time() * 1000)}
+		return resp.Chat(((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread", data)).json()).get("thread", {}))
+
+	def set_view_only(self, chatId: str, enabled: bool = True) -> dict:
+		"""
+		Turn read-only mode of a chat on or off (only the host and co-hosts can write).
+		The account has to be the host or a co-host of the chat: being curator or leader
+		is not enough (the server answers ActionNotAllowed).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- enabled : True to turn it on, False to turn it off.
+		"""
+		data = {"timestamp": int(time() * 1000)}
+		action = "enable" if enabled else "disable"
+		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/view-only/{action}", data)).json()

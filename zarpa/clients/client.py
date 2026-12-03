@@ -22,6 +22,9 @@ class Client(
 	Socket,
 	AuthModule,
 	GlobalChatsModule,
+	AltTeamModule,
+	GlobalCommunitiesModule,
+	GlobalUsersModule
 	):
 
 	state: ThreadSafeState

@@ -14,9 +14,15 @@ python -m venv .venv
 ## Antes de abrir un pull request
 
 ```bash
+python herramientas/sincrono.py
 python -m unittest discover -s tests -t .
 ruff check .
+mypy
 ```
+
+- **Solo la API asíncrona se escribe a mano.** La síncrona (`zarpa/api/_sync`) se genera desde
+  `zarpa/api/_async` con `python herramientas/sincrono.py`: cambia el asíncrono, genera y sube los
+  dos. Una prueba falla si lo generado no está al día.
 
 - **Pruebas sin red.** Las pruebas no se conectan a AltAmino: usan los dobles de `tests/ayudantes.py`, que apuntan cada petición (método, ruta y datos) y devuelven lo que se les diga. Cada función nueva de la API lleva una prueba que compruebe su ruta y sus datos.
 - **Probado en vivo.** Si añades o cambias una petición, pruébala contra AltAmino y dilo en el pull request («probado en vivo»). Nunca pegues correos, contraseñas, SID ni Device IDs.

@@ -1,0 +1,81 @@
+#GENERADO por herramientas/sincrono.py desde zarpa/api/_async/sub/community.py: no lo edites a mano;
+#cambia el asíncrono y vuelve a generar.
+from __future__ import annotations
+from zarpa.api.base import SyncBaseClass
+from zarpa.objects import args, resp
+from zarpa import exceptions
+
+from time import time
+from typing import IO
+
+from zarpa.utils.media import read_media
+
+
+class CommunityModule(SyncBaseClass):
+	comId: str | int | None
+
+	def upload_media(self, file: bytes | IO, fileType: str | None = None) -> resp.MediaObject:
+		"""
+		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``
+		(for example, for ``post_blog(images=[...])``).
+
+		**Parameters**
+		- file : The bytes, or a file opened in binary mode.
+		- fileType : image/jpeg, image/png, image/gif, audio/aac. Required with bytes.
+		"""
+		content, fileType = read_media(file, fileType)
+		return resp.MediaObject((self.req.make_request("POST", "/g/s/media/upload", content, headers={"Content-Type": fileType})).json())
+
+	def check_in(self, timezone: int = 0, comId: str | int | None = None) -> dict:
+		"""
+		Daily check-in in the community, like the button in the app.
+
+		**Parameters**
+		- timezone : Difference with UTC in minutes (for example -300 for UTC-5).
+		"""
+		data = {"timezone": timezone, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/check-in", data)).json()
+
+	def play_lottery(self, timezone: int = 0, comId: str | int | None = None) -> dict:
+		"""
+		Play the check-in lottery (once a day). The prize is in ``lotteryLog.awardValue``.
+
+		**Parameters**
+		- timezone : Difference with UTC in minutes.
+		"""
+		data = {"timezone": timezone, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/check-in/lottery", data)).json()
+
+	def get_leaderboard(self, type: int = args.LeaderboardTypes.Day, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.UserProfile]:
+		"""
+		Community leaderboard.
+
+		**Parameters**
+		- type : ``args.LeaderboardTypes`` (Day, Week, Reputation, Check, Quiz).
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		if type not in args.LeaderboardTypes.all: raise exceptions.WrongType(type)
+		result = ((self.req.make_request("GET", f"/x{comId or self.comId}/s/community/leaderboard?rankingType={type}&start={start}&size={size}")).json())["userProfileList"]
+		return [resp.UserProfile(x) for x in result]
+
+	def get_notices(self, status: int = 1, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+		"""
+		Staff notices for the account (for example an invitation to become curator or leader).
+
+		**Parameters**
+		- status : 1 for the pending ones.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{comId or self.comId}/s/notice?type=usersV2&status={status}&start={start}&size={size}")).json())["noticeList"]
+
+	def accept_notice(self, noticeId: str, comId: str | int | None = None) -> dict:
+		"""
+		Accept a notice, like the "Accept" button (for example a curator invitation).
+		The server only accepts it with an empty form body.
+
+		**Parameters**
+		- noticeId : ID of the notice (from ``get_notices``).
+		"""
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/notice/{noticeId}/accept", headers={"Content-Type": "application/x-www-form-urlencoded"})).json()

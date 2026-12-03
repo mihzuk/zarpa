@@ -31,16 +31,17 @@ class PruebasSubClient(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(media.mediaValue, "https://img/1.png")
         self.assertEqual(req.llamadas, [("POST", "/g/s/media/upload", b"png")])
 
-    def test_el_subclient_sincrono_usa_el_del_cliente(self):
-        subidas = []
-        cliente = SimpleNamespace(req=PeticionesSincronas(), upload_media=lambda archivo, tipo=None: subidas.append((archivo, tipo)))
-        SubClient(cliente, comId=123).upload_media(b"png", "image/png")
-        self.assertEqual(subidas, [(b"png", "image/png")])
+    def test_el_subclient_sincrono_sube_bytes(self):
+        req = PeticionesSincronas()
+        SubClient(SimpleNamespace(req=req), comId=123).upload_media(b"png", "image/png")
+        metodo, ruta, datos, opciones = req.llamadas[0]
+        self.assertEqual((metodo, ruta, datos), ("POST", "/g/s/media/upload", b"png"))
+        self.assertEqual(opciones["headers"], {"Content-Type": "image/png"})
 
     def test_entrar_y_salir_de_un_chat_en_sincrono(self):
         #antes pasaba un argumento que no existe (content_type) y fallaba siempre
         req = PeticionesSincronas()
-        sub = SubClient(SimpleNamespace(req=req, upload_media=None), comId=123)
+        sub = SubClient(SimpleNamespace(req=req), comId=123)
         sub.join_chat("c1")
         sub.leave_chat("c1")
         self.assertEqual([(m, r) for m, r, _, _ in req.llamadas],

@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import inspect
 from asyncio import sleep
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from time import sleep as sleep_sync
 from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
@@ -68,10 +69,7 @@ async def paginate(
 		print(message.content)
 	```
 	"""
-	parameters = inspect.signature(func).parameters
-	by_token = "pageToken" in parameters
-	if not by_token and "start" not in parameters:
-		raise TypeError(f"{getattr(func, '__name__', func)} has neither start nor pageToken: it cannot be paginated")
+	by_token = _by_token(func)
 
 	given = 0
 	start = 0
@@ -101,3 +99,59 @@ async def paginate(
 			seen_tokens.add(token)
 		elif len(items) < size:
 			return
+
+
+def paginate_sync(
+	func: Callable[..., Any],
+	*args: Any,
+	size: int = 25,
+	limit: int | None = None,
+	delay: float = 0,
+	**kwargs: Any,
+) -> Iterator[Any]:
+	"""
+	The same as ``paginate``, for the synchronous client (``for`` instead of ``async for``).
+
+	```python
+	for user in paginate_sync(sub.get_all_users, size=100, limit=500):
+		print(user.nickname)
+	```
+	"""
+	by_token = _by_token(func)
+	given = 0
+	start = 0
+	token: str | None = None
+	seen_tokens: set[str] = set()
+	for number in range(MAX_PAGES):
+		if number and delay:
+			sleep_sync(delay)
+		if by_token:
+			page = func(*args, size=size, pageToken=token, **kwargs)
+			items = list(page.items)
+			token = page.next_page_token
+		else:
+			items = list(func(*args, start=start, size=size, **kwargs))
+			start += len(items)
+		for item in items:
+			if limit is not None and given >= limit:
+				return
+			yield item
+			given += 1
+		if not items or (limit is not None and given >= limit):
+			return
+		if by_token:
+			if not token or token in seen_tokens:
+				return
+			seen_tokens.add(token)
+		elif len(items) < size:
+			return
+
+
+def _by_token(func: Callable[..., Any]) -> bool:
+	"""True si la función pagina por token; False si por posición. Si no pagina, TypeError."""
+	parameters = inspect.signature(func).parameters
+	if "pageToken" in parameters:
+		return True
+	if "start" in parameters:
+		return False
+	raise TypeError(f"{getattr(func, '__name__', func)} has neither start nor pageToken: it cannot be paginated")
