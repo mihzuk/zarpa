@@ -309,3 +309,54 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"timestamp": int(time() * 1000)}
 		action = "enable" if enabled else "disable"
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/view-only/{action}", data)).json()
+
+	async def invite_to_chat(self, chatId: str, userIds: list[str]) -> dict:
+		"""
+		Invite users to a chat; they get the invitation like from the app (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- userIds : IDs of the users to invite.
+		"""
+		data = {"uids": userIds, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/invite", data)).json()
+
+	async def edit_chat(self, chatId: str, title: str | None = None, content: str | None = None, icon: str | None = None) -> resp.Chat:
+		"""
+		Change the name, the description or the icon of a chat; what is None is left as it is
+		(tested live). The account has to be the host or a co-host.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- title : The new name.
+		- content : The new description.
+		- icon : Link of the new icon (the ``mediaValue`` that ``upload_media`` gives).
+		"""
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
+		if title is not None: data["title"] = title
+		if content is not None: data["content"] = content
+		if icon is not None: data["icon"] = icon
+		return resp.Chat((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}", data)).json()).get("thread", {}))
+
+	async def set_chat_background(self, chatId: str, image: str) -> resp.Chat:
+		"""
+		Change the background of a chat (tested live). The account has to be the host or a co-host.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- image : Link of the image (the ``mediaValue`` that ``upload_media`` gives).
+		"""
+		data = {"media": [100, image, None], "timestamp": int(time() * 1000)}
+		return resp.Chat((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}/background", data)).json()).get("thread", {}))
+
+	async def apply_chat_bubble(self, chatId: str, bubbleId: str) -> dict:
+		"""
+		Use one of the account's chat bubbles in a chat (tested live). The bubbles are in
+		``get_chat_bubbles``.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- bubbleId : ID of the bubble.
+		"""
+		data = {"bubbleId": bubbleId, "applyToAll": 0, "threadId": chatId, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/apply-bubble", data)).json()

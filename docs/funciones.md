@@ -61,6 +61,10 @@ Los chats fuera de las comunidades (los de la portada global).
 | `join_chat` / `leave_chat` / `delete_chat` | Entrar, salir o borrar un chat. |
 | `kick` | Echar a alguien de un chat (como anfitrión). |
 | `set_view_only` | Poner o quitar el modo solo lectura. |
+| `invite_to_chat` | Invitar a alguien a un chat. |
+| `edit_chat` | Cambiar el nombre, la descripción o el icono de un chat. |
+| `set_chat_background` | Cambiar el fondo de un chat. |
+| `apply_chat_bubble` | Usar una de tus burbujas en un chat. |
 | `add_co_hosts` / `delete_co_host` | Añadir o quitar coanfitriones. |
 | `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
 
@@ -99,6 +103,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_leaderboard` | El ranking (día, semana, reputación...). |
 | `get_notices` / `accept_notice` | Los avisos del staff para la cuenta y aceptarlos (por ejemplo, ser curador). |
 | `get_notifications_page` | Las notificaciones de la cuenta (me gusta, comentarios, seguidores...), por páginas. |
+| `mark_notifications_read` | Marcar todas las notificaciones como leídas. |
 | `get_avatar_frames` / `get_chat_bubbles` / `get_sticker_collections` | Los marcos, burbujas y stickers que tiene la cuenta. |
 | `upload_media` | Igual que en el cliente: subir una imagen o un audio. |
 
