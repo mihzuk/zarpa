@@ -360,3 +360,14 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		data = {"bubbleId": bubbleId, "applyToAll": 0, "threadId": chatId, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/apply-bubble", data)).json()
+
+	async def get_public_chats(self, start: int = 0, size: int = 25) -> list[resp.Chat]:
+		"""
+		The public chats of the community, also the ones the account is not in (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread?type=public-all&filterType=recommended&start={start}&size={size}")).json()).get("threadList") or []
+		return [resp.Chat(x) for x in result]

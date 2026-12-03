@@ -37,3 +37,23 @@ class GlobalUsersModule(SyncBaseClass):
 		The coins of the account (the wallet is global, not per community).
 		"""
 		return resp.WalletInfo((self.req.make_request("GET", "/g/s/wallet")).json())
+
+	def get_global_user_info(self, userId: str) -> resp.UserProfile:
+		"""
+		The global profile of a user, the one outside the communities (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		"""
+		return resp.UserProfile(((self.req.make_request("GET", f"/g/s/user-profile/{userId}")).json()).get("userProfile") or {})
+
+	def get_coin_history(self, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The coin movements of the account: ``changedCoins``, ``totalCoins``, ``sourceType``
+		and ``createdTime`` (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/g/s/wallet/coin/history?start={start}&size={size}")).json()).get("coinHistoryList") or []
