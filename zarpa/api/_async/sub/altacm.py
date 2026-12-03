@@ -41,16 +41,16 @@ class AltACMModule(AsyncBaseClass):
 
 	async def edit_community(
 		self,
-		name: str = None,
-		tagline: str = None,
-		aminoId: str = None,
-		description: str = None,
-		guidelines: str = None,
-		icon: str = None,
-		coverUrl: str = None,
-		themeUrl: str = None,
-		themeColor: str = None,
-		themeRevision: int = None,
+		name: str | None = None,
+		tagline: str | None = None,
+		aminoId: str | None = None,
+		description: str | None = None,
+		guidelines: str | None = None,
+		icon: str | None = None,
+		coverUrl: str | None = None,
+		themeUrl: str | None = None,
+		themeColor: str | None = None,
+		themeRevision: int | None = None,
 	) -> dict:
 		data = {
 			k: v for k, v in {

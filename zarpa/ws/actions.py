@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Any
 from zarpa import exceptions
 from zarpa.utils.generators import WSIdGenerator
 
@@ -57,7 +58,7 @@ class SocketActions:
 
 
 	def _chat_action(self, action: str, chatId: str, comId: int | None) -> dict:
-		data = {
+		data: dict[str, Any] = {
 			"actions": [action],
 			"threadId": chatId,
 			"target": f"ndc://x{comId or 0}/chat-thread/{chatId}",

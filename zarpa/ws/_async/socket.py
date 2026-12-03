@@ -34,9 +34,9 @@ class Socket(MessageHandler, SocketActions):
 	sid: str | None
 	language: str
 
-	proxy: ProxyConfig | ProxyPool
+	proxy: ProxyConfig | ProxyPool | None
 
-	connection: ClientWebSocketResponse = None
+	connection: ClientWebSocketResponse | None = None
 
 	def __init__(self):
 		self.task_receiver = None

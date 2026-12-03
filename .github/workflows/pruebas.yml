@@ -26,6 +26,17 @@ jobs:
       - run: pip install ruff
       - run: ruff check .
 
+  tipos:
+    name: Revisar tipos (mypy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e . mypy types-aiofiles types-colorama
+      - run: mypy
+
   pruebas:
     name: Pruebas (Python ${{ matrix.python }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -61,6 +72,8 @@ jobs:
           python -m venv /tmp/limpio
           /tmp/limpio/bin/pip install dist/*.whl
           cd /tmp && /tmp/limpio/bin/python -c "import zarpa; print(zarpa.__version__)"
+          #con su marca de tipos, para que mypy los vea en los proyectos que la usan
+          /tmp/limpio/bin/python -c "import importlib.resources as r; assert r.files('zarpa').joinpath('py.typed').is_file()"
 
   seguridad:
     name: Seguridad de las dependencias (pip-audit)

@@ -21,6 +21,5 @@ class SubClient(
 		#elif aminoId:
 		#	link = f"http://altamino.top/c/{aminoId}"
 		#	self.comId = await client.get_from_link(link).comId
-		self.upload_media = client.upload_media
 
 

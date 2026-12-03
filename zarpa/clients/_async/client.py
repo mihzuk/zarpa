@@ -17,6 +17,7 @@ from typing import IO
 from _io import BufferedReader
 from aiofiles.threadpool.binary import AsyncBufferedReader
 from mimetypes import guess_type
+from zarpa.utils.media import read_media
 
 class Client(
 	Socket,
@@ -33,6 +34,10 @@ class Client(
 	@property
 	def proxy(self) -> ProxyConfig | ProxyPool | None:
 		return self.req.proxy
+
+	@proxy.setter
+	def proxy(self, proxy: ProxyConfig | ProxyPool | None) -> None:
+		self.req.proxy = proxy
 
 
 	def set_proxy(self, proxy: ProxyConfig | ProxyPool | None):
@@ -91,24 +96,17 @@ class Client(
 
 
 
-	async def upload_media(self, file: IO | BufferedReader | AsyncBufferedReader, fileType: str | None = None) -> respObject.MediaObject:
+	async def upload_media(self, file: bytes | IO | BufferedReader | AsyncBufferedReader, fileType: str | None = None) -> respObject.MediaObject:
 		"""
-        Upload file to the amino servers.
+		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``.
 
-        **Parameters**
-        - file : File to be uploaded.
-		- fileType : image/jpg, image/png ... or None
+		**Parameters**
+		- file : The bytes, or a file opened in binary mode (also with aiofiles).
+		- fileType : image/jpeg, image/png, image/gif, audio/aac. Required with bytes; with a file, guessed from its name.
 		"""
-		if isinstance(file, (BufferedReader, IO)):
-			file_name = file.name
-			file_content = file.read()
-		elif isinstance(file, AsyncBufferedReader):
-			file_name = file.name
-			file_content = await file.read()
-		else: raise exceptions.UnsupportedArgumentType(f"file: {type(file)}")
-
-		
-		if fileType is None:
-			fileType = guess_type(file_name)[0]
-		if fileType not in args.UploadType.all: raise exceptions.SpecifyType(fileType)
-		return respObject.MediaObject(await (await self.req.make_async_request("POST", "/g/s/media/upload", file_content, headers={"Content-Type":fileType})).json())
+		if isinstance(file, AsyncBufferedReader):
+			name = file.name if isinstance(file.name, str) else None
+			file = await file.read()
+			if fileType is None and name: fileType = guess_type(name)[0]
+		content, fileType = read_media(file, fileType)
+		return respObject.MediaObject(await (await self.req.make_async_request("POST", "/g/s/media/upload", content, headers={"Content-Type": fileType})).json())
