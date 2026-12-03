@@ -8,6 +8,9 @@ from zarpa.utils.generators import b64encode
 from typing import Any, BinaryIO
 from mimetypes import guess_type
 from time import time
+from urllib.parse import quote
+
+from zarpa.utils.pagination import Page
 
 
 class CommunityChatsModule(AsyncBaseClass):
@@ -192,7 +195,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/member?cv=1.2&type=default&start={start}&size={size}")).json())["memberList"]
 		return [resp.UserProfile(x) for x in result]
 
-	async def get_chat_messages(self, chatId: str, size: int = 25) -> list[resp.Message]:
+	async def get_chat_messages(self, chatId: str, size: int = 25, pageToken: str | None = None) -> list[resp.Message]:
 		"""
 		The last messages of a chat, from newest to oldest. Deleted messages show up as
 		type 100 without content (the server does not send an event when a message is deleted).
@@ -200,9 +203,24 @@ class CommunityChatsModule(AsyncBaseClass):
 		**Parameters**
 		- chatId : ID of the Chat.
 		- size : Size of the list.
+		- pageToken : To ask for older messages (see ``get_chat_messages_page``).
 		"""
-		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/message?v=2&pagingType=t&size={size}")).json())["messageList"]
-		return [resp.Message(x) for x in result]
+		return (await self.get_chat_messages_page(chatId, size, pageToken)).items
+
+	async def get_chat_messages_page(self, chatId: str, size: int = 25, pageToken: str | None = None) -> Page[resp.Message]:
+		"""
+		A page of messages of a chat, with the token of the next (older) page. To go through
+		the whole history: ``paginate(sub.get_chat_messages_page, chatId, size=100)``.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- size : Size of the page.
+		- pageToken : The ``next_page_token`` of the previous page (None: the newest).
+		"""
+		url = f"/x{self.comId}/s/chat/thread/{chatId}/message?v=2&pagingType=t&size={size}"
+		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
+		data = await (await self.req.make_async_request("GET", url)).json()
+		return Page([resp.Message(x) for x in data.get("messageList") or []], (data.get("paging") or {}).get("nextPageToken"))
 
 	async def send_voice(self, chatId: str, audio: bytes, replyId: str | None = None) -> resp.Message:
 		"""

@@ -54,6 +54,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `send_voice` | Una nota de voz (AAC en bytes). |
 | `send_sticker` / `send_media` | Un sticker o un archivo abierto. |
 | `get_chat_messages` | Los últimos mensajes de un chat (los borrados salen con otro tipo y sin texto). |
+| `get_chat_messages_page` | Una página de mensajes con el token de la siguiente, para recorrer el historial. |
 | `delete_message` | Borrar un mensaje: el tuyo, o el de cualquiera con `asStaff=True` y un motivo. |
 | `get_my_chats` / `get_chat` / `get_chat_users` | Los chats de la cuenta, uno concreto y sus miembros. |
 | `start_chat` | Empezar un chat con alguien (privado por defecto). |
@@ -72,6 +73,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `delete_blog` / `delete_wiki` | Borrar un blog o una wiki. |
 | `get_blog_info` | Un blog por su ID. |
 | `get_recent_blogs` / `get_featured_blogs` | Lo último publicado y lo destacado. |
+| `get_recent_blogs_page` | Una página de lo último publicado, con el token de la siguiente. |
 | `get_user_blogs` | Las publicaciones de una persona. |
 | `like_blog` / `unlike_blog` | Dar o quitar el me gusta. |
 
@@ -117,6 +119,26 @@ Los chats fuera de las comunidades (los de la portada global).
 |---|---|
 | `create_community` / `edit_community` / `delete_community` | Crear, cambiar o borrar una comunidad. |
 | `promote_user` / `unpromote_user` | Dar o quitar un rango del staff. |
+
+## Listas largas
+
+Las funciones de listas dan una página (25 por defecto). Para recorrer una lista entera, usa
+`paginate`: sirve con las que tienen `start` y `size` (miembros, chats, ranking, búsquedas...)
+y con las `*_page`, que traen el token de la página siguiente.
+
+```python
+from zarpa import paginate
+
+async for usuario in paginate(sub.get_all_users, size=100, limit=500):
+    print(usuario.nickname)
+
+#todo el historial de un chat, con una pausa de medio segundo entre páginas
+async for mensaje in paginate(sub.get_chat_messages_page, chat_id, size=100, delay=0.5):
+    print(mensaje.content)
+```
+
+- `limit`: cuántos elementos como mucho (sin él, todos).
+- `delay`: segundos de pausa entre páginas, para no saturar a AltAmino.
 
 ## Websocket
 
