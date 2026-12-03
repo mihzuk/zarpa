@@ -104,6 +104,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_notices` / `accept_notice` | Los avisos del staff para la cuenta y aceptarlos (por ejemplo, ser curador). |
 | `get_notifications_page` | Las notificaciones de la cuenta (me gusta, comentarios, seguidores...), por páginas. |
 | `mark_notifications_read` | Marcar todas las notificaciones como leídas. |
+| `apply_avatar_frame` | Ponerte uno de tus marcos en la comunidad. |
 | `get_avatar_frames` / `get_chat_bubbles` / `get_sticker_collections` | Los marcos, burbujas y stickers que tiene la cuenta. |
 | `upload_media` | Igual que en el cliente: subir una imagen o un audio. |
 
