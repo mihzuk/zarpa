@@ -24,7 +24,9 @@ class MessageHandler(Router):
 		data_object = Event(data["o"], self)
 		method = ws_message_methods.get(data["t"])
 		if method in ("chat_action_start", "chat_action_end") :
-			key = data['o'].get('actions', 0)
+			#AltAmino manda la acción en una lista: ["Typing"]
+			actions = data['o'].get('actions')
+			key = actions[0] if isinstance(actions, list) and actions else actions
 			ws_event = ws_chat_action_start.get(key) if method == "chat_action_start" else ws_chat_action_end.get(key)
 		elif method == "chat_message":
 			key = f"{data['o']['chatMessage']['type']}:{data['o']['chatMessage'].get('mediaType', 0)}"
@@ -32,7 +34,7 @@ class MessageHandler(Router):
 		elif method == "notification":
 			payload = data["o"].get("payload") or {}
 			key = payload.get("notifType")
-			ws_event = notification_types.get(key)
+			ws_event = notification_types.get(key) if isinstance(key, int) else None
 		else:
 			key = "unknown"
 			ws_event="unknown"

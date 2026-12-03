@@ -1,45 +1,95 @@
 class wsEvent:
     """
-    types of socket events in altamino
+    types of socket events in altamino (for ``@client.event(wsEvent.on_text_message)``).
+    The value of each one is its own name.
 
     attributes:
-    - __slots__ (list of all attributes)
+    - ALL (tuple of all the event names; also as ``__slots__``, as before)
     """
-    __slots__ = (
-        "chat_action_start", "chat_action_end", "chat_message", "notification",
-        "socket_error_message", "socket_exception_message", "typing_start", "recording_start",
-        "typing_end", "recording_end",
+    chat_action_start: str = "chat_action_start"
+    chat_action_end: str = "chat_action_end"
+    chat_message: str = "chat_message"
+    notification: str = "notification"
+    socket_error_message: str = "socket_error_message"
+    socket_exception_message: str = "socket_exception_message"
+    typing_start: str = "typing_start"
+    recording_start: str = "recording_start"
+    typing_end: str = "typing_end"
+    recording_end: str = "recording_end"
+    on_text_message: str = "on_text_message"
+    on_image_message: str = "on_image_message"
+    on_youtube_message: str = "on_youtube_message"
+    on_strike_message: str = "on_strike_message"
+    on_voice_message: str = "on_voice_message"
+    on_sticker_message: str = "on_sticker_message"
+    on_voice_chat_not_answered: str = "on_voice_chat_not_answered"
+    on_voice_chat_not_cancelled: str = "on_voice_chat_not_cancelled"
+    on_voice_chat_not_declined: str = "on_voice_chat_not_declined"
+    on_video_chat_not_answered: str = "on_video_chat_not_answered"
+    on_video_chat_not_cancelled: str = "on_video_chat_not_cancelled"
+    on_video_chat_not_declined: str = "on_video_chat_not_declined"
+    on_avatar_chat_not_answered: str = "on_avatar_chat_not_answered"
+    on_avatar_chat_not_cancelled: str = "on_avatar_chat_not_cancelled"
+    on_avatar_chat_not_declined: str = "on_avatar_chat_not_declined"
+    on_delete_message: str = "on_delete_message"
+    on_group_member_join: str = "on_group_member_join"
+    on_group_member_leave: str = "on_group_member_leave"
+    on_session_init: str = "on_session_init"
+    on_chat_background_changed: str = "on_chat_background_changed"
+    on_chat_title_changed: str = "on_chat_title_changed"
+    on_chat_icon_changed: str = "on_chat_icon_changed"
+    on_voice_chat_start: str = "on_voice_chat_start"
+    on_video_chat_start: str = "on_video_chat_start"
+    on_avatar_chat_start: str = "on_avatar_chat_start"
+    on_voice_chat_end: str = "on_voice_chat_end"
+    on_video_chat_end: str = "on_video_chat_end"
+    on_avatar_chat_end: str = "on_avatar_chat_end"
+    on_chat_content_changed: str = "on_chat_content_changed"
+    on_screen_room_start: str = "on_screen_room_start"
+    on_screen_room_end: str = "on_screen_room_end"
+    on_chat_host_transfered: str = "on_chat_host_transfered"
+    on_text_message_force_removed: str = "on_text_message_force_removed"
+    on_chat_removed_message: str = "on_chat_removed_message"
+    on_text_message_removed_by_admin: str = "on_text_message_removed_by_admin"
+    on_chat_tip: str = "on_chat_tip"
+    on_chat_pin_announcement: str = "on_chat_pin_announcement"
+    on_voice_chat_permission_open_to_everyone: str = "on_voice_chat_permission_open_to_everyone"
+    on_voice_chat_permission_invited_and_requested: str = "on_voice_chat_permission_invited_and_requested"
+    on_voice_chat_permission_invite_only: str = "on_voice_chat_permission_invite_only"
+    on_chat_view_only_enabled: str = "on_chat_view_only_enabled"
+    on_chat_view_only_disabled: str = "on_chat_view_only_disabled"
+    on_chat_unpin_announcement: str = "on_chat_unpin_announcement"
+    on_chat_tipping_enabled: str = "on_chat_tipping_enabled"
+    on_chat_tipping_disabled: str = "on_chat_tipping_disabled"
+    on_timestamp_message: str = "on_timestamp_message"
+    on_welcome_message: str = "on_welcome_message"
+    on_invite_message: str = "on_invite_message"
+    on_user_membership: str = "on_user_membership"
+    on_user_membership_invitation: str = "on_user_membership_invitation"
+    on_comment: str = "on_comment"
+    on_reply: str = "on_reply"
+    on_vote_up: str = "on_vote_up"
+    on_repost: str = "on_repost"
+    on_message_notification: str = "on_message_notification"
+    on_chat_typing: str = "on_chat_typing"
+    on_thread_user_observing: str = "on_thread_user_observing"
+    on_chat_invite: str = "on_chat_invite"
+    on_join_request_received: str = "on_join_request_received"
+    on_join_request_approved: str = "on_join_request_approved"
+    on_invite_to_voice_chat_notification: str = "on_invite_to_voice_chat_notification"
+    on_invite_to_video_chat_notification: str = "on_invite_to_video_chat_notification"
+    on_invite_to_screening_room: str = "on_invite_to_screening_room"
+    on_vv_chat_presenter_invite: str = "on_vv_chat_presenter_invite"
+    on_chat_add_cohost: str = "on_chat_add_cohost"
+    on_chat_remove_cohost: str = "on_chat_remove_cohost"
+    ANY: str = "ANY"
 
-        "on_text_message", "on_image_message", "on_youtube_message", "on_strike_message",
-        "on_voice_message", "on_sticker_message", "on_voice_chat_not_answered",
-        "on_voice_chat_not_cancelled", "on_voice_chat_not_declined", "on_video_chat_not_answered",
-        "on_video_chat_not_cancelled", "on_video_chat_not_declined", "on_avatar_chat_not_answered",
-        "on_avatar_chat_not_cancelled", "on_avatar_chat_not_declined", "on_delete_message",
-        "on_group_member_join", "on_group_member_leave", "on_session_init",
-        "on_chat_background_changed", "on_chat_title_changed", "on_chat_icon_changed",
-        "on_voice_chat_start", "on_video_chat_start", "on_avatar_chat_start", "on_voice_chat_end",
-        "on_video_chat_end", "on_avatar_chat_end", "on_chat_content_changed", "on_screen_room_start",
-        "on_screen_room_end", "on_chat_host_transfered", "on_text_message_force_removed",
-        "on_chat_removed_message", "on_text_message_removed_by_admin", "on_chat_tip",
-        "on_chat_pin_announcement", "on_voice_chat_permission_open_to_everyone",
-        "on_voice_chat_permission_invited_and_requested", "on_voice_chat_permission_invite_only",
-        "on_chat_view_only_enabled", "on_chat_view_only_disabled", "on_chat_unpin_announcement",
-        "on_chat_tipping_enabled", "on_chat_tipping_disabled", "on_timestamp_message",
-        "on_welcome_message", "on_invite_message",
-
-        "on_user_membership", "on_user_membership_invitation", "on_comment", "on_reply",
-        "on_vote_up", "on_repost", "on_message_notification", "on_chat_typing",
-        "on_thread_user_observing", "on_chat_invite", "on_join_request_received",
-        "on_join_request_approved", "on_invite_to_voice_chat_notification",
-        "on_invite_to_video_chat_notification", "on_invite_to_screening_room",
-        "on_vv_chat_presenter_invite", "on_chat_add_cohost", "on_chat_remove_cohost",
-
-        "ANY",
-    )
+    ALL: tuple[str, ...] = ()
 
 
-for obj in wsEvent.__slots__:
-    setattr(wsEvent, obj, obj)
+wsEvent.ALL = tuple(nombre for nombre in vars(wsEvent) if not nombre.startswith("_") and nombre != "ALL")
+#compatibilidad: antes la lista estaba en __slots__ (asignado después, no crea ranuras)
+setattr(wsEvent, "__slots__", wsEvent.ALL)
 
 
 ws_message_methods = {

@@ -46,7 +46,7 @@ class GlobalChatsModule(SyncBaseClass):
 		**Parameters**
 		- chatId : ID of the Chat.
 		"""
-		return resp.BaseObject(self.req.make_request("POST", f"/g/s/chat/thread/{chatId}/member/{self.userId}", content_type="application/x-www-form-urlencoded").json())
+		return resp.BaseObject(self.req.make_request("POST", f"/g/s/chat/thread/{chatId}/member/{self.userId}", headers={"Content-Type": "application/x-www-form-urlencoded"}).json())
 
 	def leave_chat(self, chatId: str) -> resp.BaseObject:
 		"""
@@ -55,7 +55,7 @@ class GlobalChatsModule(SyncBaseClass):
 		**Parameters**
 		- chatId : ID of the Chat.
 		"""
-		return resp.BaseObject(self.req.make_request("DELETE", f"/g/s/chat/thread/{chatId}/member/{self.userId}", content_type="application/x-www-form-urlencoded").json())
+		return resp.BaseObject(self.req.make_request("DELETE", f"/g/s/chat/thread/{chatId}/member/{self.userId}", headers={"Content-Type": "application/x-www-form-urlencoded"}).json())
 	
 
 

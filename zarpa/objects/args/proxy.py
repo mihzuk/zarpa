@@ -44,6 +44,8 @@ class ProxyConfig:
 	def from_url(cls, url: str, usage: ProxyUsage = ProxyUsage.ALL) -> "ProxyConfig":
 		from urllib.parse import urlparse
 		parsed = urlparse(url)
+		if not parsed.hostname or not parsed.port:
+			raise ValueError(f"The proxy URL needs a host and a port: {url}")
 		return cls(
 			host=parsed.hostname,
 			port=parsed.port,
