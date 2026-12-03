@@ -1,0 +1,124 @@
+# Funciones
+
+Todo lo que zarpa puede pedir a AltAmino, por temas. Están las del cliente asíncrono (todas con
+`await`). En **Cliente** van las de la cuenta (`client.`); en **Comunidad**, las del cliente de
+una comunidad (`sub = client.get_community_client(com_id)` → `sub.`).
+
+Los nombres de los parámetros y lo que devuelve cada una están en su docstring: el editor lo
+enseña al escribir la función.
+
+## Cuenta (Cliente)
+
+| Función | Qué hace |
+|---|---|
+| `login` | Inicia sesión con correo y contraseña (o `secret`) y conecta el websocket. |
+| `login_sid` | Inicia sesión con un SID que ya tengas. |
+| `logout` | Cierra la sesión. |
+| `get_account_info` | Los datos de la cuenta. |
+| `get_wallet_info` | Las monedas de la cuenta (el monedero es global). |
+| `follow` / `unfollow` | Seguir o dejar de seguir a alguien (global). |
+| `link_telegram` / `unlink_telegram` | Vincular o desvincular una cuenta de Telegram (AltAmino). |
+| `reset_password_by_support` | Cambiar la contraseña con un código de soporte. |
+
+## Comunidades (Cliente)
+
+| Función | Qué hace |
+|---|---|
+| `get_community_client` | El cliente de una comunidad, por su ID. |
+| `get_joined_communities` | Las comunidades de la cuenta. |
+| `get_community_info` | La información de una comunidad. |
+| `join_community` / `leave_community` | Entrar o salir de una comunidad. |
+| `request_join_community` | Pedir entrar a una comunidad privada. |
+| `get_from_link` | Qué hay detrás de un enlace de AltAmino (comunidad, usuario, blog...) y sus IDs. |
+| `get_from_id` | El enlace y los datos de un objeto a partir de su ID y tipo. |
+| `upload_media` | Subir una imagen o un audio (bytes o archivo); devuelve su enlace en `mediaValue`. |
+| `set_proxy` | Cambiar el proxy (ver [Proxys](proxys.md)). |
+
+## Chats globales (Cliente)
+
+Los chats fuera de las comunidades (los de la portada global).
+
+| Función | Qué hace |
+|---|---|
+| `get_my_chats` | Los chats de la cuenta. |
+| `get_chat` / `get_chat_users` | Un chat y sus miembros. |
+| `join_chat` / `leave_chat` | Entrar o salir. |
+| `send_message` / `send_sticker` / `send_media` | Mandar texto, sticker o un archivo. |
+
+## Chats (Comunidad)
+
+| Función | Qué hace |
+|---|---|
+| `send_message` | Mandar un texto, con respuesta (`replyId`) y menciones (`mentionUserIds`). |
+| `send_image` | Una imagen (bytes) con un texto en el mismo mensaje. |
+| `send_voice` | Una nota de voz (AAC en bytes). |
+| `send_sticker` / `send_media` | Un sticker o un archivo abierto. |
+| `get_chat_messages` | Los últimos mensajes de un chat (los borrados salen con otro tipo y sin texto). |
+| `delete_message` | Borrar un mensaje: el tuyo, o el de cualquiera con `asStaff=True` y un motivo. |
+| `get_my_chats` / `get_chat` / `get_chat_users` | Los chats de la cuenta, uno concreto y sus miembros. |
+| `start_chat` | Empezar un chat con alguien (privado por defecto). |
+| `join_chat` / `leave_chat` / `delete_chat` | Entrar, salir o borrar un chat. |
+| `kick` | Echar a alguien de un chat (como anfitrión). |
+| `set_view_only` | Poner o quitar el modo solo lectura. |
+| `add_co_hosts` / `delete_co_host` | Añadir o quitar coanfitriones. |
+| `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
+
+## Blogs (Comunidad)
+
+| Función | Qué hace |
+|---|---|
+| `post_blog` | Publicar un blog, con imágenes arriba (`images=[enlaces]`). |
+| `edit_blog` | Cambiar el título y el texto de un blog. |
+| `delete_blog` / `delete_wiki` | Borrar un blog o una wiki. |
+| `get_blog_info` | Un blog por su ID. |
+| `get_recent_blogs` / `get_featured_blogs` | Lo último publicado y lo destacado. |
+| `get_user_blogs` | Las publicaciones de una persona. |
+| `like_blog` / `unlike_blog` | Dar o quitar el me gusta. |
+
+## Usuarios (Comunidad)
+
+| Función | Qué hace |
+|---|---|
+| `get_user_info` | El perfil de alguien en la comunidad. |
+| `get_all_users` / `search_users` | Los miembros, o buscar por nombre. |
+| `follow` / `unfollow` | Seguir o dejar de seguir. |
+| `block` / `unblock` | Bloquear o desbloquear. |
+| `get_wall_comments` / `comment_on_wall` | Leer o escribir en el muro de un perfil. |
+| `edit_bio` | Cambiar la biografía de la cuenta en la comunidad. |
+| `set_online_status` | El interruptor de «en línea» del perfil. |
+
+## Comunidad (Comunidad)
+
+| Función | Qué hace |
+|---|---|
+| `check_in` / `play_lottery` | El check-in diario y su lotería. |
+| `get_leaderboard` | El ranking (día, semana, reputación...). |
+| `get_notices` / `accept_notice` | Los avisos del staff para la cuenta y aceptarlos (por ejemplo, ser curador). |
+| `upload_media` | Igual que en el cliente: subir una imagen o un audio. |
+
+## Moderación (Comunidad, staff)
+
+| Función | Qué hace |
+|---|---|
+| `warn` / `strike` | Una advertencia, o advertencia con silencio (strike). |
+| `get_warn_templates` / `get_strike_templates` | Los motivos predefinidos. |
+| `ban_user` / `unban_user` | Banear o quitar el baneo. |
+| `hide` / `unhide` | Ocultar o mostrar un perfil, blog, wiki o chat. |
+| `feature` / `unfeature` | Destacar o quitar de destacados. |
+| `edit_titles` | Los títulos de un perfil. |
+| `moderation_history` | El historial de moderación de algo. |
+| `get_wiki_submissions` / `accept_wiki_request` / `reject_wiki_request` | Las wikis pendientes. |
+| `submit_to_wiki` | Mandar una wiki a revisión. |
+| `create_wiki_category` / `create_shared_folder` | Categorías de wiki y carpetas compartidas. |
+
+## Gestión de la comunidad (Comunidad, ACM)
+
+| Función | Qué hace |
+|---|---|
+| `create_community` / `edit_community` / `delete_community` | Crear, cambiar o borrar una comunidad. |
+| `promote_user` / `unpromote_user` | Dar o quitar un rango del staff. |
+
+## Websocket
+
+Las acciones en tiempo real (`typing`, `online`, salas de proyección...) están en
+[Eventos y comandos](eventos.md#acciones-en-tiempo-real).
