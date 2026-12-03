@@ -62,7 +62,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `kick` | Echar a alguien de un chat (como anfitrión). |
 | `set_view_only` | Poner o quitar el modo solo lectura. |
 | `invite_to_chat` | Invitar a alguien a un chat. |
-| `edit_chat` | Cambiar el nombre, la descripción o el icono de un chat. |
+| `edit_chat` | Cambiar el nombre, la descripción, el icono o el anuncio (fijado o no) de un chat. |
 | `set_chat_background` | Cambiar el fondo de un chat. |
 | `apply_chat_bubble` | Usar una de tus burbujas en un chat. |
 | `add_co_hosts` / `delete_co_host` | Añadir o quitar coanfitriones. |

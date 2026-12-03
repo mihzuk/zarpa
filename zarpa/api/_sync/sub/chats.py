@@ -323,21 +323,32 @@ class CommunityChatsModule(SyncBaseClass):
 		data = {"uids": userIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/invite", data)).json()
 
-	def edit_chat(self, chatId: str, title: str | None = None, content: str | None = None, icon: str | None = None) -> resp.Chat:
+	def edit_chat(self, chatId: str, title: str | None = None, content: str | None = None, icon: str | None = None,
+		announcement: str | None = None, pinAnnouncement: bool | None = None) -> resp.Chat:
 		"""
-		Change the name, the description or the icon of a chat; what is None is left as it is
-		(tested live). The account has to be the host or a co-host.
+		Change the name, the description, the icon or the announcement of a chat; what is None
+		is left as it is (tested live). The account has to be the host or a co-host.
+
+		AltAmino deletes the announcement on every edit that does not send it again, so this
+		function reads the chat first and keeps the current announcement.
 
 		**Parameters**
 		- chatId : ID of the Chat.
 		- title : The new name.
 		- content : The new description.
 		- icon : Link of the new icon (the ``mediaValue`` that ``upload_media`` gives).
+		- announcement : The new announcement ("" to delete it).
+		- pinAnnouncement : True to pin the announcement on top of the chat, False to unpin it.
 		"""
 		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if title is not None: data["title"] = title
 		if content is not None: data["content"] = content
 		if icon is not None: data["icon"] = icon
+		if announcement is None or pinAnnouncement is None:
+			actual = (self.get_chat(chatId)).data.get("extensions") or {}
+			if announcement is None: announcement = actual.get("announcement")
+			if pinAnnouncement is None: pinAnnouncement = bool(actual.get("pinAnnouncement"))
+		data["extensions"] = {"announcement": announcement or None, "pinAnnouncement": pinAnnouncement}
 		return resp.Chat(((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}", data)).json()).get("thread", {}))
 
 	def set_chat_background(self, chatId: str, image: str) -> resp.Chat:
