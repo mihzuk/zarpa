@@ -2,10 +2,17 @@ name: Versiones
 
 #con cada push a main, release-please lee los commits (feat:, fix:...) y mantiene abierto un pull
 #request «chore: versión X.Y.Z» con el CHANGELOG. Al fusionarlo crea la etiqueta vX.Y.Z y la
-#Release de GitHub y, si está activado, publica esa versión en PyPI.
+#Release de GitHub y, si está activado, publica esa versión en PyPI. Una versión que ya salió
+#(por ejemplo, de antes de activar PyPI) se publica a mano: Actions → Versiones → Run workflow,
+#con su etiqueta (v0.1.0).
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: "Etiqueta que publicar en PyPI (por ejemplo, v0.1.0)"
+        required: true
 
 permissions:
   contents: write
@@ -14,6 +21,7 @@ permissions:
 jobs:
   versiones:
     name: Preparar la próxima versión
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       publicada: ${{ steps.release.outputs.release_created }}
@@ -31,7 +39,10 @@ jobs:
   pypi:
     name: Publicar en PyPI
     needs: versiones
-    if: needs.versiones.outputs.publicada == 'true' && vars.PUBLICAR_PYPI == 'si'
+    #a mano, la job de versiones se salta: por eso always() y mirar el evento
+    if: >-
+      always() && vars.PUBLICAR_PYPI == 'si' &&
+      (github.event_name == 'workflow_dispatch' || needs.versiones.outputs.publicada == 'true')
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -42,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.versiones.outputs.etiqueta }}
+          ref: ${{ inputs.etiqueta || needs.versiones.outputs.etiqueta }}
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
