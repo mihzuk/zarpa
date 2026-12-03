@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/mihzuk/zarpa/compare/v0.1.1...v0.2.0) (2026-12-03)
+
+
+### Novedades
+
+* lo que Bigotes hacía a mano: blogs con imágenes, blogs de un usuario, subir bytes, notas de voz y dejar de escribir ([3e465b2](https://github.com/mihzuk/zarpa/commit/3e465b29a4e5023e1c731f4953408a6b42741238))
+
 ## [0.1.1](https://github.com/mihzuk/zarpa/compare/v0.1.0...v0.1.1) (2026-12-03)
 
 
