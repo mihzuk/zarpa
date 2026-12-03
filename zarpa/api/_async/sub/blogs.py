@@ -36,16 +36,32 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/item/{wikiId}")).json()
 
-	async def post_blog(self, title: str, content: str) -> dict:
+	async def post_blog(self, title: str, content: str, images: list[str] | None = None) -> dict:
 		"""
-		Publish a text blog in the community.
+		Publish a blog in the community.
 
 		**Parameters**
 		- title : Title of the blog.
 		- content : Text of the blog. Supports the Amino format codes ([C], [B]...) and text links like [Rules|ndc://x1/blog/id].
+		- images : Links of images already uploaded (``upload_media``), in order. As in the app, they go
+		  on top of the blog and the first one is the cover shown in the feed.
 		"""
 		data = {"title": title, "content": content, "type": 0, "timestamp": int(time() * 1000)}
+		if images:
+			data["mediaList"] = [[100, link, None] for link in images]
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog", data)).json()
+
+	async def get_user_blogs(self, userId: str, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The posts of a user in the community, from newest to oldest, with their text.
+
+		**Parameters**
+		- userId : ID of the user.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog?type=user&q={userId}&start={start}&size={size}")).json()).get("blogList") or []
+		return [resp.Blog(x) for x in result]
 
 	async def edit_blog(self, blogId: str, title: str, content: str) -> dict:
 		"""
