@@ -44,5 +44,11 @@ class PruebasNotificaciones(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(comunidad.req.llamadas[0][:2], ("POST", "/x123/s/notification/checked"))
 
 
+    async def test_marco(self):
+        comunidad = modulo(CommunityModule, {})
+        await comunidad.apply_avatar_frame("f1")
+        metodo, ruta, datos = comunidad.req.llamadas[0]
+        self.assertEqual((metodo, ruta, datos["frameId"], datos["applyToAll"]), ("POST", "/x123/s/avatar-frame/apply", "f1", 0))
+
 if __name__ == "__main__":
     unittest.main()

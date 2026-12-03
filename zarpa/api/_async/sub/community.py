@@ -111,6 +111,17 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/avatar-frame?start={start}&size={size}")).json()).get("avatarFrameList") or []
 
+	async def apply_avatar_frame(self, frameId: str, comId: str | int | None = None) -> dict:
+		"""
+		Put on one of the account's avatar frames in the community; the profile shows it in
+		``iconFrameId`` (tested live). The frames are in ``get_avatar_frames``.
+
+		**Parameters**
+		- frameId : ID of the frame.
+		"""
+		data = {"frameId": frameId, "applyToAll": 0, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/avatar-frame/apply", data)).json()
+
 	async def get_chat_bubbles(self, comId: str | int | None = None) -> list[dict]:
 		"""
 		The chat bubbles the account has; the one in use is ``currentSelectedBubbleId`` (tested live).
