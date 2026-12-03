@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/mihzuk/zarpa/compare/v0.3.0...v0.4.0) (2026-12-03)
+
+
+### Novedades
+
+* el cliente síncrono tiene todo lo del asíncrono ([71d7176](https://github.com/mihzuk/zarpa/commit/71d7176489738ed481fad39bdf0f4654ccb45eb6)), closes [#11](https://github.com/mihzuk/zarpa/issues/11)
+* paginate para recorrer listas largas, por posición o por token ([6a97c12](https://github.com/mihzuk/zarpa/commit/6a97c12a82b10c7e26ad0959180d79142947fa12)), closes [#10](https://github.com/mihzuk/zarpa/issues/10)
+
 ## [0.3.0](https://github.com/mihzuk/zarpa/compare/v0.2.0...v0.3.0) (2026-12-03)
 
 
