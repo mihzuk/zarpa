@@ -19,13 +19,26 @@ class PruebasChats(unittest.IsolatedAsyncioTestCase):
 
     async def test_editar_solo_manda_lo_que_cambia(self):
         chats = modulo(CommunityChatsModule, {"thread": {"threadId": "c1", "title": "Nuevo"}})
-        chat = await chats.edit_chat("c1", title="Nuevo")
+        chat = await chats.edit_chat("c1", title="Nuevo", announcement="", pinAnnouncement=False)
         self.assertEqual(chat.chatId, "c1")
         _, ruta, datos = chats.req.llamadas[0]
         self.assertEqual(ruta, "/x123/s/chat/thread/c1")
-        self.assertEqual(sorted(datos), ["timestamp", "title"])
+        self.assertEqual(sorted(datos), ["extensions", "timestamp", "title"])
+        self.assertEqual(datos["extensions"], {"announcement": None, "pinAnnouncement": False})
+
+    async def test_editar_conserva_el_anuncio(self):
+        #AltAmino borra el anuncio si no se manda otra vez: se lee el chat y se reenvía
+        chats = modulo(CommunityChatsModule, {"thread": {"threadId": "c1", "extensions": {"announcement": "Hola", "pinAnnouncement": True}}})
         await chats.edit_chat("c1", content="Texto", icon="https://img/i.jpg")
-        self.assertEqual(sorted(chats.req.llamadas[1][2]), ["content", "icon", "timestamp"])
+        (metodo1, ruta1, _), (_, _, datos) = chats.req.llamadas
+        self.assertEqual((metodo1, ruta1), ("GET", "/x123/s/chat/thread/c1"))
+        self.assertEqual(sorted(datos), ["content", "extensions", "icon", "timestamp"])
+        self.assertEqual(datos["extensions"], {"announcement": "Hola", "pinAnnouncement": True})
+
+    async def test_anuncio_nuevo_sin_fijar_mantiene_el_fijado(self):
+        chats = modulo(CommunityChatsModule, {"thread": {"threadId": "c1", "extensions": {"pinAnnouncement": True}}})
+        await chats.edit_chat("c1", announcement="Nuevo")
+        self.assertEqual(chats.req.llamadas[-1][2]["extensions"], {"announcement": "Nuevo", "pinAnnouncement": True})
 
     async def test_fondo_y_burbuja(self):
         chats = modulo(CommunityChatsModule, {"thread": {"threadId": "c1"}})
