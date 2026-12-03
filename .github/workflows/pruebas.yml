@@ -60,7 +60,7 @@ jobs:
       - run: |
           python -m venv /tmp/limpio
           /tmp/limpio/bin/pip install dist/*.whl
-          cd /tmp && /tmp/limpio/bin/python -c "import zarpabot; print(zarpabot.__version__)"
+          cd /tmp && /tmp/limpio/bin/python -c "import zarpa; print(zarpa.__version__)"
 
   seguridad:
     name: Seguridad de las dependencias (pip-audit)

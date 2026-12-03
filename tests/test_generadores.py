@@ -4,7 +4,7 @@ import base64
 import json
 import unittest
 
-from zarpabot.utils.generators import Generator, WSIdGenerator
+from zarpa.utils.generators import Generator, WSIdGenerator
 
 
 def sid_de_prueba(datos: dict) -> str:

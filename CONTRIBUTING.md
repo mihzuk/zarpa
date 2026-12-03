@@ -1,12 +1,12 @@
-# Cómo contribuir a zarpabot
+# Cómo contribuir a zarpa
 
 Gracias por echar una zarpa. Esto es lo que hace falta para que un cambio entre rápido.
 
 ## Montarla en local
 
 ```bash
-git clone https://github.com/mihzuk/zarpabot
-cd zarpabot
+git clone https://github.com/mihzuk/zarpa
+cd zarpa
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"      # en Windows: .venv\Scripts\pip
 ```

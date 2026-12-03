@@ -5,12 +5,12 @@
   "include-component-in-tag": false,
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": false,
-  "pull-request-header": "Próxima versión de zarpabot. Al fusionar este pull request se publica con estas novedades.",
-  "pull-request-footer": "Historial completo en [CHANGELOG.md](https://github.com/mihzuk/zarpabot/blob/main/CHANGELOG.md).",
+  "pull-request-header": "Próxima versión de zarpa. Al fusionar este pull request se publica con estas novedades.",
+  "pull-request-footer": "Historial completo en [CHANGELOG.md](https://github.com/mihzuk/zarpa/blob/main/CHANGELOG.md).",
   "packages": {
     ".": {
       "release-type": "python",
-      "package-name": "zarpabot",
+      "package-name": "zarpa",
       "changelog-path": "CHANGELOG.md",
       "pull-request-title-pattern": "chore: versión ${version}",
       "changelog-sections": [

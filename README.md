@@ -1,19 +1,19 @@
-# zarpabot
+# zarpa
 
 **Librería de Python para crear bots de [AltAmino](https://altamino.top/)**: inicia sesión, lee y manda mensajes, escucha el chat en tiempo real por websocket y usa la API de comunidades, blogs, chats y moderación. Tiene versión asíncrona (`asyncio`) y síncrona.
 
-[![Pruebas](https://github.com/mihzuk/zarpabot/actions/workflows/pruebas.yml/badge.svg)](https://github.com/mihzuk/zarpabot/actions/workflows/pruebas.yml)
+[![Pruebas](https://github.com/mihzuk/zarpa/actions/workflows/pruebas.yml/badge.svg)](https://github.com/mihzuk/zarpa/actions/workflows/pruebas.yml)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
 
-> zarpabot nace del fork de [altamino.py](https://github.com/altamino/altamino.py) de alx0rr, que dejó de mantenerse. Conserva su historial y su licencia, con arreglos y funciones nuevas probadas en vivo. Es la librería con la que funciona [Bigotes](https://github.com/mihzuk/bigotes-bot).
+> zarpa nace del fork de [altamino.py](https://github.com/altamino/altamino.py) de alx0rr, que dejó de mantenerse. Conserva su historial y su licencia, con arreglos y funciones nuevas probadas en vivo. Es la librería con la que funciona [Bigotes](https://github.com/mihzuk/bigotes-bot).
 
 ## Instalación
 
 Por ahora se instala desde GitHub (pronto estará en PyPI):
 
 ```bash
-pip install "zarpabot @ git+https://github.com/mihzuk/zarpabot@v0.1.0"
+pip install "zarpa @ git+https://github.com/mihzuk/zarpa@v0.1.0"
 ```
 
 Necesita Python 3.11 o más nuevo.
@@ -23,8 +23,8 @@ Necesita Python 3.11 o más nuevo.
 ```python
 import asyncio
 
-from zarpabot import AsyncClient
-from zarpabot.objects.args import wsEvent
+from zarpa import AsyncClient
+from zarpa.objects.args import wsEvent
 
 #guarda el Device ID la primera vez y úsalo siempre: así AltAmino reconoce al bot
 client = AsyncClient(deviceId="TU_DEVICE_ID")
@@ -58,12 +58,12 @@ Nunca escribas el correo ni la contraseña en el código que subas: léelos de v
 
 ## Diferencias con altamino.py
 
-- Nombre propio: se importa como `zarpabot`, así que puede convivir con `altamino`.
+- Nombre propio: se importa como `zarpa`, así que puede convivir con `altamino`.
 - Importarla no hace peticiones a internet (antes consultaba PyPI en cada `import`).
 - Funciones nuevas probadas en vivo: publicar y editar blogs, blogs destacados, leer un blog, sala de proyección y más.
 - Pruebas automáticas, versiones con changelog y comprobaciones de seguridad en cada cambio.
 
-Para pasar de `altamino` a `zarpabot`, cambia los imports: `from altamino import ...` pasa a `from zarpabot import ...`.
+Para pasar de `altamino` a `zarpa`, cambia los imports: `from altamino import ...` pasa a `from zarpa import ...`.
 
 ## Contribuir
 
@@ -71,6 +71,6 @@ Las ideas, los avisos de errores y los pull requests son bienvenidos. Mira [CONT
 
 ## Licencia y créditos
 
-[MIT](LICENSE). zarpabot se basa en altamino.py de **alx0rr** (MIT, 2025): su aviso de copyright se conserva en la licencia.
+[MIT](LICENSE). zarpa se basa en altamino.py de **alx0rr** (MIT, 2025): su aviso de copyright se conserva en la licencia.
 
 No es un proyecto oficial de AltAmino.
