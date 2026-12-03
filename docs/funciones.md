@@ -120,6 +120,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `edit_titles` | Los títulos de un perfil. |
 | `moderation_history` | El historial de moderación de algo. |
 | `get_reports_page` | Los reportes de la comunidad (pendientes o revisados), por páginas. |
+| `get_join_requests` | Las solicitudes pendientes para unirse a la comunidad (solo líderes). |
+| `get_invite_links` / `create_invite_link` / `delete_invite_link` | Ver, crear y borrar enlaces de invitación a la comunidad (solo líderes). |
 | `get_wiki_submissions` / `accept_wiki_request` / `reject_wiki_request` | Las wikis pendientes. |
 | `submit_to_wiki` | Mandar una wiki a revisión. |
 | `create_wiki_category` / `create_shared_folder` | Categorías de wiki y carpetas compartidas. |

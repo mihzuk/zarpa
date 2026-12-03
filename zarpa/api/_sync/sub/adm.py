@@ -417,3 +417,43 @@ class CommunityAdminModule(SyncBaseClass):
 		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
 		data = (self.req.make_request("GET", url)).json()
 		return Page(list(data.get("flagList") or []), (data.get("paging") or {}).get("nextPageToken"))
+
+	def get_join_requests(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+		"""
+		The pending requests to join the community (when it is not open to everyone). Only
+		for leaders: a curator gets ActionNotAllowed (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = (self.req.make_request("GET", f"/x{comId or self.comId}/s/community/membership-request?status=pending&start={start}&size={size}")).json()
+		return list(data.get("communityMembershipRequestList") or [])
+
+	def get_invite_links(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+		"""
+		The active invitation links of the community. Only for leaders (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = (self.req.make_request("GET", f"/g/s-x{comId or self.comId}/community/invitation?status=normal&start={start}&size={size}")).json()
+		return list(data.get("communityInvitationList") or [])
+
+	def create_invite_link(self, comId: str | int | None = None) -> dict:
+		"""
+		Create an invitation link to the community; it has ``link``, ``inviteCode`` and the
+		``invitationId`` to delete it. Only for leaders (tested live).
+		"""
+		data = {"duration": 0, "force": True, "timestamp": Generator.reqtime()}
+		return ((self.req.make_request("POST", f"/g/s-x{comId or self.comId}/community/invitation", data)).json()).get("communityInvitation") or {}
+
+	def delete_invite_link(self, invitationId: str, comId: str | int | None = None) -> dict:
+		"""
+		Delete an invitation link, so it no longer works. Only for leaders (tested live).
+
+		**Parameters**
+		- invitationId : The ``invitationId`` of the link.
+		"""
+		return (self.req.make_request("DELETE", f"/g/s-x{comId or self.comId}/community/invitation/{invitationId}")).json()
