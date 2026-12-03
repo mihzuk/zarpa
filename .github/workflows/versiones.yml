@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/zarpabot
+      url: https://pypi.org/p/zarpa
     permissions:
       contents: read
       id-token: write

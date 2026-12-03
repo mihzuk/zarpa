@@ -25,7 +25,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Versión de zarpabot y de Python
-      placeholder: zarpabot 0.1.0, Python 3.13
+      label: Versión de zarpa y de Python
+      placeholder: zarpa 0.1.0, Python 3.13
     validations:
       required: true

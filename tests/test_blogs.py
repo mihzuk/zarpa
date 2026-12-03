@@ -3,7 +3,7 @@
 import unittest
 
 from tests.ayudantes import modulo
-from zarpabot.api._async.sub.blogs import CommunityBlogsModule
+from zarpa.api._async.sub.blogs import CommunityBlogsModule
 
 
 class PruebasBlogs(unittest.IsolatedAsyncioTestCase):
