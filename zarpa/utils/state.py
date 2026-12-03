@@ -167,7 +167,7 @@ class ThreadSafeState:
             self._data.clear()
             self._ttl.clear()
 
-    def keys(self) -> list[str]:
+    def keys(self) -> list[Hashable]:
         """Return a snapshot of live (non-expired) keys."""
         with self._lock:
             self._cleanup_all()
@@ -179,7 +179,7 @@ class ThreadSafeState:
             self._cleanup_all()
             return list(self._data.values())
 
-    def items(self) -> list[tuple[str, Any]]:
+    def items(self) -> list[tuple[Hashable, Any]]:
         """Return a snapshot of ``(key, value)`` pairs for all live keys."""
         with self._lock:
             self._cleanup_all()
@@ -263,7 +263,7 @@ class ThreadSafeState:
             self._cleanup_all()
             return len(self._data)
 
-    def __iter__(self) -> Iterator[str]:
+    def __iter__(self) -> Iterator[Hashable]:
         """
         Iterate over a snapshot of live keys.
 
@@ -464,7 +464,7 @@ class AsyncSafeState:
             self._cleanup(key)
             return key in self._data
 
-    async def keys(self) -> list[str]:
+    async def keys(self) -> list[Hashable]:
         """Return a snapshot of live (non-expired) keys."""
         async with self._lock:
             self._cleanup_all()
@@ -476,7 +476,7 @@ class AsyncSafeState:
             self._cleanup_all()
             return list(self._data.values())
 
-    async def items(self) -> list[tuple[str, Any]]:
+    async def items(self) -> list[tuple[Hashable, Any]]:
         """Return a snapshot of ``(key, value)`` pairs for all live keys."""
         async with self._lock:
             self._cleanup_all()
@@ -538,7 +538,7 @@ class AsyncSafeState:
                 return True
             return False
 
-    async def __aiter__(self) -> AsyncIterator[str]:
+    async def __aiter__(self) -> AsyncIterator[Hashable]:
         """
         Async-iterate over a snapshot of live keys.
 

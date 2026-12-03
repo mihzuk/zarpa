@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Any
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import args, resp
 
@@ -23,7 +24,7 @@ class AltTeamModule(AsyncBaseClass):
         """
         Link Telegram ID to AltAmino account.
         """
-        payload = {"telegramId": telegram_id}
+        payload: dict[str, Any] = {"telegramId": telegram_id}
         if amino_id:
             payload["aminoId"] = amino_id
 

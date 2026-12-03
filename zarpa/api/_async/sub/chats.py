@@ -5,7 +5,7 @@ from zarpa import args
 from zarpa.utils.generators import b64encode
 
 
-from typing import BinaryIO
+from typing import Any, BinaryIO
 from mimetypes import guess_type
 from time import time
 
@@ -237,7 +237,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		- mentionUserIds : IDs of the mentioned users.
 		- contentType : "image/jpeg", "image/png" or "image/gif".
 		"""
-		data = {
+		data: dict[str, Any] = {
 			"type": args.MessageTypes.Text,
 			"content": message,
 			"mediaType": 100,

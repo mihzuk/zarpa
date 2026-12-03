@@ -32,7 +32,7 @@ class MessageHandler(Router):
 		elif method == "notification":
 			payload = data["o"].get("payload") or {}
 			key = payload.get("notifType")
-			ws_event = notification_types.get(key)
+			ws_event = notification_types.get(key) if isinstance(key, int) else None
 		else:
 			key = "unknown"
 			ws_event="unknown"

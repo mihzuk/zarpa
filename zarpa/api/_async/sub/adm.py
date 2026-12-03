@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Any
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import args, resp
 from zarpa import exceptions
@@ -85,7 +86,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		**Parameters**
 		- requestId: request Id
 		"""
-		data = {}
+		data: dict[str, Any] = {}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/knowledge-base-request/{requestId}/reject", data)).json()
 
 	async def get_wiki_submissions(self, start: int = 0, size: int = 25, comId: str | int | None = None):
@@ -160,24 +161,20 @@ class CommunityAdminModule(AsyncBaseClass):
 		tipo = "chatId" if chatId else "ect"
 		if days not in times[tipo].keys(): raise exceptions.WrongType(days)
 
-		data = {
-			"adminOpName": 114,
-			"adminOpValue": {
-				"featuredDuration": times[tipo][days]
-			}
-		}
+		opcion: dict[str, Any] = {"featuredDuration": times[tipo][days]}
+		data = {"adminOpName": 114, "adminOpValue": opcion}
 
 		if userId:
-			data["adminOpValue"]["featuredType"] = 4
+			opcion["featuredType"] = 4
 			url = f"/x{comId or self.comId}/s/user-profile/{userId}/admin"
 		elif blogId:
-			data["adminOpValue"]["featuredType"] = 1
+			opcion["featuredType"] = 1
 			url = f"/x{comId or self.comId}/s/blog/{blogId}/admin"
 		elif wikiId:
-			data["adminOpValue"]["featuredType"] = 1
+			opcion["featuredType"] = 1
 			url = f"/x{comId or self.comId}/s/item/{wikiId}/admin"
 		elif chatId:
-			data["adminOpValue"]["featuredType"] = 5
+			opcion["featuredType"] = 5
 			url = f"/x{comId or self.comId}/s/chat/thread/{chatId}/admin"
 		else: raise exceptions.SpecifyType
 
