@@ -16,7 +16,7 @@ from zarpa.api._sync import *
 
 from typing import IO
 from _io import BufferedReader
-from mimetypes import guess_type
+from zarpa.utils.media import read_media
 
 class Client(
 	Socket,
@@ -30,6 +30,10 @@ class Client(
 	@property
 	def proxy(self) -> ProxyConfig | ProxyPool | None:
 		return self.req.proxy
+
+	@proxy.setter
+	def proxy(self, proxy: ProxyConfig | ProxyPool | None) -> None:
+		self.req.proxy = proxy
 
 
 	def set_proxy(self, proxy: ProxyConfig | ProxyPool | None):
@@ -91,15 +95,13 @@ class Client(
 
 
 
-	def upload_media(self, file: IO | BufferedReader, fileType: str | None = None) -> respObject.MediaObject:
+	def upload_media(self, file: bytes | IO | BufferedReader, fileType: str | None = None) -> respObject.MediaObject:
 		"""
-        Upload file to the amino servers.
+		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``.
 
-        **Parameters**
-        - file : File to be uploaded.
-		- fileType : image/jpg, image/png ... or None
+		**Parameters**
+		- file : The bytes, or a file opened in binary mode.
+		- fileType : image/jpeg, image/png, image/gif, audio/aac. Required with bytes; with a file, guessed from its name.
 		"""
-		if fileType is None:
-			fileType = guess_type(file.name)[0]
-		if fileType not in args.UploadType.all: raise exceptions.SpecifyType(fileType)
-		return respObject.MediaObject(self.req.make_request("POST", "/g/s/media/upload", file.read(), headers={"Content-Type":fileType}).json())
+		content, fileType = read_media(file, fileType)
+		return respObject.MediaObject(self.req.make_request("POST", "/g/s/media/upload", content, headers={"Content-Type": fileType}).json())

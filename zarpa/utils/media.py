@@ -27,6 +27,6 @@ def read_media(file: bytes | IO, fileType: str | None = None) -> tuple[bytes, st
 		raise exceptions.UnsupportedArgumentType(f"file: {type(file)}")
 	if fileType is None and isinstance(name, str):
 		fileType = guess_type(name)[0]
-	if fileType not in UploadType.all:
+	if fileType is None or fileType not in UploadType.all:
 		raise exceptions.SpecifyType(fileType)
 	return content, fileType
