@@ -29,6 +29,7 @@ enseña al escribir la función.
 | `get_community_client` | El cliente de una comunidad, por su ID. |
 | `get_joined_communities` | Las comunidades de la cuenta. |
 | `get_community_info` | La información de una comunidad. |
+| `resolve_link` | A qué apunta un enlace de AltAmino (blog, chat, perfil...). |
 | `join_community` / `leave_community` | Entrar o salir de una comunidad. |
 | `request_join_community` | Pedir entrar a una comunidad privada. |
 | `get_from_link` | Qué hay detrás de un enlace de AltAmino (comunidad, usuario, blog...) y sus IDs. |
@@ -69,6 +70,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `set_chat_background` | Cambiar el fondo de un chat. |
 | `apply_chat_bubble` | Usar una de tus burbujas en un chat. |
 | `add_co_hosts` / `delete_co_host` | Añadir o quitar coanfitriones. |
+| `get_chat_tips` | Las monedas que ha recibido un chat. |
 | `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
 
 ## Blogs (Comunidad)
@@ -80,13 +82,19 @@ Los chats fuera de las comunidades (los de la portada global).
 | `delete_blog` / `delete_wiki` | Borrar un blog o una wiki. |
 | `get_blog_info` | Un blog por su ID. |
 | `get_recent_blogs` / `get_featured_blogs` | Lo último publicado y lo destacado. |
-| `get_blog_comments` | Los comentarios de un blog (o las respuestas a uno, con `parentId`). |
+| `get_blog_comments` / `get_comment_replies` | Los comentarios de un blog y las respuestas a uno. |
 | `get_stories` | Las historias de la comunidad. |
 | `get_blog_categories` | Las categorías de blogs de la comunidad. |
 | `get_wikis` / `get_user_wikis` / `get_wiki_info` / `get_wiki_comments` | Las wikis del catálogo, las de alguien, una wiki y sus comentarios. |
 | `get_recent_blogs_page` | Una página de lo último publicado, con el token de la siguiente. |
 | `get_user_blogs` | Las publicaciones de una persona. |
 | `like_blog` / `unlike_blog` | Dar o quitar el me gusta. |
+| `comment_on_blog` / `delete_blog_comment` | Comentar en un blog (o responder a un comentario) y borrar comentarios. |
+| `like_comment` / `unlike_comment` | Dar o quitar el me gusta a un comentario de un blog. |
+| `comment_on_wiki` / `delete_wiki_comment` | Comentar en una wiki y borrar comentarios. |
+| `like_wiki` / `unlike_wiki` | Dar o quitar el me gusta a una wiki. |
+| `create_poll` / `vote_poll` | Publicar una encuesta y votar en una. |
+| `tip_blog` / `get_blog_tippers` | Dar monedas a un blog y ver quién le ha dado. |
 
 ## Usuarios (Comunidad)
 
@@ -103,7 +111,9 @@ Los chats fuera de las comunidades (los de la portada global).
 | `follow` / `unfollow` | Seguir o dejar de seguir. |
 | `block` / `unblock` | Bloquear o desbloquear. |
 | `get_wall_comments` / `comment_on_wall` | Leer o escribir en el muro de un perfil. |
+| `delete_wall_comment` | Borrar un comentario del muro. |
 | `edit_bio` | Cambiar la biografía de la cuenta en la comunidad. |
+| `edit_profile` | Cambiar el nombre, la foto o la biografía de la cuenta en la comunidad. |
 | `set_online_status` | El interruptor de «en línea» del perfil. |
 
 ## Comunidad (Comunidad)

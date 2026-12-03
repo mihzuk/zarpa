@@ -19,9 +19,8 @@ class PruebasBlogsYWikis(unittest.IsolatedAsyncioTestCase):
         blogs = modulo(CommunityBlogsModule, {"commentList": [{"commentId": "c1", "content": "hola"}]})
         comentarios = await blogs.get_blog_comments("b1", size=5)
         self.assertEqual([c.content for c in comentarios], ["hola"])
-        await blogs.get_blog_comments("b1", parentId="c1")
-        self.assertEqual(rutas(blogs), ["/x123/s/blog/b1/comment?sort=newest&start=0&size=5",
-                                        "/x123/s/blog/b1/comment?sort=newest&start=0&size=25&parentId=c1"])
+        self.assertEqual([c.content for c in await blogs.get_comment_replies("b1", "c1")], ["hola"])
+        self.assertEqual(rutas(blogs), ["/x123/s/blog/b1/comment?sort=newest&start=0&size=5", "/x123/s/blog/b1/comment/c1"])
 
     async def test_wikis(self):
         blogs = modulo(CommunityBlogsModule, {"itemList": [{"itemId": "w1"}], "item": {"itemId": "w1"}, "commentList": []})

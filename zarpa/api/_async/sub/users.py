@@ -219,3 +219,29 @@ class CommunityUsersModule(AsyncBaseClass):
 		"""
 		url = f"/x{self.comId}/s/live-layer?topic=ndtopic:x{self.comId}:users-chatting&start={start}&size={size}"
 		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("userProfileList") or []]
+
+	async def delete_wall_comment(self, userId: str, commentId: str) -> dict:
+		"""
+		Delete a comment of the wall of a profile (tested live).
+
+		**Parameters**
+		- userId : ID of the owner of the wall.
+		- commentId : ID of the comment.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}")).json()
+
+	async def edit_profile(self, nickname: str | None = None, icon: str | None = None, content: str | None = None) -> resp.UserProfile:
+		"""
+		Change the name, the picture or the bio of the account in this community; what is
+		None is left as it is (tested live).
+
+		**Parameters**
+		- nickname : The new name.
+		- icon : Link of the new picture (the ``mediaValue`` that ``upload_media`` gives).
+		- content : The new bio.
+		"""
+		data: dict = {"timestamp": int(time() * 1000)}
+		if nickname is not None: data["nickname"] = nickname
+		if icon is not None: data["icon"] = icon
+		if content is not None: data["content"] = content
+		return resp.UserProfile((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-profile/{self.userId}", data)).json()).get("userProfile") or {})
