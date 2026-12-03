@@ -19,6 +19,7 @@ enseña al escribir la función.
 | `get_coin_history` | Los movimientos de monedas de la cuenta. |
 | `get_global_user_info` | El perfil global de alguien (fuera de las comunidades). |
 | `get_global_followers` / `get_global_following` / `get_global_visitors` | Seguidores, seguidos y visitas del perfil global. |
+| `get_global_wall_comments` / `comment_on_global_wall` / `delete_global_wall_comment` | El muro del perfil global: leer, escribir o responder y borrar. |
 | `get_block_list` | A quién ha bloqueado la cuenta y quién la ha bloqueado a ella (global o en la comunidad). |
 | `get_global_blocked_users` | A quién ha bloqueado la cuenta, con su perfil global. |
 | `get_global_online_users` | Quién está en línea en todo AltAmino. |
@@ -42,12 +43,16 @@ enseña al escribir la función.
 | `get_announcements` | Los anuncios de AltAmino (novedades de la app). |
 | `get_live_layers` | Cuánta gente está haciendo cada cosa ahora (global o en la comunidad). |
 | `get_global_blogs` / `get_global_community_info` / `get_global_configuration` | El espacio global de AltAmino (comunidad 0): blogs, información y configuración. |
+| `get_global_blog` / `like_global_blog` / `unlike_global_blog` / `get_global_blog_likes` | Un blog del espacio global, darle o quitarle el me gusta y quién se lo dio. |
+| `get_global_blog_comments` / `comment_on_global_blog` / `delete_global_blog_comment` | Comentarios en los blogs globales: leer, escribir o responder y borrar. |
+| `tip_global_blog` | Dar monedas a un blog global. |
 | `get_store_sections` / `get_store_stickers` | Las secciones de la tienda y sus stickers. |
 | `get_global_chat_bubbles` / `get_global_avatar_frames` / `get_global_sticker_collections` | Las burbujas, marcos y stickers del perfil global. |
 | `get_global_chat_bubble_templates` / `get_chat_bubble_templates` | Las plantillas para hacer burbujas propias (global o en la comunidad). |
 | `get_reminders` | Lo pendiente en cada comunidad: chats sin leer, notificaciones, si ya hizo check-in. |
 | `get_store_items` | Lo que vende la tienda de AltAmino (marcos y burbujas). |
 | `resolve_link` | A qué apunta un enlace de AltAmino (blog, chat, perfil...). |
+| `identify_community` | La comunidad de un enlace /c/... o de su Amino ID, y si la cuenta ya está dentro. |
 | `join_community` / `leave_community` | Entrar o salir de una comunidad. |
 | `request_join_community` | Pedir entrar a una comunidad privada. |
 | `get_from_link` | Qué hay detrás de un enlace de AltAmino (comunidad, usuario, blog...) y sus IDs. |
@@ -114,6 +119,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_more_featured_blogs` | Los blogs de las categorías destacadas. |
 | `get_wiki_categories` | Las categorías del catálogo de wikis. |
 | `get_blog_comments` / `get_comment_replies` | Los comentarios de un blog y las respuestas a uno. |
+| `edit_blog_comment` / `get_comment_likes` | Editar un comentario tuyo de un blog y ver quién le dio me gusta. |
 | `search_blogs` | Buscar blogs de la comunidad por texto. |
 | `get_hidden_blogs` | Los blogs que el staff ha ocultado (solo staff). |
 | `get_category_blogs` | Los blogs de una categoría. |
@@ -126,10 +132,22 @@ Los chats fuera de las comunidades (los de la portada global).
 | `like_blog` / `unlike_blog` | Dar o quitar el me gusta. |
 | `comment_on_blog` / `delete_blog_comment` | Comentar en un blog (o responder a un comentario) y borrar comentarios. |
 | `like_comment` / `unlike_comment` | Dar o quitar el me gusta a un comentario de un blog. |
-| `comment_on_wiki` / `delete_wiki_comment` | Comentar en una wiki y borrar comentarios. |
+| `comment_on_wiki` / `delete_wiki_comment` | Comentar en una wiki (o responder, con `replyTo`) y borrar comentarios. |
+| `get_wiki_comment_replies` / `edit_wiki_comment` | Las respuestas a un comentario de una wiki (`comment_on_wiki` responde con `replyTo`) y editar uno tuyo. |
+| `like_wiki_comment` / `unlike_wiki_comment` / `get_wiki_comment_likes` | Me gusta en los comentarios de una wiki y quién los dio. |
+| `create_wiki` / `edit_wiki` | Publicar una wiki (con su tablita de datos `props`) y cambiarle el título o el texto. |
+| `get_wiki_contributors` / `set_wiki_contributors` | Quién hizo una wiki y elegir a quién se da crédito. |
+| `save_wiki` / `unsave_wiki` / `fork_wiki` | Guardar una wiki del catálogo en tu perfil, quitarla, o hacerte una copia propia. |
+| `get_catalog_category` / `get_catalog_wikis` / `get_catalog_previews` | Una categoría del catálogo con sus subcategorías y entradas, sus entradas, y las primeras de varias a la vez. Con el ID de un usuario, sus wikis guardadas. |
 | `like_wiki` / `unlike_wiki` | Dar o quitar el me gusta a una wiki. |
 | `create_poll` / `vote_poll` | Publicar una encuesta y votar en una. |
+| `add_poll_option` / `get_my_poll_votes` | Añadir una respuesta a una encuesta (la cuenta la vota) y en cuáles ha votado la cuenta. |
+| `create_quiz` / `answer_quiz` | Publicar un quiz (preguntas, respuestas y la correcta) y responder uno: devuelve la nota. |
+| `get_quiz_ranking` / `get_best_quizzes` / `get_trending_quizzes` | El ranking de un quiz, los mejores elegidos por el staff y los más jugados. |
 | `tip_blog` / `get_blog_tippers` | Dar monedas a un blog y ver quién le ha dado. |
+| `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Reacciones con emoji o sticker en un blog (la app aún no las muestra). |
+| `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Guardar blogs y wikis en los marcadores de la cuenta, quitarlos y listarlos. |
+| `set_blog_categories` | Elegir las categorías de un blog (el autor o el staff). |
 
 ## Usuarios (Comunidad)
 
@@ -149,6 +167,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `block` / `unblock` | Bloquear o desbloquear. |
 | `get_wall_comments` / `comment_on_wall` | Leer o escribir en el muro de un perfil. |
 | `delete_wall_comment` | Borrar un comentario del muro. |
+| `get_wall_comment_replies` / `edit_wall_comment` | Las respuestas a un comentario del muro y editar uno tuyo. |
+| `like_wall_comment` / `unlike_wall_comment` / `get_wall_comment_likes` | Me gusta en los comentarios del muro y quién los dio. |
 | `edit_bio` | Cambiar la biografía de la cuenta en la comunidad. |
 | `edit_profile` | Cambiar el nombre, la foto o la biografía de la cuenta en la comunidad. |
 | `set_online_status` | El interruptor de «en línea» del perfil. |
@@ -165,6 +185,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `apply_avatar_frame` | Ponerte uno de tus marcos en la comunidad. |
 | `get_avatar_frames` / `get_chat_bubbles` / `get_sticker_collections` | Los marcos, burbujas y stickers que tiene la cuenta. |
 | `get_community_stats` | Los números de la comunidad (miembros, activos, publicaciones...). |
+| `get_share_link` | El enlace para compartir un blog, una wiki, un chat o un perfil, como el botón de la app. |
 | `get_staff_stats` | La actividad del staff en los últimos 7 días (solo staff). |
 | `get_guidelines` | Las normas de la comunidad, las de la app. |
 | `get_community_configuration` | La configuración de la comunidad (aspecto, módulos, páginas). |
@@ -192,6 +213,11 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_wiki_submissions` / `accept_wiki_request` / `reject_wiki_request` | Las wikis pendientes. |
 | `submit_to_wiki` | Mandar una wiki a revisión. |
 | `create_wiki_category` / `create_shared_folder` | Categorías de wiki y carpetas compartidas. |
+| `edit_wiki_category` / `delete_wiki_category` | Cambiar o borrar una categoría del catálogo. |
+| `get_wiki_submission` | Una solicitud para entrar en el catálogo, por su ID. |
+| `remove_from_catalog` | Sacar entradas del catálogo (la wiki original de su autor se queda). |
+| `create_blog_category` / `edit_blog_category` / `delete_blog_category` | Crear, cambiar (u ocultar) y borrar categorías de blogs (solo líderes). |
+| `reorder_blog_categories` | Ordenar las categorías de blogs (solo líderes). |
 
 ## Gestión de la comunidad (Comunidad, ACM)
 

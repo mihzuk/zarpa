@@ -1,5 +1,6 @@
 
 from __future__ import annotations
+from time import time
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import resp
 
@@ -136,3 +137,39 @@ class GlobalUsersModule(AsyncBaseClass):
 		The IDs of the communities the account is in (tested live).
 		"""
 		return (await (await self.req.make_async_request("GET", "/g/s/account/affiliations?type=active")).json()).get("affiliations") or []
+
+	async def get_global_wall_comments(self, userId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[resp.Comment]:
+		"""
+		The comments on the global wall of a profile (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- sorting : "newest", "oldest" or "vote".
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/user-profile/{userId}/g-comment?sort={sorting}&start={start}&size={size}"
+		return [resp.Comment(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("commentList") or []]
+
+	async def comment_on_global_wall(self, userId: str, message: str, replyTo: str | None = None) -> resp.Comment:
+		"""
+		Comment on the global wall of a profile, or answer a comment (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- message : The comment.
+		- replyTo : ID of another comment, to answer it.
+		"""
+		data = {"content": message, "mediaList": [], "eventSource": "UserProfileView", "timestamp": int(time() * 1000)}
+		if replyTo: data["respondTo"] = replyTo
+		return resp.Comment((await (await self.req.make_async_request("POST", f"/g/s/user-profile/{userId}/g-comment", data)).json()).get("comment") or {})
+
+	async def delete_global_wall_comment(self, userId: str, commentId: str) -> dict:
+		"""
+		Delete a comment of the global wall of a profile (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- commentId : ID of the comment.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/g/s/user-profile/{userId}/g-comment/{commentId}")).json()
