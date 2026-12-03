@@ -14,7 +14,7 @@ class PruebasPaquete(unittest.TestCase):
 
     def test_lo_publico(self):
         for nombre in ("Client", "SubClient", "AsyncClient", "AsyncSubClient", "exceptions", "args",
-                       "respObject", "set_log_level", "enable_file_logging", "disable_file_logging"):
+                       "respObject", "set_log_level", "enable_file_logging", "disable_file_logging", "paginate", "Page"):
             self.assertTrue(hasattr(zarpa, nombre), nombre)
 
     def test_importar_no_sale_a_la_red(self):

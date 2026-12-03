@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from time import time
+from urllib.parse import quote
 
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import resp
+from zarpa.utils.pagination import Page
 
 
 class CommunityBlogsModule(AsyncBaseClass):
@@ -75,15 +77,29 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"title": title, "content": content, "type": 0, "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}", data)).json()
 
-	async def get_recent_blogs(self, size: int = 25) -> list[resp.Blog]:
+	async def get_recent_blogs(self, size: int = 25, pageToken: str | None = None) -> list[resp.Blog]:
 		"""
 		The latest posts of the community (blogs and quick posts), from newest to oldest.
 
 		**Parameters**
 		- size : Size of the list.
+		- pageToken : To ask for older posts (see ``get_recent_blogs_page``).
 		"""
-		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/feed/blog-all?pagingType=t&size={size}")).json())["blogList"]
-		return [resp.Blog(x) for x in result]
+		return (await self.get_recent_blogs_page(size, pageToken)).items
+
+	async def get_recent_blogs_page(self, size: int = 25, pageToken: str | None = None) -> Page[resp.Blog]:
+		"""
+		A page of the latest posts, with the token of the next (older) page. To go through
+		them: ``paginate(sub.get_recent_blogs_page, size=100, limit=500)``.
+
+		**Parameters**
+		- size : Size of the page.
+		- pageToken : The ``next_page_token`` of the previous page (None: the newest).
+		"""
+		url = f"/x{self.comId}/s/feed/blog-all?pagingType=t&size={size}"
+		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
+		data = await (await self.req.make_async_request("GET", url)).json()
+		return Page([resp.Blog(x) for x in data.get("blogList") or []], (data.get("paging") or {}).get("nextPageToken"))
 
 	async def get_featured_blogs(self, size: int = 25) -> list[resp.Blog]:
 		"""
