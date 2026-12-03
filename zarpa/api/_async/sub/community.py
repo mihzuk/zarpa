@@ -7,6 +7,8 @@ from time import time
 from typing import IO
 
 from zarpa.utils.media import read_media
+from zarpa.utils.pagination import Page
+from urllib.parse import quote
 
 
 class CommunityModule(AsyncBaseClass):
@@ -77,3 +79,43 @@ class CommunityModule(AsyncBaseClass):
 		- noticeId : ID of the notice (from ``get_notices``).
 		"""
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/notice/{noticeId}/accept", headers={"Content-Type": "application/x-www-form-urlencoded"})).json()
+
+	async def get_notifications_page(self, size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict]:
+		"""
+		The notifications of the account in the community (likes, comments, follows...), from
+		newest to oldest, with the token of the next page (tested live).
+
+		**Parameters**
+		- size : Size of the page.
+		- pageToken : The ``next_page_token`` of the previous page.
+		"""
+		url = f"/x{comId or self.comId}/s/notification?pagingType=t&size={size}"
+		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
+		data = await (await self.req.make_async_request("GET", url)).json()
+		return Page(list(data.get("notificationList") or []), (data.get("paging") or {}).get("nextPageToken"))
+
+	async def get_avatar_frames(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+		"""
+		The avatar frames the account has (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/avatar-frame?start={start}&size={size}")).json()).get("avatarFrameList") or []
+
+	async def get_chat_bubbles(self, comId: str | int | None = None) -> list[dict]:
+		"""
+		The chat bubbles the account has; the one in use is ``currentSelectedBubbleId`` (tested live).
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/chat/chat-bubble?type=all-my-bubbles")).json()).get("chatBubbleList") or []
+
+	async def get_sticker_collections(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+		"""
+		The sticker collections the account has active (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/sticker-collection?includeStickers=false&type=my-active-collection&start={start}&size={size}")).json()).get("stickerCollectionList") or []

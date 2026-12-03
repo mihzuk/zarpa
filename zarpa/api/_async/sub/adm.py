@@ -4,6 +4,9 @@ from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import args, resp
 from zarpa import exceptions
 from zarpa.utils.generators import Generator
+from zarpa.utils.pagination import Page
+
+from urllib.parse import quote
 
 
 class CommunityAdminModule(AsyncBaseClass):
@@ -398,3 +401,17 @@ class CommunityAdminModule(AsyncBaseClass):
 			"noticeType": 4
 		}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/notice", data)).json()
+
+	async def get_reports_page(self, status: str = "pending", size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict]:
+		"""
+		The reports (flags) of the community, for the staff, with the token of the next page (tested live).
+
+		**Parameters**
+		- status : "pending" (still to review) or "handled".
+		- size : Size of the page.
+		- pageToken : The ``next_page_token`` of the previous page.
+		"""
+		url = f"/x{comId or self.comId}/s/flag?size={size}&status={status}&type=all&pagingType=t"
+		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
+		data = await (await self.req.make_async_request("GET", url)).json()
+		return Page(list(data.get("flagList") or []), (data.get("paging") or {}).get("nextPageToken"))
