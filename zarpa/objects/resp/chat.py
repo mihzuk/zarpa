@@ -5,7 +5,8 @@ class Message(BaseObject):
     def __init__(self, data: dict):
         super().__init__(data)
 
-        if data.get("message") is not None: data = data.get("message", {})
+        #al enviar, AltAmino devuelve el mensaje dentro de «message»
+        if self.data.get("message") is not None: self.data = self.data["message"]
 
         self.author: UserProfile = UserProfile(self.data.get("author", {}))
 
