@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/mihzuk/zarpa/compare/v0.4.0...v0.5.0) (2026-12-03)
+
+
+### Novedades
+
+* en línea, seguidores, notificaciones, reportes, marcos, burbujas y stickers ([03457d2](https://github.com/mihzuk/zarpa/commit/03457d2734e01d28a128ef4894a8182886ad18ee)), closes [#9](https://github.com/mihzuk/zarpa/issues/9)
+
 ## [0.4.0](https://github.com/mihzuk/zarpa/compare/v0.3.0...v0.4.0) (2026-12-03)
 
 
