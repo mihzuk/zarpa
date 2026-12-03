@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/mihzuk/zarpa/compare/v0.6.0...v0.7.0) (2026-12-03)
+
+
+### Novedades
+
+* ponerse un marco con apply_avatar_frame ([ae61f6f](https://github.com/mihzuk/zarpa/commit/ae61f6f33cacd07df1154936c5226bc2d45beaf2))
+
 ## [0.6.0](https://github.com/mihzuk/zarpa/compare/v0.5.0...v0.6.0) (2026-12-03)
 
 
