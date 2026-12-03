@@ -5,6 +5,7 @@ datos manda cada una."""
 import unittest
 
 from tests.ayudantes import modulo
+from zarpa.api._async.sub.adm import CommunityAdminModule
 from zarpa.api._async.sub.chats import CommunityChatsModule
 from zarpa.api._async.sub.community import CommunityModule
 
@@ -49,6 +50,25 @@ class PruebasNotificaciones(unittest.IsolatedAsyncioTestCase):
         await comunidad.apply_avatar_frame("f1")
         metodo, ruta, datos = comunidad.req.llamadas[0]
         self.assertEqual((metodo, ruta, datos["frameId"], datos["applyToAll"]), ("POST", "/x123/s/avatar-frame/apply", "f1", 0))
+
+
+class PruebasLideres(unittest.IsolatedAsyncioTestCase):
+    async def test_solicitudes(self):
+        staff = modulo(CommunityAdminModule, {"communityMembershipRequestList": [{"uid": "u1"}]})
+        self.assertEqual(await staff.get_join_requests(size=5), [{"uid": "u1"}])
+        self.assertEqual(staff.req.llamadas[0][1], "/x123/s/community/membership-request?status=pending&start=0&size=5")
+
+    async def test_enlaces_de_invitacion(self):
+        staff = modulo(CommunityAdminModule, {"communityInvitation": {"invitationId": "i1", "link": "l"},
+                                              "communityInvitationList": [{"invitationId": "i1"}]})
+        self.assertEqual((await staff.create_invite_link())["invitationId"], "i1")
+        self.assertEqual(await staff.get_invite_links(), [{"invitationId": "i1"}])
+        await staff.delete_invite_link("i1")
+        self.assertEqual([(m, r.split("?")[0]) for m, r, _ in staff.req.llamadas], [
+            ("POST", "/g/s-x123/community/invitation"),
+            ("GET", "/g/s-x123/community/invitation"),
+            ("DELETE", "/g/s-x123/community/invitation/i1"),
+        ])
 
 if __name__ == "__main__":
     unittest.main()
