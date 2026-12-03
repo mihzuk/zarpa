@@ -1,0 +1,31 @@
+name: Algo no funciona
+description: Una función falla, devuelve algo raro o AltAmino responde con error
+labels: [error]
+body:
+  - type: textarea
+    id: codigo
+    attributes:
+      label: Qué hiciste
+      description: El código mínimo que lo provoca
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: que_paso
+    attributes:
+      label: Qué pasó y qué esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: El error completo (si lo hay)
+      description: Borra antes cualquier correo, contraseña, SID o Device ID
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Versión de zarpabot y de Python
+      placeholder: zarpabot 0.1.0, Python 3.13
+    validations:
+      required: true
