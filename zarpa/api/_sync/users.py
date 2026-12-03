@@ -57,3 +57,84 @@ class GlobalUsersModule(SyncBaseClass):
 		- size : Size of the list.
 		"""
 		return ((self.req.make_request("GET", f"/g/s/wallet/coin/history?start={start}&size={size}")).json()).get("coinHistoryList") or []
+
+	def get_block_list(self) -> dict:
+		"""
+		Who the account has blocked (``blockedUidList``) and who has blocked the account
+		(``blockerUidList``), in all AltAmino (tested live).
+		"""
+		data = (self.req.make_request("GET", "/g/s/block/full-list")).json()
+		return {"blockedUidList": data.get("blockedUidList") or [], "blockerUidList": data.get("blockerUidList") or []}
+
+	def get_global_blocked_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The users the account has blocked, with their global profile (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", f"/g/s/block?start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	def get_global_followers(self, userId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The followers of the global profile of a user (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", f"/g/s/user-profile/{userId}/member?start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	def get_global_following(self, userId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who the global profile of a user follows (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", f"/g/s/user-profile/{userId}/joined?start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	def get_global_visitors(self, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		Who visited the global profile of the account: each one with ``profile`` and
+		``visitTime`` (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/g/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []
+
+	def get_global_online_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who is online in all AltAmino (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/live-layer?topic=ndtopic:g:online-members&start={start}&size={size}"
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]
+
+	def get_account_basic_info(self) -> dict:
+		"""
+		The basic data of the account itself: ``age``, ``dateOfBirth``, ``gender`` and
+		``country_code`` (tested live).
+		"""
+		return ((self.req.make_request("GET", "/g/s/persona/profile/basic")).json()).get("basicProfile") or {}
+
+	def get_push_settings(self) -> list[dict]:
+		"""
+		The push notification settings of the account (tested live).
+		"""
+		return ((self.req.make_request("GET", "/g/s/account/push-settings")).json()).get("pushSettings") or []
+
+	def get_affiliations(self) -> list[int]:
+		"""
+		The IDs of the communities the account is in (tested live).
+		"""
+		return ((self.req.make_request("GET", "/g/s/account/affiliations?type=active")).json()).get("affiliations") or []
