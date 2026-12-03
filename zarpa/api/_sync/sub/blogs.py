@@ -131,3 +131,79 @@ class CommunityBlogsModule(SyncBaseClass):
 		- blogId : ID of the Blog.
 		"""
 		return (self.req.make_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/vote?eventSource=UserProfileView")).json()
+
+	def get_blog_comments(self, blogId: str, sorting: str = "newest", start: int = 0, size: int = 25, parentId: str | None = None) -> list[resp.Comment]:
+		"""
+		The comments of a post (tested live). With ``parentId``, the replies to that comment.
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- sorting : "newest", "oldest" or "vote".
+		- start : Where to start the list.
+		- size : Size of the list.
+		- parentId : ID of a comment, to get its replies.
+		"""
+		url = f"/x{self.comId}/s/blog/{blogId}/comment?sort={sorting}&start={start}&size={size}"
+		if parentId: url += f"&parentId={parentId}"
+		return [resp.Comment(x) for x in ((self.req.make_request("GET", url)).json()).get("commentList") or []]
+
+	def get_stories(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The stories of the community (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.Blog(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/feed/story?start={start}&size={size}")).json()).get("blogList") or []]
+
+	def get_blog_categories(self, size: int = 25) -> list[dict]:
+		"""
+		The categories of posts of the community (tested live).
+
+		**Parameters**
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/blog-category?size={size}")).json()).get("blogCategoryList") or []
+
+	def get_wikis(self, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The wiki entries of the community catalog (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/item?type=catalog-all&start={start}&size={size}")).json()).get("itemList") or []
+
+	def get_user_wikis(self, userId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The wiki entries of a user (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/item?type=user-all&uid={userId}&start={start}&size={size}")).json()).get("itemList") or []
+
+	def get_wiki_info(self, wikiId: str) -> dict:
+		"""
+		A wiki entry by ID (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/item/{wikiId}")).json()).get("item") or {}
+
+	def get_wiki_comments(self, wikiId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[resp.Comment]:
+		"""
+		The comments of a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- sorting : "newest", "oldest" or "vote".
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.Comment(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/item/{wikiId}/comment?sort={sorting}&start={start}&size={size}")).json()).get("commentList") or []]

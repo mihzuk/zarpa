@@ -16,6 +16,8 @@ enseña al escribir la función.
 | `logout` | Cierra la sesión. |
 | `get_account_info` | Los datos de la cuenta. |
 | `get_wallet_info` | Las monedas de la cuenta (el monedero es global). |
+| `get_coin_history` | Los movimientos de monedas de la cuenta. |
+| `get_global_user_info` | El perfil global de alguien (fuera de las comunidades). |
 | `follow` / `unfollow` | Seguir o dejar de seguir a alguien (global). |
 | `link_telegram` / `unlink_telegram` | Vincular o desvincular una cuenta de Telegram (AltAmino). |
 | `reset_password_by_support` | Cambiar la contraseña con un código de soporte. |
@@ -57,6 +59,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_chat_messages_page` | Una página de mensajes con el token de la siguiente, para recorrer el historial. |
 | `delete_message` | Borrar un mensaje: el tuyo, o el de cualquiera con `asStaff=True` y un motivo. |
 | `get_my_chats` / `get_chat` / `get_chat_users` | Los chats de la cuenta, uno concreto y sus miembros. |
+| `get_public_chats` | Los chats públicos de la comunidad, también en los que no estás. |
 | `start_chat` | Empezar un chat con alguien (privado por defecto). |
 | `join_chat` / `leave_chat` / `delete_chat` | Entrar, salir o borrar un chat. |
 | `kick` | Echar a alguien de un chat (como anfitrión). |
@@ -77,6 +80,10 @@ Los chats fuera de las comunidades (los de la portada global).
 | `delete_blog` / `delete_wiki` | Borrar un blog o una wiki. |
 | `get_blog_info` | Un blog por su ID. |
 | `get_recent_blogs` / `get_featured_blogs` | Lo último publicado y lo destacado. |
+| `get_blog_comments` | Los comentarios de un blog (o las respuestas a uno, con `parentId`). |
+| `get_stories` | Las historias de la comunidad. |
+| `get_blog_categories` | Las categorías de blogs de la comunidad. |
+| `get_wikis` / `get_user_wikis` / `get_wiki_info` / `get_wiki_comments` | Las wikis del catálogo, las de alguien, una wiki y sus comentarios. |
 | `get_recent_blogs_page` | Una página de lo último publicado, con el token de la siguiente. |
 | `get_user_blogs` | Las publicaciones de una persona. |
 | `like_blog` / `unlike_blog` | Dar o quitar el me gusta. |
@@ -88,6 +95,10 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_user_info` | El perfil de alguien en la comunidad. |
 | `get_all_users` / `search_users` | Los miembros, o buscar por nombre. |
 | `get_online_users` | Quién está en línea ahora. |
+| `get_chatting_users` | Quién está chateando ahora. |
+| `get_featured_users` | Los miembros destacados. |
+| `get_visitors` | Quién ha visitado el perfil de la cuenta. |
+| `get_blocked_users` | A quién ha bloqueado la cuenta. |
 | `get_user_followers` / `get_user_following` | Los seguidores de alguien y a quién sigue. |
 | `follow` / `unfollow` | Seguir o dejar de seguir. |
 | `block` / `unblock` | Bloquear o desbloquear. |
@@ -106,6 +117,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `mark_notifications_read` | Marcar todas las notificaciones como leídas. |
 | `apply_avatar_frame` | Ponerte uno de tus marcos en la comunidad. |
 | `get_avatar_frames` / `get_chat_bubbles` / `get_sticker_collections` | Los marcos, burbujas y stickers que tiene la cuenta. |
+| `get_community_stats` | Los números de la comunidad (miembros, activos, publicaciones...). |
+| `get_shared_files` | Lo último de la carpeta compartida. |
 | `upload_media` | Igual que en el cliente: subir una imagen o un audio. |
 
 ## Moderación (Comunidad, staff)

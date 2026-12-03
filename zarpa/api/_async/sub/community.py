@@ -101,6 +101,23 @@ class CommunityModule(AsyncBaseClass):
 		data = {"timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/notification/checked", data)).json()
 
+	async def get_community_stats(self, comId: str | int | None = None) -> dict:
+		"""
+		The numbers of the community: totalMembers, dailyActiveMembers, monthlyActiveMembers,
+		newMembersToday, totalPostsCreated, totalTimeSpent (tested live).
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/stats")).json()).get("communityStats") or {}
+
+	async def get_shared_files(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+		"""
+		The latest files of the shared folder of the community (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/files?type=latest&start={start}&size={size}")).json()).get("fileList") or []
+
 	async def get_avatar_frames(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
 		"""
 		The avatar frames the account has (tested live).
