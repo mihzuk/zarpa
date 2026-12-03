@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/mihzuk/zarpa/compare/v0.7.0...v0.8.0) (2026-12-03)
+
+
+### Novedades
+
+* solicitudes para unirse y enlaces de invitación a la comunidad (para líderes) ([1a49e11](https://github.com/mihzuk/zarpa/commit/1a49e118483f048e6c95f1e17c3f0af692e69102))
+
 ## [0.7.0](https://github.com/mihzuk/zarpa/compare/v0.6.0...v0.7.0) (2026-12-03)
 
 
