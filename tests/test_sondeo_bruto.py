@@ -8,6 +8,7 @@ from zarpa.api._async.sub.blogs import CommunityBlogsModule
 from zarpa.api._async.sub.chats import CommunityChatsModule
 from zarpa.api._async.sub.community import CommunityModule
 from zarpa.api._async.sub.users import CommunityUsersModule
+from zarpa.api._async.users import GlobalUsersModule
 
 
 def rutas(m):
@@ -64,6 +65,66 @@ class PruebasGlobales(unittest.IsolatedAsyncioTestCase):
         self.assertIn("q=mine%20craft", r[0])
         self.assertIn("ndcIds=302,150", r[5])
         self.assertIn("sectionGroupId=chat-bubble", r[6])
+
+
+class PruebasResto(unittest.IsolatedAsyncioTestCase):
+    async def test_usuarios_globales(self):
+        g = modulo(GlobalUsersModule, {"blockedUidList": ["a"], "userProfileList": [{"uid": "u1"}], "visitors": [{"visitTime": "t"}],
+                                       "basicProfile": {"age": 1}, "pushSettings": [{}], "affiliations": [302]})
+        self.assertEqual(await g.get_block_list(), {"blockedUidList": ["a"], "blockerUidList": []})
+        await g.get_global_blocked_users()
+        await g.get_global_followers("u1")
+        await g.get_global_following("u1")
+        self.assertEqual(await g.get_global_visitors(), [{"visitTime": "t"}])
+        await g.get_global_online_users()
+        self.assertEqual(await g.get_account_basic_info(), {"age": 1})
+        self.assertEqual(await g.get_push_settings(), [{}])
+        self.assertEqual(await g.get_affiliations(), [302])
+        self.assertEqual([r.split("?")[0] for r in rutas(g)], [
+            "/g/s/block/full-list", "/g/s/block", "/g/s/user-profile/u1/member", "/g/s/user-profile/u1/joined",
+            "/g/s/user-profile/yo/visitors", "/g/s/live-layer", "/g/s/persona/profile/basic",
+            "/g/s/account/push-settings", "/g/s/account/affiliations"])
+
+    async def test_globales_de_comunidades(self):
+        g = modulo(GlobalCommunitiesModule, {"notificationList": [{"n": 1}], "paging": {"nextPageToken": "t"}, "liveLayerList": [],
+                                             "blogList": [], "community": {"ndcId": 0}, "configuration": {"general": {}},
+                                             "api:statuscode": 0, "premiumFeatureEnabled": True, "storeSectionList": [],
+                                             "stickerCollectionList": [], "chatBubbleList": [], "avatarFrameList": [], "templateList": []})
+        pagina = await g.get_global_notifications_page(size=1)
+        self.assertEqual((len(pagina), pagina.next_page_token), (1, "t"))
+        await g.get_live_layers()
+        await g.get_global_blogs()
+        self.assertEqual((await g.get_global_community_info())["ndcId"], 0)
+        await g.get_global_configuration()
+        self.assertTrue((await g.get_membership())["premiumFeatureEnabled"])
+        for f in (g.get_store_sections, g.get_store_stickers, g.get_global_chat_bubbles, g.get_global_avatar_frames,
+                  g.get_global_sticker_collections, g.get_global_chat_bubble_templates):
+            self.assertEqual(await f(), [])
+        self.assertTrue(all(r.startswith("/g/s/") for r in rutas(g)))
+
+    async def test_comunidad(self):
+        c = modulo(CommunityModule, {"blockerUidList": ["b"], "liveLayerList": [{"topic": "x"}], "folderList": [], "stats": {"filesCount": 0},
+                                     "templateList": [], "chatBubble": {"bubbleId": "b1"}, "avatarFrame": {"frameId": "f1"},
+                                     "stickerCollectionList": [], "storeItemList": [], "storeSectionList": [], "noticeList": []})
+        self.assertEqual((await c.get_block_list())["blockerUidList"], ["b"])
+        self.assertEqual(await c.get_live_layers(), [{"topic": "x"}])
+        await c.get_shared_folders()
+        self.assertEqual(await c.get_shared_folder_stats(), {"filesCount": 0})
+        await c.get_chat_bubble_templates()
+        self.assertEqual((await c.get_chat_bubble("b1"))["bubbleId"], "b1")
+        self.assertEqual((await c.get_avatar_frame("f1"))["frameId"], "f1")
+        await c.get_community_stickers()
+        await c.get_community_store_items("chat-bubble")
+        await c.get_community_store_sections()
+        await c.get_notices(type="management")
+        r = rutas(c)
+        self.assertTrue(all(x.startswith("/x123/s/") for x in r))
+        self.assertIn("type=management", r[-1])
+
+    async def test_blogs(self):
+        b = modulo(CommunityBlogsModule, {"blogList": [{"blogId": "b1"}], "itemCategoryList": [{"categoryId": "k"}]})
+        self.assertEqual([x.blogId for x in await b.get_more_featured_blogs()], ["b1"])
+        self.assertEqual(await b.get_wiki_categories(), [{"categoryId": "k"}])
 
 
 if __name__ == "__main__":

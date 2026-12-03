@@ -404,3 +404,23 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item/{wikiId}/vote?start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	async def get_more_featured_blogs(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The posts of the featured categories, besides ``get_featured_blogs`` (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.Blog(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/feed/featured-more?start={start}&size={size}")).json()).get("blogList") or []]
+
+	async def get_wiki_categories(self, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The categories of the wiki catalog of the community (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item-category?start={start}&size={size}")).json()).get("itemCategoryList") or []
