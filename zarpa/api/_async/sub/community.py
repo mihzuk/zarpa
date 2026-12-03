@@ -4,10 +4,25 @@ from zarpa.objects import args, resp
 from zarpa import exceptions
 
 from time import time
+from typing import IO
+
+from zarpa.utils.media import read_media
 
 
 class CommunityModule(AsyncBaseClass):
 	comId: str | int | None
+
+	async def upload_media(self, file: bytes | IO, fileType: str | None = None) -> resp.MediaObject:
+		"""
+		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``
+		(for example, for ``post_blog(images=[...])``).
+
+		**Parameters**
+		- file : The bytes, or a file opened in binary mode.
+		- fileType : image/jpeg, image/png, image/gif, audio/aac. Required with bytes.
+		"""
+		content, fileType = read_media(file, fileType)
+		return resp.MediaObject(await (await self.req.make_async_request("POST", "/g/s/media/upload", content, headers={"Content-Type": fileType})).json())
 
 	async def check_in(self, timezone: int = 0, comId: str | int | None = None) -> dict:
 		"""

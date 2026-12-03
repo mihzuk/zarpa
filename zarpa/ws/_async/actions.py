@@ -56,42 +56,56 @@ class SocketActions:
 		await self.ws_send(req_t=304, o=data)
 
 
+	def _chat_action(self, action: str, chatId: str, comId: int | None) -> dict:
+		data = {
+			"actions": [action],
+			"threadId": chatId,
+			"target": f"ndc://x{comId or 0}/chat-thread/{chatId}",
+			"params": {"threadType": 2},
+			"id": self._id_gen.next(),
+		}
+		if comId: data["ndcId"] = comId
+		return data
+
 	async def typing(self, chatId: str, comId: int | None = None) -> None:
 		"""
-			create the illusion of typing
-			
+			Show "typing..." in a chat. It stays until a message is sent or ``stop_typing``.
+
 			**parameters**
 			- chatId : id of the chat
 			- comId : id of the community
 		"""
+		await self.ws_send(req_t=304, o=self._chat_action("Typing", chatId, comId))
 
-		data = {
-			"actions": ["Typing"],
-			"threadId": chatId,
-			"target": f"ndc://x{comId}/chat-thread/{chatId}" if comId else f"ndc://x0/chat-thread/{chatId}",
-			"params": {"threadType": 2},
-			"id": self._id_gen.next(),
-		}
-		if comId:data["ndcId"]=comId
-		await self.ws_send(req_t=304, o=data)
+	async def stop_typing(self, chatId: str, comId: int | None = None) -> None:
+		"""
+			Stop showing "typing..." in a chat.
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=306, o=self._chat_action("Typing", chatId, comId))
 
 	async def recording(self, chatId: str, comId: int | None = None) -> None:
 		"""
-			create the illusion of recording audio message
-			
+			Show "recording audio..." in a chat.
+
 			**parameters**
 			- chatId : id of the chat
 			- comId : id of the community
 		"""
+		await self.ws_send(req_t=304, o=self._chat_action("Recording", chatId, comId))
 
-		data = {
-			"actions": ["Recording"],
-			"threadId": chatId,
-			"target": f"ndc://x{comId}/chat-thread/{chatId}" if comId else f"ndc://x0/chat-thread/{chatId}",
-			"params": {"threadType": 2},
-			"id": self._id_gen.next(),
-		}
-		await self.ws_send(req_t=304, o=data)
+	async def stop_recording(self, chatId: str, comId: int | None = None) -> None:
+		"""
+			Stop showing "recording audio..." in a chat.
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=306, o=self._chat_action("Recording", chatId, comId))
 
 
 	async def join_live_chat(self, chatId: str, comId: int | None = None, as_viewer: bool = False) -> None:

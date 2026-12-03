@@ -61,7 +61,6 @@ class CommunityChatsModule(AsyncBaseClass):
 
 		data["mediaUploadValue"] = b64encode(file.read()).decode()
 		if fileType == args.UploadType.audio:
-			#TODO FIX
 			data["type"] =  args.MessageTypes.Voice
 			data["mediaType"] = 110
 		elif fileType in [
@@ -204,6 +203,27 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/message?v=2&pagingType=t&size={size}")).json())["messageList"]
 		return [resp.Message(x) for x in result]
+
+	async def send_voice(self, chatId: str, audio: bytes, replyId: str | None = None) -> resp.Message:
+		"""
+		A voice note, like the ones recorded in the app.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- audio : AAC audio in ADTS (what the app records), as bytes.
+		- replyId : ID of the message to reply to.
+		"""
+		data = {
+			"type": args.MessageTypes.Voice,
+			"content": None,
+			"attachedObject": None,
+			"mediaType": 110,
+			"mediaUploadValueContentType": args.UploadType.audio,
+			"mediaUploadValue": b64encode(audio).decode(),
+			"uid": self.userId,
+		}
+		if replyId: data["replyMessageId"] = replyId
+		return resp.Message(await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
 
 	async def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list | None = None, contentType: str = "image/jpeg") -> resp.Message:
 		"""
