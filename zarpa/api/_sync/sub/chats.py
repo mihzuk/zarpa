@@ -395,3 +395,14 @@ class CommunityChatsModule(SyncBaseClass):
 		"""
 		data = (self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users-summary?start=0&size=25")).json()
 		return {k: v for k, v in data.items() if not k.startswith("api:")}
+
+	def get_chat_reputation(self, chatId: str) -> dict:
+		"""
+		The reputation earned in the voice chats of a chat: ``totalReputation``,
+		``participantCount`` and ``duration`` (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/avchat-reputation")).json()
+		return {k: v for k, v in data.items() if not k.startswith("api:")}

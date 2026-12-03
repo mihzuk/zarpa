@@ -29,6 +29,11 @@ enseña al escribir la función.
 | `get_community_client` | El cliente de una comunidad, por su ID. |
 | `get_joined_communities` | Las comunidades de la cuenta. |
 | `get_community_info` | La información de una comunidad. |
+| `search_communities` / `get_suggested_communities` / `get_trending_communities` | Buscar comunidades, las sugeridas y las que son tendencia. |
+| `get_trending_blogs` | Los blogs que son tendencia en todo AltAmino. |
+| `get_announcements` | Los anuncios de AltAmino (novedades de la app). |
+| `get_reminders` | Lo pendiente en cada comunidad: chats sin leer, notificaciones, si ya hizo check-in. |
+| `get_store_items` | Lo que vende la tienda de AltAmino (marcos y burbujas). |
 | `resolve_link` | A qué apunta un enlace de AltAmino (blog, chat, perfil...). |
 | `join_community` / `leave_community` | Entrar o salir de una comunidad. |
 | `request_join_community` | Pedir entrar a una comunidad privada. |
@@ -71,6 +76,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `apply_chat_bubble` | Usar una de tus burbujas en un chat. |
 | `add_co_hosts` / `delete_co_host` | Añadir o quitar coanfitriones. |
 | `get_chat_tips` | Las monedas que ha recibido un chat. |
+| `get_chat_reputation` | La reputación ganada en las llamadas de un chat. |
 | `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
 
 ## Blogs (Comunidad)
@@ -83,6 +89,10 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_blog_info` | Un blog por su ID. |
 | `get_recent_blogs` / `get_featured_blogs` | Lo último publicado y lo destacado. |
 | `get_blog_comments` / `get_comment_replies` | Los comentarios de un blog y las respuestas a uno. |
+| `search_blogs` | Buscar blogs de la comunidad por texto. |
+| `get_hidden_blogs` | Los blogs que el staff ha ocultado (solo staff). |
+| `get_category_blogs` | Los blogs de una categoría. |
+| `get_blog_likes` / `get_wiki_likes` | Quién dio me gusta a un blog o a una wiki. |
 | `get_stories` | Las historias de la comunidad. |
 | `get_blog_categories` | Las categorías de blogs de la comunidad. |
 | `get_wikis` / `get_user_wikis` / `get_wiki_info` / `get_wiki_comments` | Las wikis del catálogo, las de alguien, una wiki y sus comentarios. |
@@ -103,6 +113,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_user_info` | El perfil de alguien en la comunidad. |
 | `get_all_users` / `search_users` | Los miembros, o buscar por nombre. |
 | `get_online_users` | Quién está en línea ahora. |
+| `get_live_layer_users` | Quién está haciendo algo ahora (en línea, chateando, mirando blogs). |
+| `get_banned_users` | Los miembros baneados. |
 | `get_chatting_users` | Quién está chateando ahora. |
 | `get_featured_users` | Los miembros destacados. |
 | `get_visitors` | Quién ha visitado el perfil de la cuenta. |
@@ -128,6 +140,9 @@ Los chats fuera de las comunidades (los de la portada global).
 | `apply_avatar_frame` | Ponerte uno de tus marcos en la comunidad. |
 | `get_avatar_frames` / `get_chat_bubbles` / `get_sticker_collections` | Los marcos, burbujas y stickers que tiene la cuenta. |
 | `get_community_stats` | Los números de la comunidad (miembros, activos, publicaciones...). |
+| `get_staff_stats` | La actividad del staff en los últimos 7 días (solo staff). |
+| `get_guidelines` | Las normas de la comunidad, las de la app. |
+| `get_community_configuration` | La configuración de la comunidad (aspecto, módulos, páginas). |
 | `get_shared_files` | Lo último de la carpeta compartida. |
 | `upload_media` | Igual que en el cliente: subir una imagen o un audio. |
 

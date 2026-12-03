@@ -348,3 +348,59 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog/{blogId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []
+
+	async def search_blogs(self, query: str, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		Search posts of the community by text (tested live).
+
+		**Parameters**
+		- query : What to look for.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/blog?type=search&q={quote(query, safe='')}&start={start}&size={size}"
+		return [resp.Blog(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("blogList") or []]
+
+	async def get_hidden_blogs(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The posts the staff has hidden (tested live). Only for the staff.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.Blog(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/feed/blog-disabled?start={start}&size={size}")).json()).get("blogList") or []]
+
+	async def get_category_blogs(self, categoryId: str, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The posts of a category (tested live). The categories are in ``get_blog_categories``.
+
+		**Parameters**
+		- categoryId : ID of the category.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/blog-category/{categoryId}/blog-list?start={start}&size={size}"
+		return [resp.Blog(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("blogList") or []]
+
+	async def get_blog_likes(self, blogId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who liked a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog/{blogId}/vote?start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	async def get_wiki_likes(self, wikiId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who liked a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item/{wikiId}/vote?start={start}&size={size}")).json()).get("userProfileList") or []]

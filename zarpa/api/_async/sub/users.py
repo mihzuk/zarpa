@@ -245,3 +245,26 @@ class CommunityUsersModule(AsyncBaseClass):
 		if icon is not None: data["icon"] = icon
 		if content is not None: data["content"] = content
 		return resp.UserProfile((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-profile/{self.userId}", data)).json()).get("userProfile") or {})
+
+	async def get_banned_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The banned members of the community (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile?type=banned&start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	async def get_live_layer_users(self, topic: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who is doing something right now (tested live). ``get_online_users`` and
+		``get_chatting_users`` are two of these.
+
+		**Parameters**
+		- topic : "online-members", "users-chatting" or "users-browsing-blogs".
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/live-layer?topic=ndtopic:x{self.comId}:{topic}&start={start}&size={size}"
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("userProfileList") or []]

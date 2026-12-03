@@ -118,6 +118,27 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/files?type=latest&start={start}&size={size}")).json()).get("fileList") or []
 
+	async def get_staff_stats(self, comId: str | int | None = None) -> list[resp.UserProfile]:
+		"""
+		The activity of the staff: each one with ``adminLogCountIn7Days`` and
+		``avgDailySpendTimeIn7Days`` in its data (tested live). Only for the staff.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/stats/moderation")).json()
+		return [resp.UserProfile(x) for x in data.get("userProfileList") or data.get("userList") or []]
+
+	async def get_guidelines(self, comId: str | int | None = None) -> dict:
+		"""
+		The rules of the community, the ones in the app: ``content`` and ``mediaList`` (tested live).
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/guideline")).json()).get("communityGuideline") or {}
+
+	async def get_community_configuration(self, comId: str | int | None = None) -> dict:
+		"""
+		The configuration of the community: ``appearance``, ``general``, ``module`` and ``page``
+		(tested live).
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/configuration")).json()).get("configuration") or {}
+
 	async def get_avatar_frames(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
 		"""
 		The avatar frames the account has (tested live).
