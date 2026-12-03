@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/mihzuk/zarpa/compare/v0.8.0...v0.9.0) (2026-12-03)
+
+
+### Novedades
+
+* el resto de lecturas del sondeo bruto (bloqueos, perfil global, capas en directo, tienda, plantillas de burbujas...) ([94a466e](https://github.com/mihzuk/zarpa/commit/94a466ee8cd1c1a0ead0e5c1a66da6f77c6667cd))
+* escrituras de la auditoría (comentarios, likes, encuestas, propinas, perfil, enlaces) y respuestas a comentarios ([388bf43](https://github.com/mihzuk/zarpa/commit/388bf4372c52b9c659491ddc6b65db4f08c9369e))
+* lecturas de la auditoría (comentarios de blogs, wikis, historias, chats públicos, visitas, estadísticas, monedas...) ([3dfbc7d](https://github.com/mihzuk/zarpa/commit/3dfbc7d1841de5a7e7e5189a4061b833a4e8c7b6))
+* lecturas encontradas con el sondeo bruto de rutas (búsquedas, staff, normas, tendencias, recordatorios, tienda...) ([2b0ba25](https://github.com/mihzuk/zarpa/commit/2b0ba25e1d1ff4d2fb74e7b88e78e7c273867036))
+
+
+### Arreglos
+
+* edit_chat ya no borra el anuncio del chat y permite ponerlo, fijarlo o quitarlo ([8083a2d](https://github.com/mihzuk/zarpa/commit/8083a2d92a9b97e962f284d065b2b0bd0633cd12))
+
 ## [0.8.0](https://github.com/mihzuk/zarpa/compare/v0.7.0...v0.8.0) (2026-12-03)
 
 
