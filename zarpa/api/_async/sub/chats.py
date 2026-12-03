@@ -115,14 +115,14 @@ class CommunityChatsModule(AsyncBaseClass):
 		}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host", data)).json()
 
-	async  def delete_co_host(self, chatId: str, userId: str, comId: str | int | None = None):
+	async def delete_co_host(self, chatId: str, userId: str, comId: str | int | None = None):
 		"""
 		Remove co-host from chat
 		**Parameters**:
 		- chatId: id of the chat 
 		- userId: id of the user 
 		"""
-		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/chat/thread/{chatId}/co-host/{userId}")).json()
+		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host/{userId}")).json()
 
 
 	async def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None):
@@ -382,3 +382,14 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread?type=public-all&filterType=recommended&start={start}&size={size}")).json()).get("threadList") or []
 		return [resp.Chat(x) for x in result]
+
+	async def get_chat_tips(self, chatId: str) -> dict:
+		"""
+		The coins given to a chat: ``tipSummary`` and ``globalTipSummary``, each with
+		``tippersCount`` and ``totalCoins`` (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users-summary?start=0&size=25")).json()
+		return {k: v for k, v in data.items() if not k.startswith("api:")}

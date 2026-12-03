@@ -2,6 +2,8 @@ from __future__ import annotations
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects.resp import Community, BaseObject
 
+from urllib.parse import quote
+
 class GlobalCommunitiesModule(AsyncBaseClass):
 
 	async def get_joined_communities(self, start: int = 0, size: int = 25) -> list[Community]:
@@ -58,3 +60,15 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- comId : ID of the Community.
 		"""
 		return BaseObject(await (await self.req.make_async_request("POST", f"/x{comId}/s/community/leave")).json())
+
+	async def resolve_link(self, link: str) -> dict:
+		"""
+		What an AltAmino link points to (tested live with https://altamino.top/p/... links):
+		``path`` like "x302/blog/ID" and ``extensions.linkInfo`` with ``objectId``,
+		``objectType`` and ``ndcId``.
+
+		**Parameters**
+		- link : The link.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/g/s/link-resolution?q={quote(link, safe='')}")).json()
+		return data.get("linkInfoV2") or {}

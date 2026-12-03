@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from time import time
 from urllib.parse import quote
+from uuid import uuid4
 
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import resp
@@ -130,20 +131,29 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/vote?eventSource=UserProfileView")).json()
 
-	async def get_blog_comments(self, blogId: str, sorting: str = "newest", start: int = 0, size: int = 25, parentId: str | None = None) -> list[resp.Comment]:
+	async def get_blog_comments(self, blogId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[resp.Comment]:
 		"""
-		The comments of a post (tested live). With ``parentId``, the replies to that comment.
+		The comments of a post, without the replies (tested live). Each one says how many
+		replies it has in ``subcommentsCount``; they are in ``get_comment_replies``.
 
 		**Parameters**
 		- blogId : ID of the Blog.
 		- sorting : "newest", "oldest" or "vote".
 		- start : Where to start the list.
 		- size : Size of the list.
-		- parentId : ID of a comment, to get its replies.
 		"""
 		url = f"/x{self.comId}/s/blog/{blogId}/comment?sort={sorting}&start={start}&size={size}"
-		if parentId: url += f"&parentId={parentId}"
 		return [resp.Comment(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("commentList") or []]
+
+	async def get_comment_replies(self, blogId: str, commentId: str) -> list[resp.Comment]:
+		"""
+		The replies to a comment of a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- commentId : ID of the comment.
+		"""
+		return [resp.Comment(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}")).json()).get("commentList") or []]
 
 	async def get_stories(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
 		"""
@@ -205,3 +215,136 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		return [resp.Comment(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item/{wikiId}/comment?sort={sorting}&start={start}&size={size}")).json()).get("commentList") or []]
+
+	async def comment_on_blog(self, blogId: str, message: str, replyTo: str | None = None) -> resp.Comment:
+		"""
+		Comment on a post, or answer a comment with ``replyTo`` (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- message : The comment (Amino formatting like [C] or [B] works).
+		- replyTo : ID of a comment of the post, to answer it.
+		"""
+		data = {"content": message, "mediaList": [], "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
+		if replyTo: data["respondTo"] = replyTo
+		return resp.Comment((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/comment", data)).json()).get("comment") or {})
+
+	async def delete_blog_comment(self, blogId: str, commentId: str) -> dict:
+		"""
+		Delete a comment of a post: your own, or any if the account is staff (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- commentId : ID of the comment.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}")).json()
+
+	async def like_comment(self, blogId: str, commentId: str) -> dict:
+		"""
+		Like a comment of a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- commentId : ID of the comment.
+		"""
+		data = {"value": 1, "eventSource": "CommentDetailView", "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}/vote?cv=1.2&value=1", data)).json()
+
+	async def unlike_comment(self, blogId: str, commentId: str) -> dict:
+		"""
+		Remove the like of a comment of a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- commentId : ID of the comment.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}/vote?eventSource=CommentDetailView")).json()
+
+	async def comment_on_wiki(self, wikiId: str, message: str) -> resp.Comment:
+		"""
+		Comment on a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- message : The comment.
+		"""
+		data = {"content": message, "mediaList": [], "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
+		return resp.Comment((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/comment", data)).json()).get("comment") or {})
+
+	async def delete_wiki_comment(self, wikiId: str, commentId: str) -> dict:
+		"""
+		Delete a comment of a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- commentId : ID of the comment.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}")).json()
+
+	async def like_wiki(self, wikiId: str) -> dict:
+		"""
+		Like a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		"""
+		data = {"value": 4, "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/vote?cv=1.2", data)).json()
+
+	async def unlike_wiki(self, wikiId: str) -> dict:
+		"""
+		Remove the like of a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/item/{wikiId}/vote?eventSource=PostDetailView")).json()
+
+	async def create_poll(self, title: str, options: list[str], content: str = "") -> resp.Blog:
+		"""
+		Publish a poll; the options are in ``polloptList`` of the result, each with its
+		``polloptId`` (tested live).
+
+		**Parameters**
+		- title : The question.
+		- options : The answers.
+		- content : Text under the question.
+		"""
+		data = {"title": title, "content": content, "type": 4, "mediaList": [], "eventSource": "GlobalComposeMenu",
+			"polloptList": [{"title": option, "type": 0, "mediaList": None} for option in options],
+			"extensions": {"pollDuration": 86400}, "latitude": 0, "longitude": 0, "address": None, "timestamp": int(time() * 1000)}
+		return resp.Blog((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog", data)).json()).get("blog") or {})
+
+	async def vote_poll(self, blogId: str, optionId: str) -> dict:
+		"""
+		Vote in a poll (tested live).
+
+		**Parameters**
+		- blogId : ID of the poll.
+		- optionId : The ``polloptId`` of the answer.
+		"""
+		data = {"value": 1, "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/poll/option/{optionId}/vote", data)).json()
+
+	async def tip_blog(self, blogId: str, coins: int) -> dict:
+		"""
+		Give coins to a post, like the props in the app; the coins leave the wallet of the
+		account (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- coins : How many coins.
+		"""
+		data = {"coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/tipping", data)).json()
+
+	async def get_blog_tippers(self, blogId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		Who gave coins to a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog/{blogId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []

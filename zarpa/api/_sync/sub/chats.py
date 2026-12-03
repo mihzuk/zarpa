@@ -124,7 +124,7 @@ class CommunityChatsModule(SyncBaseClass):
 		- chatId: id of the chat 
 		- userId: id of the user 
 		"""
-		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/chat/thread/{chatId}/co-host/{userId}")).json()
+		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host/{userId}")).json()
 
 
 	def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None):
@@ -384,3 +384,14 @@ class CommunityChatsModule(SyncBaseClass):
 		"""
 		result = ((self.req.make_request("GET", f"/x{self.comId}/s/chat/thread?type=public-all&filterType=recommended&start={start}&size={size}")).json()).get("threadList") or []
 		return [resp.Chat(x) for x in result]
+
+	def get_chat_tips(self, chatId: str) -> dict:
+		"""
+		The coins given to a chat: ``tipSummary`` and ``globalTipSummary``, each with
+		``tippersCount`` and ``totalCoins`` (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users-summary?start=0&size=25")).json()
+		return {k: v for k, v in data.items() if not k.startswith("api:")}
