@@ -83,6 +83,8 @@ Los chats fuera de las comunidades (los de la portada global).
 |---|---|
 | `get_user_info` | El perfil de alguien en la comunidad. |
 | `get_all_users` / `search_users` | Los miembros, o buscar por nombre. |
+| `get_online_users` | Quién está en línea ahora. |
+| `get_user_followers` / `get_user_following` | Los seguidores de alguien y a quién sigue. |
 | `follow` / `unfollow` | Seguir o dejar de seguir. |
 | `block` / `unblock` | Bloquear o desbloquear. |
 | `get_wall_comments` / `comment_on_wall` | Leer o escribir en el muro de un perfil. |
@@ -96,6 +98,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `check_in` / `play_lottery` | El check-in diario y su lotería. |
 | `get_leaderboard` | El ranking (día, semana, reputación...). |
 | `get_notices` / `accept_notice` | Los avisos del staff para la cuenta y aceptarlos (por ejemplo, ser curador). |
+| `get_notifications_page` | Las notificaciones de la cuenta (me gusta, comentarios, seguidores...), por páginas. |
+| `get_avatar_frames` / `get_chat_bubbles` / `get_sticker_collections` | Los marcos, burbujas y stickers que tiene la cuenta. |
 | `upload_media` | Igual que en el cliente: subir una imagen o un audio. |
 
 ## Moderación (Comunidad, staff)
@@ -109,6 +113,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `feature` / `unfeature` | Destacar o quitar de destacados. |
 | `edit_titles` | Los títulos de un perfil. |
 | `moderation_history` | El historial de moderación de algo. |
+| `get_reports_page` | Los reportes de la comunidad (pendientes o revisados), por páginas. |
 | `get_wiki_submissions` / `accept_wiki_request` / `reject_wiki_request` | Las wikis pendientes. |
 | `submit_to_wiki` | Mandar una wiki a revisión. |
 | `create_wiki_category` / `create_shared_folder` | Categorías de wiki y carpetas compartidas. |

@@ -94,6 +94,41 @@ class CommunityUsersModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile?type=name&q={nickname}&start={start}&size={size}")).json())["userProfileList"]
 		return [resp.UserProfile(x) for x in result]
 
+	async def get_online_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The members who are online in the community now (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/live-layer?topic=ndtopic:x{self.comId}:online-members&start={start}&size={size}")).json()).get("userProfileList") or []
+		return [resp.UserProfile(x) for x in result]
+
+	async def get_user_followers(self, userId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The members who follow someone in the community (tested live).
+
+		**Parameters**
+		- userId : ID of the user.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile/{userId}/member?start={start}&size={size}")).json()).get("userProfileList") or []
+		return [resp.UserProfile(x) for x in result]
+
+	async def get_user_following(self, userId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The members someone follows in the community (tested live).
+
+		**Parameters**
+		- userId : ID of the user.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile/{userId}/joined?start={start}&size={size}")).json()).get("userProfileList") or []
+		return [resp.UserProfile(x) for x in result]
+
 	async def comment_on_wall(self, userId: str, message: str, replyTo: str | None = None) -> dict:
 		"""
 		Comment on the wall of a profile.
