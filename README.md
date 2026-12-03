@@ -3,6 +3,7 @@
 **Librería de Python para crear bots de [AltAmino](https://altamino.top/)**: inicia sesión, lee y manda mensajes, escucha el chat en tiempo real por websocket y usa la API de comunidades, blogs, chats y moderación. Tiene versión asíncrona (`asyncio`) y síncrona.
 
 [![Pruebas](https://github.com/mihzuk/zarpa/actions/workflows/pruebas.yml/badge.svg)](https://github.com/mihzuk/zarpa/actions/workflows/pruebas.yml)
+[![PyPI](https://img.shields.io/pypi/v/zarpa)](https://pypi.org/project/zarpa/)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
 
@@ -10,13 +11,11 @@
 
 ## Instalación
 
-Por ahora se instala desde GitHub (pronto estará en PyPI):
-
 ```bash
-pip install "zarpa @ git+https://github.com/mihzuk/zarpa@v0.1.0"
+pip install zarpa
 ```
 
-Necesita Python 3.11 o más nuevo.
+Necesita Python 3.11 o más nuevo. La [documentación](docs/README.md) explica todo paso a paso, y en [`ejemplos/`](ejemplos) hay bots completos.
 
 ## Un bot en 15 líneas
 
@@ -46,15 +45,24 @@ asyncio.run(main())
 
 Nunca escribas el correo ni la contraseña en el código que subas: léelos de variables de entorno o de un archivo `.env` que no esté en el repositorio.
 
+## Documentación
+
+- [Empezar](docs/empezar.md): instalar, el Device ID, iniciar sesión y el primer bot.
+- [Clientes](docs/clientes.md): el de la cuenta y el de cada comunidad, asíncrono o síncrono.
+- [Eventos y comandos](docs/eventos.md): el chat en tiempo real, comandos, middlewares y routers.
+- [Funciones](docs/funciones.md): todo lo que se puede pedir a AltAmino, por temas.
+- [Errores](docs/errores.md), [Proxys](docs/proxys.md) y [Registro](docs/registro.md).
+
 ## Qué trae
 
 - **Cuenta:** inicio de sesión con correo o SID, perfil, monedero, check-in y lotería.
-- **Chat:** mensajes de texto e imágenes, menciones, respuestas, historial, miembros y solo lectura.
+- **Chat:** mensajes de texto, imágenes y notas de voz, menciones, respuestas, historial, miembros, coanfitriones y solo lectura.
 - **Tiempo real:** websocket con reconexión, eventos (`wsEvent`) y comandos con su enrutador.
-- **Comunidades:** blogs (leer, publicar, editar, borrar, destacados, likes), muros, usuarios y avisos del staff.
+- **Comunidades:** blogs (leer, publicar con imágenes, editar, borrar, destacados, de un usuario, likes), muros, usuarios y avisos del staff.
 - **Moderación:** borrar mensajes con motivo, expulsar, solo lectura y herramientas de curador.
 - **Salas:** sala de proyección con lista de vídeos sincronizada.
 - **Proxys:** HTTP y SOCKS, también por grupos.
+- **Tipos:** marcada con `py.typed`, el editor y mypy conocen todo lo que devuelve.
 
 ## Diferencias con altamino.py
 
