@@ -1,2 +1,12 @@
-test.py
-__pycache__
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+.venv/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.log
+.env

@@ -1,35 +1,60 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "altamino"
-version = "1.1.6.2.post7"
-description = "Library for creating Altamino bots and scripts."
+name = "zarpabot"
+version = "0.0.0"
+description = "Librería de Python para crear bots de AltAmino: API, chat y websocket, síncrona y asíncrona."
 readme = "README.md"
-license = { text = "MIT" }
-authors = [{ name = "alx0rr", email = "anon.mail.al@proton.me" }]
-requires-python = ">=3.9"
-keywords = ["altamino", "altamino-bot", "altamino-py", "api", "async", "sync", "altamino.top", "alx0rr"]
-
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "mihzuk" }]
+maintainers = [{ name = "mihzuk" }]
+requires-python = ">=3.11"
+keywords = ["altamino", "amino", "bot", "chatbot", "api", "websocket", "async"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Communications :: Chat",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
-    "colorama",
-    "aiohttp",
-    "pyjwt",
-    "aiofiles",
-    "orjson",
-    "websocket-client",
-    "httpx",
-    "httpx[socks]",
-    "aiohttp-socks",
-    "packaging"
+    "aiofiles>=24.1",
+    "aiohttp>=3.10",
+    "aiohttp-socks>=0.9",
+    "colorama>=0.4.6",
+    "httpx[socks]>=0.27",
+    "orjson>=3.10",
+    "websocket-client>=1.8",
 ]
 
+[project.optional-dependencies]
+dev = ["ruff", "build", "twine", "pip-audit"]
+
 [project.urls]
-Homepage = "https://github.com/altamino/altamino.py"
-Documentation = "https://github.com/altamino/altamino.py/blob/main/docs/index.md"
-Repository = "https://github.com/altamino/altamino.py"
-"Bug Tracker" = "https://github.com/altamino/altamino.py/issues"
+Homepage = "https://github.com/mihzuk/zarpabot"
+Repository = "https://github.com/mihzuk/zarpabot"
+Issues = "https://github.com/mihzuk/zarpabot/issues"
+Changelog = "https://github.com/mihzuk/zarpabot/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
-where = ["."]
+include = ["zarpabot*"]
+
+[tool.ruff]
+line-length = 200
+target-version = "py311"
+
+[tool.ruff.lint]
+#de momento, lo que rompe de verdad: errores de sintaxis, nombres sin definir e imports que no existen.
+#Se irá endureciendo a medida que se ordene el código heredado
+select = ["E9", "F63", "F7", "F82"]
