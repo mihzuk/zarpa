@@ -3,6 +3,9 @@
 import unittest
 from types import SimpleNamespace
 
+from zarpa.ws._async.handler import MessageHandler as ManejadorAsync
+from zarpa.ws.handler import MessageHandler as Manejador
+
 from tests.ayudantes import PeticionesFalsas
 from zarpa.clients._async.sub_client import SubClient as SubClientAsync
 from zarpa.clients.sub_client import SubClient
@@ -44,6 +47,33 @@ class PruebasSubClient(unittest.IsolatedAsyncioTestCase):
                          [("POST", "/x123/s/chat/thread/c1/member/uid-bot"), ("DELETE", "/x123/s/chat/thread/c1/member/uid-bot")])
         for _, _, _, opciones in req.llamadas:
             self.assertEqual(opciones["headers"], {"Content-Type": "application/x-www-form-urlencoded"})
+
+
+class PruebasEventos(unittest.IsolatedAsyncioTestCase):
+    def manejador(self, clase, asincrono):
+        manejador = clase()
+        manejador.is_async = asincrono
+        manejador.get_community_client = lambda *a, **k: None
+        return manejador
+
+    async def test_escribiendo_y_grabando_llegan(self):
+        #AltAmino manda las acciones en una lista; antes eso rompía el manejador
+        manejador, vistos = self.manejador(ManejadorAsync, True), []
+
+        async def anotar(evento):
+            vistos.append(evento)
+        for tipo in ("typing_start", "recording_start", "typing_end"):
+            manejador.add_handler(tipo, anotar)
+        await manejador.call({"t": 304, "o": {"actions": ["Typing"], "threadId": "c1", "ndcId": 1}})
+        await manejador.call({"t": 304, "o": {"actions": ["Recording"], "threadId": "c1", "ndcId": 1}})
+        await manejador.call({"t": 306, "o": {"actions": ["Typing"], "threadId": "c1", "ndcId": 1}})
+        self.assertEqual(len(vistos), 3)
+
+    def test_escribiendo_en_sincrono(self):
+        manejador, vistos = self.manejador(Manejador, False), []
+        manejador.add_handler("typing_start", vistos.append)
+        manejador.call({"t": 304, "o": {"actions": ["Typing"], "threadId": "c1", "ndcId": 1}})
+        self.assertEqual(len(vistos), 1)
 
 
 class PruebasArgumentos(unittest.TestCase):
