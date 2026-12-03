@@ -77,8 +77,15 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_chat_messages` | Los últimos mensajes de un chat (los borrados salen con otro tipo y sin texto). |
 | `get_chat_messages_page` | Una página de mensajes con el token de la siguiente, para recorrer el historial. |
 | `delete_message` | Borrar un mensaje: el tuyo, o el de cualquiera con `asStaff=True` y un motivo. |
+| `get_message` | Un mensaje de un chat por su ID. |
+| `edit_message` | Cambiar el texto de un mensaje tuyo; sale como editado (solo texto, 5 por segundo). |
+| `mark_as_read` | Marcar un chat como leído hasta un mensaje. |
+| `get_reactions` / `add_reaction` / `remove_reaction` | Ver, poner (o cambiar, con `replace=True`) y quitar reacciones con emoji o sticker. La app aún no las muestra, pero existen. |
 | `get_my_chats` / `get_chat` / `get_chat_users` | Los chats de la cuenta, uno concreto y sus miembros. |
 | `get_public_chats` | Los chats públicos de la comunidad, también en los que no estás. |
+| `search_my_chats` / `search_public_chats` | Buscar por título entre tus chats o entre los públicos de la comunidad. |
+| `get_active_public_chats` | Los chats públicos donde se está hablando ahora. |
+| `mute_chat` / `pin_chat` | Silenciar un chat para la cuenta y fijarlo arriba en la lista (o deshacerlo). |
 | `start_chat` | Empezar un chat con alguien (privado por defecto). |
 | `join_chat` / `leave_chat` / `delete_chat` | Entrar, salir o borrar un chat. |
 | `kick` | Echar a alguien de un chat (como anfitrión). |
@@ -88,7 +95,10 @@ Los chats fuera de las comunidades (los de la portada global).
 | `set_chat_background` | Cambiar el fondo de un chat. |
 | `apply_chat_bubble` | Usar una de tus burbujas en un chat. |
 | `add_co_hosts` / `delete_co_host` | Añadir o quitar coanfitriones. |
+| `get_co_hosts` | Los coanfitriones de un chat (solo los ve el anfitrión). |
+| `set_members_can_invite` | Dejar o no que los miembros inviten a otros. |
 | `get_chat_tips` | Las monedas que ha recibido un chat. |
+| `tip_chat` / `get_chat_tippers` | Dar monedas a un chat (van al anfitrión, de 1 a 500) y quién se las ha dado. |
 | `get_chat_reputation` | La reputación ganada en las llamadas de un chat. |
 | `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
 

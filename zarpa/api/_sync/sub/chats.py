@@ -10,6 +10,7 @@ from zarpa.utils.generators import b64encode
 from typing import Any, BinaryIO
 from mimetypes import guess_type
 from time import time
+from uuid import uuid4
 from urllib.parse import quote
 
 from zarpa.utils.pagination import Page
@@ -406,3 +407,186 @@ class CommunityChatsModule(SyncBaseClass):
 		"""
 		data = (self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/avchat-reputation")).json()
 		return {k: v for k, v in data.items() if not k.startswith("api:")}
+
+	def get_message(self, chatId: str, messageId: str) -> resp.Message:
+		"""
+		A message of a chat by its ID (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the message.
+		"""
+		return resp.Message((self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}")).json())
+
+	def edit_message(self, chatId: str, messageId: str, content: str) -> resp.Message:
+		"""
+		Change the text of a message the account sent; it shows as edited (tested live).
+		Only text messages, and at most 5 edits per second.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the message.
+		- content : The new text.
+		"""
+		data = {"content": content, "timestamp": int(time() * 1000)}
+		return resp.Message((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}", data)).json())
+
+	def mark_as_read(self, chatId: str, messageId: str, createdTime: str) -> dict:
+		"""
+		Mark a chat as read up to a message (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the last message read.
+		- createdTime : ``createdTime`` of that message.
+		"""
+		data = {"messageId": messageId, "createdTime": createdTime, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/mark-as-read", data)).json()
+
+	def get_reactions(self, chatId: str, messageId: str) -> list[dict]:
+		"""
+		The reactions of a message: each one with ``key``, ``kind``, ``value``, ``count`` and
+		``selected`` (whether the account put it) (tested live).
+
+		The AltAmino app does not show reactions yet: they exist in the server, and bots can
+		use them already.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the message.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction")).json()).get("reactionList") or []
+
+	def add_reaction(self, chatId: str, messageId: str, value: str, kind: str = "emoji", replace: bool = False) -> list[dict]:
+		"""
+		React to a message with an emoji or a sticker; returns the reactions of the message
+		(tested live). Up to 3 different reactions per person and message, and 20 per minute.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the message.
+		- value : The emoji (for example "😺"), or the ``stickerId``.
+		- kind : "emoji" or "sticker".
+		- replace : True to remove the account's other reactions to that message.
+		"""
+		data = {"kind": kind, "value": value}
+		metodo = "PUT" if replace else "POST"
+		return ((self.req.make_request(metodo, f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction", data)).json()).get("reactionList") or []
+
+	def remove_reaction(self, chatId: str, messageId: str, value: str, kind: str = "emoji") -> list[dict]:
+		"""
+		Remove a reaction the account put on a message (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the message.
+		- value : The emoji, or the ``stickerId``.
+		- kind : "emoji" or "sticker".
+		"""
+		key = quote(f"{kind}:{value}", safe="")
+		return ((self.req.make_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction/{key}")).json()).get("reactionList") or []
+
+	def mute_chat(self, chatId: str, muted: bool = True) -> dict:
+		"""
+		Silence the notifications of a chat for the account, or turn them back on (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- muted : True to silence it, False to hear it again.
+		"""
+		data = {"alertOption": 2 if muted else 1, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}/alert", data)).json()
+
+	def pin_chat(self, chatId: str, pinned: bool = True) -> dict:
+		"""
+		Pin a chat on top of the account's chat list, or unpin it (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- pinned : True to pin it, False to unpin it.
+		"""
+		action = "pin" if pinned else "unpin"
+		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/{action}", {"timestamp": int(time() * 1000)})).json()
+
+	def set_members_can_invite(self, chatId: str, enabled: bool = True) -> dict:
+		"""
+		Let the members of a chat invite others, or not (tested live). The account has to be
+		the host or a co-host.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- enabled : True to let them, False to forbid it.
+		"""
+		action = "enable" if enabled else "disable"
+		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/members-can-invite/{action}", {"timestamp": int(time() * 1000)})).json()
+
+	def get_co_hosts(self, chatId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The co-hosts of a chat (tested live). Only the host of the chat can see them.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/co-host?start={start}&size={size}")).json()
+		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
+
+	def tip_chat(self, chatId: str, coins: int) -> dict:
+		"""
+		Give coins to a chat; they go to its host and leave the wallet of the account
+		(tested live). Between 1 and 500 coins.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- coins : How many coins.
+		"""
+		data = {"coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/tipping", data)).json()
+
+	def get_chat_tippers(self, chatId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		Who gave coins to a chat (tested live).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users?start={start}&size={size}")).json()).get("tippedUserList") or []
+
+	def search_my_chats(self, query: str, start: int = 0, size: int = 25) -> list[resp.Chat]:
+		"""
+		Search the account's chats by title (tested live).
+
+		**Parameters**
+		- query : What to look for in the title.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/chat/thread/search?q={quote(query, safe='')}&start={start}&size={size}"
+		return [resp.Chat(x) for x in ((self.req.make_request("GET", url)).json()).get("threadList") or []]
+
+	def search_public_chats(self, query: str, size: int = 25) -> list[resp.Chat]:
+		"""
+		Search the public chats of the community by title, also the ones the account is not
+		in (tested live).
+
+		**Parameters**
+		- query : What to look for in the title.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/chat/thread/explore/search?q={quote(query, safe='')}&size={size}"
+		data = (self.req.make_request("GET", url)).json()
+		return [resp.Chat(x) for x in (data.get("threadListWrapper") or {}).get("threadList") or []]
+
+	def get_active_public_chats(self, start: int = 0, size: int = 20) -> list[resp.Chat]:
+		"""
+		The public chats where people are chatting right now (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/live-layer/public-chats?start={start}&size={size}")).json()
+		return [resp.Chat(x) for x in data.get("threadList") or []]
