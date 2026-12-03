@@ -29,8 +29,8 @@ print(info.comId)
 
 - **`AsyncClient`** (recomendado): usa `asyncio`, así que un bot atiende muchos chats a la vez
   sin bloquearse. Todas las funciones se llaman con `await`.
-- **`Client`**: síncrono, sin `await`. Más sencillo para scripts cortos, pero hoy tiene menos
-  funciones que el asíncrono (ver el issue «Cliente síncrono a la par del asíncrono»).
+- **`Client`**: síncrono, sin `await`. Más sencillo para scripts cortos. Tiene las mismas
+  funciones que el asíncrono: se generan a partir de él. Para recorrer listas, `paginate_sync`.
 
 ```python
 from zarpa import Client

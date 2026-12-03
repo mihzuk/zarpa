@@ -1,7 +1,7 @@
 # Funciones
 
-Todo lo que zarpa puede pedir a AltAmino, por temas. Están las del cliente asíncrono (todas con
-`await`). En **Cliente** van las de la cuenta (`client.`); en **Comunidad**, las del cliente de
+Todo lo que zarpa puede pedir a AltAmino, por temas. Valen igual para el cliente asíncrono (con
+`await`) y para el síncrono (sin él). En **Cliente** van las de la cuenta (`client.`); en **Comunidad**, las del cliente de
 una comunidad (`sub = client.get_community_client(com_id)` → `sub.`).
 
 Los nombres de los parámetros y lo que devuelve cada una están en su docstring: el editor lo
@@ -139,6 +139,8 @@ async for mensaje in paginate(sub.get_chat_messages_page, chat_id, size=100, del
 
 - `limit`: cuántos elementos como mucho (sin él, todos).
 - `delay`: segundos de pausa entre páginas, para no saturar a AltAmino.
+
+Con el cliente síncrono, `paginate_sync` y un `for` normal.
 
 ## Websocket
 

@@ -6,7 +6,7 @@ from importlib.metadata import version as _version
 from zarpa.utils import log, loglevel
 
 from zarpa.utils.generators import Generator
-from zarpa.utils.pagination import Page, paginate
+from zarpa.utils.pagination import Page, paginate, paginate_sync
 import zarpa.utils.exceptions as exceptions
 import zarpa.objects.resp as respObject
 import zarpa.objects.args as args

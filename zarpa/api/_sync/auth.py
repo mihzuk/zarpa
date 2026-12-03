@@ -1,3 +1,5 @@
+#GENERADO por herramientas/sincrono.py desde zarpa/api/_async/auth.py: no lo edites a mano;
+#cambia el asíncrono y vuelve a generar.
 from __future__ import annotations
 
 from zarpa.api.base import SyncBaseClass
@@ -42,9 +44,7 @@ class AuthModule(SyncBaseClass):
 		"""
 		Getting account info about you.
 		"""
-		return respObject.UserProfile(self.req.make_request("GET", "/g/s/account").json())
-
-
+		return respObject.UserProfile((self.req.make_request("GET", "/g/s/account")).json())
 
 
 	def login_sid(self, sid: str) ->  respObject.AuthData:
@@ -61,14 +61,14 @@ class AuthModule(SyncBaseClass):
 		return self.me
 
 
-	async def logout(self, client_type: int = args.ClientTypes.User) -> respObject.BaseObject:
+	def logout(self, client_type: int = args.ClientTypes.User) -> respObject.BaseObject:
 		"""
 		Logout from an account.
 		"""
-		result = self.req.make_request("POST", "/g/s/auth/logout", {
+		result = (self.req.make_request("POST", "/g/s/auth/logout", {
 			"deviceID": self.deviceId,
 			"clientType": client_type#Generator.sid_to_client_type(self.sid),
-		}).json()
+		})).json()
 		self.set_sid(None)
 		self.set_userId(None)
 		self.me = respObject.AuthData({})
