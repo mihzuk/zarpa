@@ -177,3 +177,45 @@ class CommunityUsersModule(AsyncBaseClass):
 		"""
 		data = {"onlineStatus": 1 if online else 2, "duration": duration, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-profile/{self.userId}/online-status", data)).json()
+
+	async def get_visitors(self, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		Who visited the profile of the account: each one with ``profile`` and ``visitTime``
+		(tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []
+
+	async def get_blocked_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The users the account has blocked (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/block?start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	async def get_featured_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The featured members of the community (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile?type=featured&start={start}&size={size}")).json()).get("userProfileList") or []]
+
+	async def get_chatting_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The members who are chatting right now (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/live-layer?topic=ndtopic:x{self.comId}:users-chatting&start={start}&size={size}"
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("userProfileList") or []]
