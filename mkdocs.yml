@@ -1,0 +1,117 @@
+#la web de la documentación (https://mihzuk.github.io/zarpa/), hecha con MkDocs y Material.
+#Usa las mismas páginas de docs/ que se leen en GitHub: herramientas/web.py les quita lo que solo
+#sirve allí y genera la referencia de funciones desde el código.
+#En local: pip install -e ".[web]" y mkdocs serve
+site_name: zarpa
+site_description: La librería de Python para crear bots de AltAmino.
+site_url: https://mihzuk.github.io/zarpa/
+repo_url: https://github.com/mihzuk/zarpa
+repo_name: mihzuk/zarpa
+edit_uri: edit/main/docs/
+copyright: MIT · zarpa no es un proyecto oficial de AltAmino.
+strict: true
+
+theme:
+  name: material
+  language: es
+  logo: imagenes/zarpa.svg
+  favicon: imagenes/zarpa.png
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+  features:
+    - navigation.instant
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+extra_css:
+  - estilo/zarpa.css
+
+hooks:
+  - herramientas/web.py
+
+nav:
+  - Inicio:
+      - README.md
+      - Tu primer bot: primer-bot.md
+      - Empezar: empezar.md
+  - Guías:
+      - Clientes: clientes.md
+      - Eventos y comandos: eventos.md
+      - Funciones: funciones.md
+      - Errores: errores.md
+      - Proxys: proxys.md
+      - Registro: registro.md
+      - Estabilidad y versiones: estabilidad.md
+  - Referencia:
+      - referencia/index.md
+      - Cliente de la cuenta: referencia/cuenta.md
+      - Cliente de una comunidad: referencia/comunidad.md
+      - Tiempo real: referencia/tiempo-real.md
+      - Objetos: referencia/objetos.md
+      - Argumentos: referencia/argumentos.md
+      - Excepciones: referencia/excepciones.md
+
+plugins:
+  - search:
+      lang: es
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: null
+            show_source: false
+            show_root_heading: false
+            show_root_toc_entry: false
+            show_object_full_path: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            members_order: source
+            filters: ["!^_"]
+            heading_level: 2
+            separate_signature: true
+            show_signature_annotations: true
+            signature_crossrefs: false
+            show_bases: false
+            merge_init_into_class: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      #anclas como las de GitHub (con tildes), para que los enlaces de docs/ valgan en los dos sitios
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg

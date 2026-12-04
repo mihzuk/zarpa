@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="https://github.com/mihzuk/zarpa/blob/main/docs/primer-bot.md"><b>Tu primer bot</b></a> ·
-  <a href="https://github.com/mihzuk/zarpa/blob/main/docs/README.md"><b>Documentación</b></a> ·
+  <a href="https://mihzuk.github.io/zarpa/"><b>Documentación</b></a> ·
   <a href="https://github.com/mihzuk/zarpa/blob/main/docs/funciones.md"><b>Funciones</b></a> ·
   <a href="https://github.com/mihzuk/zarpa/tree/main/ejemplos"><b>Ejemplos</b></a> ·
   <a href="https://github.com/mihzuk/zarpa/blob/main/CHANGELOG.md"><b>Novedades</b></a>
@@ -138,6 +138,8 @@ await client.approve_speaker(chat_id, com_id, user_id)
   que avisa antes de quitar nada.
 
 ## Documentación
+
+También en la web, con buscador y la referencia de todas las funciones: **[mihzuk.github.io/zarpa](https://mihzuk.github.io/zarpa/)**.
 
 | Página | Para qué |
 |---|---|
