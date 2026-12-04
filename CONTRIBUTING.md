@@ -1,3 +1,5 @@
+<a href="README.md"><img src="docs/imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
 # Cómo contribuir a zarpa
 
 Gracias por echar una zarpa. Esto es lo que hace falta para que un cambio entre rápido.
@@ -24,9 +26,12 @@ mypy
   `zarpa/api/_async` con `python herramientas/sincrono.py`: cambia el asíncrono, genera y sube los
   dos. Una prueba falla si lo generado no está al día.
 
-- **Pruebas sin red.** Las pruebas no se conectan a AltAmino: usan los dobles de `tests/ayudantes.py`, que apuntan cada petición (método, ruta y datos) y devuelven lo que se les diga. Cada función nueva de la API lleva una prueba que compruebe su ruta y sus datos.
-- **Probado en vivo.** Si añades o cambias una petición, pruébala contra AltAmino y dilo en el pull request («probado en vivo»). Nunca pegues correos, contraseñas, SID ni Device IDs.
+- **Pruebas sin red, y en cada línea.** Las pruebas no se conectan a AltAmino: usan los dobles de `tests/ayudantes.py`, que apuntan cada petición (método, ruta y datos) y devuelven lo que se les diga (`ambos()` prueba a la vez la versión asíncrona y la síncrona). Cada función nueva de la API lleva una prueba que compruebe su ruta y sus datos: el CI exige que las pruebas pasen por el 100 % del código.
+- **Probado en vivo.** Si añades o cambias una petición, pruébala contra AltAmino y dilo en el pull request («probado en vivo»).
 - **Lo que no rompe.** No cambies el nombre ni los parámetros de una función pública sin avisar: hay bots que dependen de ella.
+
+> [!CAUTION]
+> Nunca pegues correos, contraseñas, SID ni Device IDs en un pull request, una issue o un registro.
 
 ## Commits
 

@@ -1,3 +1,7 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Estabilidad y versiones</sub>
+
 # Estabilidad y versiones
 
 zarpa sigue el [versionado semántico](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`.
@@ -35,7 +39,8 @@ Nada desaparece de golpe. Antes de quitarlo:
    menor.
 2. Se quita solo en la siguiente versión mayor.
 
-Para ver los avisos mientras desarrollas: `python -W default::DeprecationWarning tu_bot.py`.
+> [!TIP]
+> Para ver los avisos mientras desarrollas: `python -W default::DeprecationWarning tu_bot.py`.
 
 ## Nombres
 
@@ -54,3 +59,11 @@ la 2.0.
 zarpa habla con un servidor que no controla. Si AltAmino cambia una ruta o un campo, zarpa se
 adapta en una versión de parche o menor manteniendo lo que ves igual siempre que se pueda. Si
 AltAmino quita algo, la función lanza un error claro en vez de devolver datos falsos.
+
+---
+
+<div align="center">
+
+[← Registro](registro.md) · [Índice](README.md)
+
+</div>

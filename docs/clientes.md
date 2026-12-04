@@ -1,3 +1,7 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Clientes</sub>
+
 # Clientes
 
 zarpa tiene dos niveles de cliente:
@@ -121,3 +125,11 @@ ultimo = await client.state.get("ultimo_saludo")
 (En el cliente síncrono, sin `await`.)
 
 Siguiente: [Eventos y comandos](eventos.md).
+
+---
+
+<div align="center">
+
+[← Empezar](empezar.md) · [Índice](README.md) · [Eventos y comandos →](eventos.md)
+
+</div>

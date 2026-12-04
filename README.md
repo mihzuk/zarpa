@@ -1,13 +1,39 @@
-# zarpa
+<p align="center">
+  <a href="https://github.com/mihzuk/zarpa">
+    <img src="https://raw.githubusercontent.com/mihzuk/zarpa/main/docs/imagenes/zarpa.png" width="132" alt="zarpa">
+  </a>
+</p>
 
-**Librería de Python para crear bots de [AltAmino](https://altamino.top/)**: inicia sesión, lee y manda mensajes, escucha el chat en tiempo real por websocket y usa la API de comunidades, blogs, chats y moderación. Tiene versión asíncrona (`asyncio`) y síncrona.
+<h1 align="center">zarpa</h1>
 
-[![Pruebas](https://github.com/mihzuk/zarpa/actions/workflows/pruebas.yml/badge.svg)](https://github.com/mihzuk/zarpa/actions/workflows/pruebas.yml)
-[![PyPI](https://img.shields.io/pypi/v/zarpa)](https://pypi.org/project/zarpa/)
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)
+<p align="center">
+  <b>La librería de Python para crear bots de <a href="https://altamino.top/">AltAmino</a>.</b><br>
+  <sub>Asíncrona y síncrona · chat en tiempo real · todas las rutas de AltAmino · probada en vivo</sub>
+</p>
 
-> zarpa nace del fork de [altamino.py](https://github.com/altamino/altamino.py) de alx0rr, que dejó de mantenerse. Conserva su historial y su licencia, con arreglos y funciones nuevas probadas en vivo. Es la librería con la que funciona [Bigotes](https://github.com/mihzuk/bigotes-bot).
+<p align="center">
+  <a href="https://github.com/mihzuk/zarpa/actions/workflows/pruebas.yml"><img src="https://img.shields.io/github/actions/workflow/status/mihzuk/zarpa/pruebas.yml?branch=main&style=flat-square&label=pruebas&color=7E1F33" alt="Pruebas"></a>
+  <img src="https://img.shields.io/badge/cobertura-100%25-7E1F33?style=flat-square" alt="Cobertura 100 %">
+  <a href="https://pypi.org/project/zarpa/"><img src="https://img.shields.io/pypi/v/zarpa?style=flat-square&color=7E1F33&label=PyPI" alt="PyPI"></a>
+  <a href="https://pypi.org/project/zarpa/"><img src="https://img.shields.io/pypi/pyversions/zarpa?style=flat-square&color=7E1F33&label=python" alt="Python"></a>
+  <img src="https://img.shields.io/badge/tipos-mypy-7E1F33?style=flat-square" alt="Tipos: mypy">
+  <a href="https://github.com/mihzuk/zarpa/blob/main/LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-7E1F33?style=flat-square" alt="Licencia MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/mihzuk/zarpa/blob/main/docs/primer-bot.md"><b>Tu primer bot</b></a> ·
+  <a href="https://github.com/mihzuk/zarpa/blob/main/docs/README.md"><b>Documentación</b></a> ·
+  <a href="https://github.com/mihzuk/zarpa/blob/main/docs/funciones.md"><b>Funciones</b></a> ·
+  <a href="https://github.com/mihzuk/zarpa/tree/main/ejemplos"><b>Ejemplos</b></a> ·
+  <a href="https://github.com/mihzuk/zarpa/blob/main/CHANGELOG.md"><b>Novedades</b></a>
+</p>
+
+---
+
+zarpa inicia sesión, firma las peticiones, escucha el chat por websocket y te da **todas las
+funciones de AltAmino** con nombres claros: chats, blogs, wikis, comunidades, moderación, salas de
+proyección y lo que solo trae la app de AltAmino (cosméticos, personajes de rol, notas de perfil...).
+Tú solo dices qué tiene que hacer el bot.
 
 ## Instalación
 
@@ -15,7 +41,8 @@
 pip install zarpa
 ```
 
-Necesita Python 3.11 o más nuevo. La [documentación](docs/README.md) explica todo paso a paso, y en [`ejemplos/`](ejemplos) hay bots completos.
+Necesita **Python 3.11** o más nuevo. ¿Tu equipo no llega a AltAmino? `python -m zarpa diagnostico`
+comprueba el DNS, la conexión segura, la API y el websocket paso a paso.
 
 ## Un bot en 15 líneas
 
@@ -43,43 +70,66 @@ async def main():
 asyncio.run(main())
 ```
 
-Nunca escribas el correo ni la contraseña en el código que subas: léelos de variables de entorno o de un archivo `.env` que no esté en el repositorio.
-
-## Documentación
-
-- [Tu primer bot en 5 minutos](docs/primer-bot.md): de cero a un bot que contesta.
-- [Empezar](docs/empezar.md): instalar, el Device ID, iniciar sesión y el primer bot.
-- [Clientes](docs/clientes.md): el de la cuenta y el de cada comunidad, asíncrono o síncrono.
-- [Eventos y comandos](docs/eventos.md): el chat en tiempo real, comandos, middlewares y routers.
-- [Funciones](docs/funciones.md): todo lo que se puede pedir a AltAmino, por temas.
-- [Errores](docs/errores.md), [Proxys](docs/proxys.md) y [Registro](docs/registro.md).
+> **🔒 Las credenciales, fuera del código.** Nunca escribas el correo ni la contraseña en el código
+> que subas: léelos de variables de entorno o de un archivo `.env` que no esté en el repositorio.
+> [Tu primer bot en 5 minutos](https://github.com/mihzuk/zarpa/blob/main/docs/primer-bot.md) lo
+> explica paso a paso.
 
 ## Qué trae
 
-- **Cuenta:** inicio de sesión con correo o SID, perfil, monedero, check-in y lotería.
-- **Chat:** mensajes de texto, imágenes y notas de voz, menciones, respuestas, historial, miembros, coanfitriones y solo lectura.
-- **Tiempo real:** websocket con reconexión, eventos (`wsEvent`) y comandos con su enrutador.
-- **Comunidades:** blogs (leer, publicar con imágenes, editar, borrar, destacados, de un usuario, likes), muros, usuarios y avisos del staff.
-- **Moderación:** borrar mensajes con motivo, expulsar, solo lectura y herramientas de curador.
-- **Salas:** sala de proyección con lista de vídeos sincronizada.
-- **Proxys:** HTTP y SOCKS, también por grupos.
-- **Tipos:** marcada con `py.typed`, el editor y mypy conocen todo lo que devuelve.
+| Área | Qué puedes hacer |
+|---|---|
+| 💬 **Chat** | Texto, imágenes, notas de voz, stickers, menciones, respuestas, reacciones, historial, miembros, coanfitriones, solo lectura y mensajes de ver una vez. |
+| ⚡ **Tiempo real** | Websocket que se reconecta solo, eventos (`wsEvent`), comandos, middlewares y routers para repartir el bot en varios archivos. |
+| 📝 **Publicaciones** | Blogs, wikis, quizzes y encuestas: leer, publicar con imágenes, editar, destacar, comentar y dar propinas. |
+| 🏘️ **Comunidades** | Miembros, rankings, muros, check-in y lotería, tienda, clubs de fans y avisos del staff. |
+| 🛡️ **Moderación** | Borrar con motivo, ocultar, destacar, expulsar, avisar, títulos, historial del staff y gestión de la comunidad (ACM). |
+| 🎭 **Lo de la app de AltAmino** | Color del nombre y efectos de perfil, insignias, personajes de rol y modo RPG, notas de perfil y check-in de todas las comunidades. |
+| 🎬 **Salas** | Sala de proyección con lista de vídeos de YouTube sincronizada. |
+| 🧰 **Para el día a día** | Límite de peticiones automático, paginación (`paginate`), proxys HTTP y SOCKS, errores que dicen qué hacer y registro sin contraseñas ni sesiones. |
+| 🔷 **Tipos** | Marcada con `py.typed`: el editor y mypy conocen todo lo que devuelve. |
 
-## Diferencias con altamino.py
+## Hecha para durar
 
-- Nombre propio: se importa como `zarpa`, así que puede convivir con `altamino`.
+- **Todas las rutas de AltAmino que un bot puede usar** (446 de 446), comprobadas contra el código
+  de su servidor y su app con [`herramientas/cobertura.py`](https://github.com/mihzuk/zarpa/blob/main/herramientas/cobertura.py).
+- **Pruebas en cada línea**: el 100 % del código pasa por las pruebas, en Python 3.11 a 3.14 y en
+  Windows y Linux. Las funciones nuevas se prueban además en vivo contra AltAmino.
+- **Versiones con calma**: changelog automático y una [política de estabilidad](https://github.com/mihzuk/zarpa/blob/main/docs/estabilidad.md)
+  que avisa antes de quitar nada.
+
+## Documentación
+
+| Página | Para qué |
+|---|---|
+| 🚀 [Tu primer bot en 5 minutos](https://github.com/mihzuk/zarpa/blob/main/docs/primer-bot.md) | De cero a un bot que contesta. |
+| 📦 [Empezar](https://github.com/mihzuk/zarpa/blob/main/docs/empezar.md) | Instalar, el Device ID e iniciar sesión. |
+| 🧭 [Clientes](https://github.com/mihzuk/zarpa/blob/main/docs/clientes.md) | El de la cuenta y el de cada comunidad, asíncrono o síncrono. |
+| ⚡ [Eventos y comandos](https://github.com/mihzuk/zarpa/blob/main/docs/eventos.md) | El chat en tiempo real, comandos, middlewares y routers. |
+| 📚 [Funciones](https://github.com/mihzuk/zarpa/blob/main/docs/funciones.md) | Todo lo que se puede pedir a AltAmino, por temas. |
+| 🩺 [Errores](https://github.com/mihzuk/zarpa/blob/main/docs/errores.md) · [Proxys](https://github.com/mihzuk/zarpa/blob/main/docs/proxys.md) · [Registro](https://github.com/mihzuk/zarpa/blob/main/docs/registro.md) | Qué falla y cómo verlo. |
+
+## Viene de altamino.py
+
+zarpa nace del fork de [altamino.py](https://github.com/altamino/altamino.py) de **alx0rr**, que
+dejó de mantenerse. Conserva su historial y su licencia. Para pasarte, cambia los imports:
+`from altamino import ...` pasa a `from zarpa import ...` (las dos pueden convivir). Además:
+
 - Importarla no hace peticiones a internet (antes consultaba PyPI en cada `import`).
-- Funciones nuevas probadas en vivo: publicar y editar blogs, blogs destacados, leer un blog, sala de proyección y más.
+- Muchas más funciones, todas con tipos y probadas.
 - Pruebas automáticas, versiones con changelog y comprobaciones de seguridad en cada cambio.
 
-Para pasar de `altamino` a `zarpa`, cambia los imports: `from altamino import ...` pasa a `from zarpa import ...`.
+Es la librería con la que funciona [Bigotes](https://github.com/mihzuk/bigotes-bot).
 
 ## Contribuir
 
-Las ideas, los avisos de errores y los pull requests son bienvenidos. Mira [CONTRIBUTING.md](CONTRIBUTING.md) para saber cómo montarla en local, cómo escribir los commits y cómo pasar las pruebas.
+Las ideas, los avisos de errores y los pull requests son bienvenidos.
+[CONTRIBUTING.md](https://github.com/mihzuk/zarpa/blob/main/CONTRIBUTING.md) explica cómo montarla
+en local, cómo escribir los commits y cómo pasar las pruebas.
 
-## Licencia y créditos
+## Licencia
 
-[MIT](LICENSE). zarpa se basa en altamino.py de **alx0rr** (MIT, 2025): su aviso de copyright se conserva en la licencia.
+[MIT](https://github.com/mihzuk/zarpa/blob/main/LICENSE). zarpa se basa en altamino.py de
+**alx0rr** (MIT, 2025): su aviso de copyright se conserva en la licencia.
 
-No es un proyecto oficial de AltAmino.
+<p align="center"><sub>zarpa no es un proyecto oficial de AltAmino.</sub></p>

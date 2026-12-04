@@ -1,3 +1,7 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Errores</sub>
+
 # Errores
 
 Todas las excepciones están en `zarpa.exceptions`. Hay dos familias:
@@ -61,8 +65,11 @@ heredan de los antiguos, así que un `except` viejo los sigue capturando: `UserS
 AltAmino limita las peticiones de cada cuenta por grupos: publicar un blog (1 por segundo), mandar
 mensajes (3 por segundo), crear chats (1 por minuto), propinas (5 por minuto), reacciones (20 por
 minuto)... Si te pasas, no avisa con «demasiadas peticiones»: lanza `RateLimited` con un enlace a un
-captcha y **castiga a la cuenta dos minutos, que vuelven a empezar con cada petición nueva**. Por
-eso, reintentar enseguida lo empeora: si te llega, para y espera dos minutos.
+captcha y castiga a la cuenta dos minutos.
+
+> [!CAUTION]
+> **Los dos minutos vuelven a empezar con cada petición nueva.** Reintentar enseguida lo empeora:
+> si te llega `RateLimited`, para y espera dos minutos.
 
 Para que no pase, zarpa ya espera solo antes de mandar la petición que se pasaría del límite (con
 `asyncio.sleep` en el cliente asíncrono, sin bloquear al resto del bot). Las peticiones de lectura y
@@ -105,3 +112,11 @@ python -m zarpa diagnostico
 
 Comprueba el DNS (y, si falla, prueba con 1.1.1.1 y 8.8.8.8), la conexión segura, la API y el
 websocket, sin iniciar sesión ni mandar datos de ninguna cuenta. Termina con 0 si todo va bien.
+
+---
+
+<div align="center">
+
+[← Funciones](funciones.md) · [Índice](README.md) · [Proxys →](proxys.md)
+
+</div>
