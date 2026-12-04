@@ -83,7 +83,7 @@
 
 .md-header,
 .md-header--shadow {
-  box-shadow: inset 0 3px 0 var(--zarpa-vino);
+  box-shadow: inset 0 3px 0 var(--zarpa-vino), inset 0 -1px 0 var(--zarpa-filete);
 }
 
 .md-header__inner {
@@ -101,7 +101,7 @@
 }
 
 .md-tabs__link {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   opacity: 1;
   color: var(--md-default-fg-color--light);
 }
@@ -137,7 +137,7 @@
 
 /* ── Texto ───────────────────────────────────────────────────────────────── */
 .md-typeset {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   line-height: 1.7;
 }
 
@@ -238,7 +238,7 @@
 
 /* ── Tablas: filetes, sin caja ───────────────────────────────────────────── */
 .md-typeset table:not([class]) {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -271,7 +271,7 @@
 /* ── Avisos: una raya al margen y un rótulo ──────────────────────────────── */
 .md-typeset .admonition,
 .md-typeset details {
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   line-height: 1.66;
   border: none;
   border-left: 3px solid var(--zarpa-aviso, var(--md-default-fg-color--lighter)) !important;
@@ -334,7 +334,7 @@
   }
 
   .md-nav--primary .md-nav__link {
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     margin-top: 0.4em;
     color: var(--md-default-fg-color--light);
   }
@@ -347,13 +347,18 @@
   .md-nav--primary .md-nav__item--section > .md-nav__link,
   .md-nav--primary .md-nav__item--section > .md-nav__container > .md-nav__link {
     font-family: var(--zarpa-serifa);
-    font-size: 1.02rem;
+    font-size: 0.98rem;
     font-weight: 600;
     color: var(--zarpa-tinta);
     margin: 0.6rem 0 0.4rem;
   }
 
   /* las páginas, colgando de una línea; la que se lee, marcada en rojo */
+  /* todas las secciones, igual de separadas, aunque la primera tenga página de índice */
+  .md-nav--primary > .md-nav__list > .md-nav__item--section {
+    margin: 0 0 1.6em;
+  }
+
   .md-nav--primary .md-nav__item--section > .md-nav > .md-nav__list {
     margin-left: 0.1rem;
     border-left: 1px solid var(--zarpa-filete);
@@ -392,7 +397,7 @@
   }
 
   .md-nav--secondary .md-nav__link {
-    font-size: 0.74rem;
+    font-size: 0.71rem;
     margin-top: 0;
     margin-left: -1px;
     padding: 0.2rem 0 0.2rem 0.75rem;
@@ -890,8 +895,42 @@
   position: absolute;
   right: 2.4rem;
   bottom: calc(100% - 1px);
+  display: block;
   width: 7.2rem;
-  overflow: visible;
+  aspect-ratio: 120 / 66;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zarpa-gato:focus-visible {
+  outline: 2px solid var(--zarpa-oro);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.zarpa-gato__dibujo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* se esconde detrás de la franja */
+.zarpa-gato--fuera .zarpa-gato__dibujo {
+  transform: translateY(105%);
+  transition: transform 0.35s ease-in;
+}
+
+/* se sacude al dar el zarpazo */
+.zarpa-gato--enfado .zarpa-gato__dibujo {
+  animation: zarpa-sacudida 0.35s ease-out;
+}
+
+@keyframes zarpa-sacudida {
+  25% { transform: rotate(-5deg); }
+  60% { transform: rotate(4deg); }
 }
 
 .zarpa-gato__cuerpo { fill: var(--zarpa-franja); }
@@ -1047,4 +1086,217 @@
 
 .zarpa-portada__codigo :is(.md-clipboard, .md-code__nav, .md-code__button) {
   display: none !important;
+}
+
+/* el ¶ de los títulos no va en el de la portada */
+.md-typeset .zarpa-portada__titulo .headerlink {
+  display: none;
+}
+
+/* ── El zarpazo del gato ─────────────────────────────────────────────────── */
+.zarpa-pata {
+  position: absolute;
+  right: 4.4rem;
+  top: -1.2rem;
+  z-index: 2;
+  width: 2.4rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zarpa-pata__brazo {
+  fill: var(--zarpa-franja);
+  stroke: #eadfd2;
+  stroke-width: 1.2;
+}
+
+.zarpa-pata__almohadillas {
+  fill: #e99aac;
+}
+
+.zarpa--zarpazo .zarpa-pata {
+  animation: zarpa-pata 0.55s ease-out;
+}
+
+@keyframes zarpa-pata {
+  0% { opacity: 1; transform: translate(0.6rem, -0.4rem) rotate(28deg); }
+  45% { opacity: 1; transform: translate(-1rem, 2.4rem) rotate(-6deg); }
+  100% { opacity: 0; transform: translate(-1.6rem, 3rem) rotate(-12deg); }
+}
+
+/* las tres marcas que deja en el código */
+.zarpa-aranazo {
+  position: absolute;
+  right: 5.2rem;
+  top: 2.4rem;
+  z-index: 1;
+  display: flex;
+  gap: 0.55rem;
+  pointer-events: none;
+}
+
+.zarpa-aranazo span {
+  width: 3px;
+  height: 3.6rem;
+  border-radius: 3px;
+  background-color: #f2a0b2;
+  transform-origin: top;
+  transform: rotate(28deg) scaleY(0);
+  animation: zarpa-marca 1.7s ease-out forwards;
+}
+
+.zarpa-aranazo span:nth-child(2) { height: 4.2rem; margin-top: -0.3rem; animation-delay: 0.04s; }
+.zarpa-aranazo span:nth-child(3) { animation-delay: 0.08s; }
+
+@keyframes zarpa-marca {
+  0% { transform: rotate(28deg) scaleY(0); opacity: 1; }
+  20% { transform: rotate(28deg) scaleY(1); opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { transform: rotate(28deg) scaleY(1); opacity: 0; }
+}
+
+/* el maullido al volver */
+.md-typeset .zarpa-maullido {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 3rem);
+  padding: 0.25rem 0.7rem;
+  font-family: var(--zarpa-serifa);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--zarpa-tinta);
+  background-color: var(--zarpa-papel);
+  border: 1.5px solid var(--zarpa-sombra-tinta);
+  border-radius: 12px 12px 3px 12px;
+  box-shadow: 2px 2px 0 var(--zarpa-sombra-tinta);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.md-typeset .zarpa-maullido--ve {
+  animation: zarpa-miau 1.8s ease-out;
+}
+
+@keyframes zarpa-miau {
+  0% { opacity: 0; transform: translateY(0.4rem) rotate(-3deg); }
+  15% { opacity: 1; transform: translateY(0) rotate(-3deg); }
+  80% { opacity: 1; transform: translateY(0) rotate(-3deg); }
+  100% { opacity: 0; transform: translateY(-0.3rem) rotate(-3deg); }
+}
+
+/* ── Todo el código, en tinta, como el de la portada ─────────────────────── */
+.md-typeset .highlight {
+  --md-code-bg-color: var(--zarpa-franja);
+  --md-code-fg-color: #eadfd2;
+  --md-code-hl-keyword-color: #f2a0b2;
+  --md-code-hl-string-color: #cbd99a;
+  --md-code-hl-function-color: #f0c77a;
+  --md-code-hl-name-color: #eadfd2;
+  --md-code-hl-variable-color: #eadfd2;
+  --md-code-hl-constant-color: #f0c77a;
+  --md-code-hl-number-color: #f0c77a;
+  --md-code-hl-operator-color: #b9aa9e;
+  --md-code-hl-punctuation-color: #b9aa9e;
+  --md-code-hl-comment-color: #8a7c75;
+  --md-code-hl-special-color: #f2a0b2;
+  --md-code-hl-generic-color: #b9aa9e;
+  --md-code-hl-color: rgba(242, 160, 178, 0.15);
+}
+
+.md-typeset div.highlight {
+  position: relative;
+  border: none;
+}
+
+/* el botón de copiar, sin el cuadro gris: aparece al pasar por el bloque */
+.md-typeset .highlight .md-code__nav {
+  background: transparent;
+  box-shadow: none;
+}
+
+.md-typeset .highlight :is(.md-clipboard, .md-code__button) {
+  color: #8a7c75;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+}
+
+.md-typeset .highlight:is(:hover, :focus-within) :is(.md-clipboard, .md-code__button),
+.md-typeset .highlight :is(.md-clipboard, .md-code__button):focus-visible {
+  opacity: 1;
+}
+
+.md-typeset .highlight :is(.md-clipboard, .md-code__button):hover {
+  color: #f0c77a;
+}
+
+@media (hover: none) {
+  .md-typeset .highlight :is(.md-clipboard, .md-code__button) {
+    opacity: 1;
+  }
+}
+
+/* el rótulo con el lenguaje, arriba a la derecha */
+.md-typeset div.highlight:is(.language-python, .language-bash, .language-console, .language-text)::before {
+  position: absolute;
+  top: 0.65rem;
+  right: 2.6rem;
+  z-index: 1;
+  font-family: var(--md-code-font-family);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7c75;
+  pointer-events: none;
+}
+
+.md-typeset div.highlight.language-python::before { content: "python"; }
+.md-typeset div.highlight:is(.language-bash, .language-console)::before { content: "terminal"; }
+.md-typeset div.highlight.language-text::before { content: "texto"; }
+
+html[lang="en"] .md-typeset div.highlight.language-text::before { content: "text"; }
+
+.md-typeset div.highlight:is(.language-python, .language-bash, .language-console, .language-text) pre > code {
+  padding-top: 1.5em;
+}
+
+/* la portada ya lleva su propio rótulo (bot.py) */
+.md-typeset .zarpa-portada__codigo div.highlight::before {
+  display: none;
+}
+
+.md-typeset .zarpa-portada__codigo div.highlight pre > code {
+  padding-top: 0.6em;
+}
+
+/* ── El papel de la portada, con huellas y zarpazos en diagonal ──────────── */
+body:has(.zarpa-portada) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%23231a1c' fill-opacity='.055' transform='rotate(-20 36 36)'%3E%3Cellipse cx='36' cy='42' rx='7.5' ry='6.5'/%3E%3Ccircle cx='26.5' cy='32' r='3.2'/%3E%3Ccircle cx='32.5' cy='26' r='3.2'/%3E%3Ccircle cx='39.5' cy='26' r='3.2'/%3E%3Ccircle cx='45.5' cy='32' r='3.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23231a1c' stroke-opacity='.055' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M106 96 Q103 109 98 122'/%3E%3Cpath d='M114 94 Q111 108 106 124'/%3E%3Cpath d='M122 96 Q119 109 114 122'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+[data-md-color-scheme="slate"] body:has(.zarpa-portada),
+body:has(.zarpa-portada)[data-md-color-scheme="slate"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%23ede4d8' fill-opacity='.04' transform='rotate(-20 36 36)'%3E%3Cellipse cx='36' cy='42' rx='7.5' ry='6.5'/%3E%3Ccircle cx='26.5' cy='32' r='3.2'/%3E%3Ccircle cx='32.5' cy='26' r='3.2'/%3E%3Ccircle cx='39.5' cy='26' r='3.2'/%3E%3Ccircle cx='45.5' cy='32' r='3.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ede4d8' stroke-opacity='.04' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M106 96 Q103 109 98 122'/%3E%3Cpath d='M114 94 Q111 108 106 124'/%3E%3Cpath d='M122 96 Q119 109 114 122'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* la cabecera y el índice tapan el dibujo con su papel */
+body:has(.zarpa-portada) .md-header,
+body:has(.zarpa-portada) .md-tabs {
+  background-color: var(--zarpa-papel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zarpa-gato__dibujo,
+  .zarpa--zarpazo .zarpa-pata,
+  .zarpa-aranazo span,
+  .md-typeset .zarpa-maullido--ve {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* en oscuro, el gato negro necesita un contorno para no perderse en el papel */
+[data-md-color-scheme="slate"] .zarpa-gato__dibujo {
+  filter: drop-shadow(0 0 1px rgba(237, 228, 216, 0.45));
 }
