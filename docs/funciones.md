@@ -37,6 +37,11 @@ enseña al escribir la función.
 | Función | Qué hace |
 |---|---|
 | `get_community_client` | El cliente de una comunidad, por su ID. |
+| `get_global_client` | Las funciones del cliente de comunidad en el ámbito global (chats privados, blogs globales...): ver [Clientes](clientes.md#el-cliente-global). |
+| `search_communities_by_amino_id` | Buscar comunidades por su Amino ID (el de su enlace); vale también el enlace entero. |
+| `get_selected_communities` | Las comunidades que el equipo de AltAmino destaca en la pantalla de descubrir. |
+| `get_supported_languages` | Los idiomas que puede tener una comunidad. |
+| `get_announcement` | Un anuncio de AltAmino por su ID. |
 | `get_joined_communities` | Las comunidades de la cuenta. |
 | `get_community_info` | La información de una comunidad. |
 | `search_communities` / `get_suggested_communities` / `get_trending_communities` | Buscar comunidades, las sugeridas y las que son tendencia. |
@@ -93,6 +98,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_message` | Un mensaje de un chat por su ID. |
 | `edit_message` | Cambiar el texto de un mensaje tuyo; sale como editado (solo texto, 5 por segundo). |
 | `mark_as_read` | Marcar un chat como leído hasta un mensaje. |
+| `get_featured_live_chats` | Los chats que el staff destacó en la barra de arriba de la comunidad. |
 | `get_reactions` / `add_reaction` / `remove_reaction` | Ver, poner (o cambiar, con `replace=True`) y quitar reacciones con emoji o sticker. La app aún no las muestra, pero existen. |
 | `get_my_chats` / `get_chat` / `get_chat_users` | Los chats de la cuenta, uno concreto y sus miembros. |
 | `get_public_chats` | Los chats públicos de la comunidad, también en los que no estás. |
@@ -153,6 +159,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `create_quiz` / `answer_quiz` | Publicar un quiz (preguntas, respuestas y la correcta) y responder uno: devuelve la nota. |
 | `get_quiz_ranking` / `get_best_quizzes` / `get_trending_quizzes` | El ranking de un quiz, los mejores elegidos por el staff y los más jugados. |
 | `tip_blog` / `get_blog_tippers` | Dar monedas a un blog y ver quién le ha dado. |
+| `tip_wiki` / `get_wiki_tippers` | Dar monedas a una wiki y ver quién le ha dado. |
 | `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Reacciones con emoji o sticker en un blog (la app aún no las muestra). |
 | `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Guardar blogs y wikis en los marcadores de la cuenta, quitarlos y listarlos. |
 | `set_blog_categories` | Elegir las categorías de un blog (el autor o el staff). |
@@ -186,7 +193,7 @@ Los chats fuera de las comunidades (los de la portada global).
 
 | Función | Qué hace |
 |---|---|
-| `check_in` / `play_lottery` | El check-in diario y su lotería. |
+| `check_in` / `play_lottery` | El check-in diario y su lotería (con el cliente global, la recompensa diaria). |
 | `get_leaderboard` | El ranking (día, semana, reputación...). |
 | `get_notices` / `accept_notice` | Los avisos del staff para la cuenta y aceptarlos (por ejemplo, ser curador). |
 | `get_notifications_page` | Las notificaciones de la cuenta (me gusta, comentarios, seguidores...), por páginas. |
@@ -266,6 +273,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `create_community` / `edit_community` / `delete_community` | Crear, cambiar o borrar una comunidad. |
 | `promote_user` / `unpromote_user` | Dar o quitar un rango del staff. |
 | `get_moderated_communities` | Las comunidades donde la cuenta es líder o agente. |
+| `get_acm_banned_users` | Los miembros baneados, como los muestra el ACM (líderes y agentes). |
 | `get_theme_pack` | El tema de la comunidad (imagen, revisión y color). |
 | `get_modules_schema` / `edit_modules` | Los módulos de la comunidad (blogs, chats, catálogo...) y encenderlos, apagarlos o ajustarlos. |
 | `edit_navigation` | El menú lateral y las pestañas de la portada. |

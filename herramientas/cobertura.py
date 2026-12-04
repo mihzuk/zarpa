@@ -54,7 +54,11 @@ def rutas_de_zarpa(carpeta: Path = API) -> list[str]:
 	rutas = set()
 	for archivo in carpeta.rglob("*.py"):
 		for ruta in _CADENA.findall(archivo.read_text(encoding="utf-8")):
-			rutas.add(normalizar(ruta))
+			ruta = normalizar(ruta)
+			rutas.add(ruta)
+			if ruta.startswith("/x{}/s/"):
+				#client.get_global_client() manda las del cliente de comunidad a /g/s
+				rutas.add("/g/s/" + ruta[len("/x{}/s/"):])
 	return sorted(rutas)
 
 
