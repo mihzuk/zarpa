@@ -48,15 +48,14 @@ CODIGO = '''```python
 import asyncio, os
 from zarpa import AsyncClient
 
-client = AsyncClient(deviceId=os.environ["ZARPA_DEVICE_ID"])
-
+client = AsyncClient(
+    deviceId=os.environ["ZARPA_DEVICE_ID"])
 
 @client.command(["{comando}"])
 async def {funcion}(event):
     nick = event.message.author.nickname
     await event.sub_client.send_message(
         event.message.chatId, f"{saludo}")
-
 
 async def main():
     await client.login(os.environ["{correo}"],
@@ -111,6 +110,7 @@ TEXTOS = {
 			"funcion": "hola",
 			"correo": "ZARPA_CORREO",
 			"clave": "ZARPA_CLAVE",
+			"chat": ("!hola", "¡Hola, Alex!"),
 			"secciones": ("Por dónde empezar", "Ejemplos"),
 		},
 	},
@@ -158,6 +158,7 @@ TEXTOS = {
 			"funcion": "hello",
 			"correo": "ZARPA_EMAIL",
 			"clave": "ZARPA_PASSWORD",
+			"chat": ("!hello", "Hi, Alex!"),
 			"secciones": ("Where to start", "Examples"),
 		},
 	},
@@ -253,8 +254,25 @@ def lista_ejemplos(filas: list[list[str]], salto: str) -> str:
 	return '<ul class="zarpa-ejemplos">\n' + "\n".join(lineas) + "\n</ul>\n"
 
 
+#el gato que se asoma por encima del código: la franja de código es su cuerpo
+GATO = (
+	'<svg class="zarpa-gato" viewBox="0 0 120 66" aria-hidden="true">'
+	'<path class="zarpa-gato__cuerpo" d="M24 30 L28 2 L50 20 Q60 17 70 20 L92 2 L96 30 '
+	'Q104 44 104 66 L16 66 Q16 44 24 30 Z"/>'
+	'<path class="zarpa-gato__oreja" d="M31 24 L33 11 L44 21 Z M89 24 L87 11 L76 21 Z"/>'
+	'<g class="zarpa-gato__ojos"><ellipse cx="46" cy="42" rx="6" ry="7"/><ellipse cx="74" cy="42" rx="6" ry="7"/></g>'
+	'<g class="zarpa-gato__pupilas"><ellipse cx="46" cy="42" rx="1.6" ry="5"/><ellipse cx="74" cy="42" rx="1.6" ry="5"/></g>'
+	'<path class="zarpa-gato__nariz" d="M56.5 52 L63.5 52 L60 56 Z"/>'
+	'<path class="zarpa-gato__bigotes" d="M38 53 L10 49 M38 57 L12 60 M82 53 L110 49 M82 57 L108 60"/>'
+	'</svg>'
+)
+
+#la raya a mano bajo la palabra en cursiva del título
+SUBRAYADO = ('<svg class="zarpa-subrayado" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">'
+             '<path pathLength="1" d="M4 15 C 52 6, 128 4, 196 10"/><path pathLength="1" d="M14 21 C 72 13, 134 12, 186 16"/></svg>')
+
 #el zarpazo del logo, para separar
-ZARPAZO = '<div class="zarpa-zarpazo" aria-hidden="true"><span></span><span></span><span></span></div>\n\n'
+ZARPAZO ='<div class="zarpa-zarpazo" aria-hidden="true"><span></span><span></span><span></span></div>\n\n'
 
 
 def portada(markdown: str, textos: dict, salto: str) -> str:
@@ -276,11 +294,19 @@ def portada(markdown: str, textos: dict, salto: str) -> str:
 	               r'<p class="zarpa-final"><a href="\1">\2</a></p>', resto)
 	codigo = CODIGO.replace("{saludo}", p["saludo"]).replace("{comando}", p["comando"]).replace("{funcion}", p["funcion"])
 	codigo = codigo.replace("{correo}", p["correo"]).replace("{clave}", p["clave"])
+	titulo = p["h1"].replace("</em>", f"{SUBRAYADO}</em>")
+	escribe, contesta = p["chat"]
+	chat = (
+		'<div class="zarpa-chat" aria-hidden="true">'
+		f'<p class="zarpa-chat__alguien"><b>Alex</b>{escribe}</p>'
+		f'<p class="zarpa-chat__bot"><b>bot</b>{contesta}</p>'
+		'</div>\n'
+	)
 	cabecera = (
 		'<div class="zarpa-portada" markdown>\n'
 		'<div class="zarpa-portada__texto">\n'
 		f'<p class="zarpa-portada__etiqueta">{p["etiqueta"]}</p>\n'
-		f'<h1 class="zarpa-portada__titulo">{p["h1"]}</h1>\n'
+		f'<h1 class="zarpa-portada__titulo">{titulo}</h1>\n'
 		f'<p class="zarpa-portada__entrada">{p["entrada"]}</p>\n'
 		'<p class="zarpa-portada__acciones">'
 		f'<a class="md-button md-button--primary" href="primer-bot.md">{p["empezar"]}</a>'
@@ -288,8 +314,10 @@ def portada(markdown: str, textos: dict, salto: str) -> str:
 		'<p class="zarpa-portada__instalar"><code>pip install zarpa</code></p>\n'
 		'</div>\n'
 		'<div class="zarpa-portada__codigo" markdown>\n'
+		f"{GATO}\n"
 		f'<p class="zarpa-portada__archivo">bot.py <span>— {p["vistazo"]}</span></p>\n\n'
 		f"{codigo}\n\n"
+		f"{chat}"
 		"</div>\n"
 		"</div>\n\n"
 	)
