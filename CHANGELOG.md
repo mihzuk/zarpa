@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.15.2](https://github.com/mihzuk/zarpa/compare/v0.15.1...v0.15.2) (2026-12-04)
+
+
+### Arreglos
+
+* ocultar el índice bajo su encabezado ([0a3f8a1](https://github.com/mihzuk/zarpa/commit/0a3f8a1184585fd17fb5e080fec37d48e7038100))
+* ocultar el índice bajo su encabezado ([966486b](https://github.com/mihzuk/zarpa/commit/966486be7d1cc904cf8ea5b6a21ea2e98401d7f7))
+* versiona recursos de la web de zarpa ([aa8c992](https://github.com/mihzuk/zarpa/commit/aa8c99297012c0cc33368409bffcd29c560e7474))
+
 ## [0.15.1](https://github.com/mihzuk/zarpa/compare/v0.15.0...v0.15.1) (2026-12-04)
 
 
