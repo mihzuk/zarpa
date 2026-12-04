@@ -46,7 +46,7 @@ class GlobalUsersModule(AsyncBaseClass):
 		"""
 		return resp.UserProfile((await (await self.req.make_async_request("GET", f"/g/s/user-profile/{userId}")).json()).get("userProfile") or {})
 
-	async def get_coin_history(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_coin_history(self, start: int = 0, size: int = 25) -> list[resp.WalletHistoryItem]:
 		"""
 		The coin movements of the account: ``changedCoins``, ``totalCoins``, ``sourceType``
 		and ``createdTime`` (tested live).
@@ -55,7 +55,7 @@ class GlobalUsersModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/wallet/coin/history?start={start}&size={size}")).json()).get("coinHistoryList") or []
+		return [resp.WalletHistoryItem(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/wallet/coin/history?start={start}&size={size}")).json()).get("coinHistoryList") or []]
 
 	async def get_block_list(self) -> dict:
 		"""

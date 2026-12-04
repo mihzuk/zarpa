@@ -174,7 +174,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog-category?size={size}")).json()).get("blogCategoryList") or []
 
-	async def get_wikis(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_wikis(self, start: int = 0, size: int = 25) -> list[resp.Wiki]:
 		"""
 		The wiki entries of the community catalog (tested live).
 
@@ -182,9 +182,9 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item?type=catalog-all&start={start}&size={size}")).json()).get("itemList") or []
+		return [resp.Wiki(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item?type=catalog-all&start={start}&size={size}")).json()).get("itemList") or []]
 
-	async def get_user_wikis(self, userId: str, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_user_wikis(self, userId: str, start: int = 0, size: int = 25) -> list[resp.Wiki]:
 		"""
 		The wiki entries of a user (tested live).
 
@@ -193,16 +193,16 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item?type=user-all&uid={userId}&start={start}&size={size}")).json()).get("itemList") or []
+		return [resp.Wiki(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item?type=user-all&uid={userId}&start={start}&size={size}")).json()).get("itemList") or []]
 
-	async def get_wiki_info(self, wikiId: str) -> dict:
+	async def get_wiki_info(self, wikiId: str) -> resp.Wiki:
 		"""
 		A wiki entry by ID (tested live).
 
 		**Parameters**
 		- wikiId : ID of the wiki entry.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item/{wikiId}")).json()).get("item") or {}
+		return resp.Wiki((await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item/{wikiId}")).json()).get("item") or {})
 
 	async def get_wiki_comments(self, wikiId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[resp.Comment]:
 		"""
@@ -743,7 +743,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item-category/{categoryId}?start={start}&size={size}")).json()
 		return {key: data.get(key) for key in ("itemCategory", "itemCategoryList", "itemList")}
 
-	async def get_catalog_wikis(self, categoryId: str, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_catalog_wikis(self, categoryId: str, start: int = 0, size: int = 25) -> list[resp.Wiki]:
 		"""
 		The entries of a category of the catalog (tested live).
 
@@ -752,7 +752,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item-category/{categoryId}/list?start={start}&size={size}")).json()).get("itemList") or []
+		return [resp.Wiki(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item-category/{categoryId}/list?start={start}&size={size}")).json()).get("itemList") or []]
 
 	async def get_catalog_previews(self, categoryIds: list[str]) -> dict[str, list[dict]]:
 		"""

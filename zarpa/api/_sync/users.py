@@ -48,7 +48,7 @@ class GlobalUsersModule(SyncBaseClass):
 		"""
 		return resp.UserProfile(((self.req.make_request("GET", f"/g/s/user-profile/{userId}")).json()).get("userProfile") or {})
 
-	def get_coin_history(self, start: int = 0, size: int = 25) -> list[dict]:
+	def get_coin_history(self, start: int = 0, size: int = 25) -> list[resp.WalletHistoryItem]:
 		"""
 		The coin movements of the account: ``changedCoins``, ``totalCoins``, ``sourceType``
 		and ``createdTime`` (tested live).
@@ -57,7 +57,7 @@ class GlobalUsersModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/g/s/wallet/coin/history?start={start}&size={size}")).json()).get("coinHistoryList") or []
+		return [resp.WalletHistoryItem(x) for x in ((self.req.make_request("GET", f"/g/s/wallet/coin/history?start={start}&size={size}")).json()).get("coinHistoryList") or []]
 
 	def get_block_list(self) -> dict:
 		"""

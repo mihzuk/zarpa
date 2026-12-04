@@ -25,6 +25,22 @@ info = await client.get_from_link("http://altamino.top/c/MinecraftES")
 print(info.comId)
 ```
 
+## Lo que devuelven las funciones
+
+Muchas funciones devuelven objetos con los campos como atributos (`blog.title`, `wiki.author.nickname`,
+`mensaje.messageId`), que el editor puede autocompletar. Esos objetos también se leen como el
+diccionario de la respuesta de AltAmino, así que vale cualquiera de las dos formas:
+
+```python
+wiki = await sub.get_wiki_info(wiki_id)
+wiki.title            #con atributos
+wiki["label"]         #o como diccionario
+wiki.get("keywords")
+wiki.data             #la respuesta completa, tal cual
+```
+
+Las funciones que aún devuelven un `dict` lo dicen en su firma (`-> dict`).
+
 ## Asíncrono o síncrono
 
 - **`AsyncClient`** (recomendado): usa `asyncio`, así que un bot atiende muchos chats a la vez

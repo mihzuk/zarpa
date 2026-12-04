@@ -2,7 +2,7 @@ from __future__ import annotations
 from time import time
 from uuid import uuid4
 from zarpa.api.base import AsyncBaseClass
-from zarpa.objects.resp import Community, BaseObject
+from zarpa.objects.resp import Blog, BaseObject, Comment, Community
 
 from urllib.parse import quote
 
@@ -112,7 +112,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return [Community(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/community/trending?start={start}&size={size}")).json()).get("communityList") or []]
 
-	async def get_trending_blogs(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_trending_blogs(self, start: int = 0, size: int = 25) -> list[Blog]:
 		"""
 		The trending posts of all AltAmino (tested live).
 
@@ -120,9 +120,9 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/blog?type=trending&start={start}&size={size}")).json()).get("blogList") or []
+		return [Blog(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/blog?type=trending&start={start}&size={size}")).json()).get("blogList") or []]
 
-	async def get_announcements(self, language: str = "es", start: int = 0, size: int = 25) -> list[dict]:
+	async def get_announcements(self, language: str = "es", start: int = 0, size: int = 25) -> list[Blog]:
 		"""
 		The announcements of AltAmino itself (news of the app) (tested live).
 
@@ -132,7 +132,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/g/s/announcement?language={language}&start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("blogList") or []
+		return [Blog(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("blogList") or []]
 
 	async def get_reminders(self, comIds: list[int | str]) -> dict:
 		"""
@@ -178,14 +178,14 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", "/g/s/live-layer/homepage?v=2")).json()).get("liveLayerList") or []
 
-	async def get_global_blogs(self, size: int = 25) -> list[dict]:
+	async def get_global_blogs(self, size: int = 25) -> list[Blog]:
 		"""
 		The latest posts of the global space of AltAmino (community 0) (tested live).
 
 		**Parameters**
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/feed/blog-all?pagingType=t&size={size}")).json()).get("blogList") or []
+		return [Blog(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/feed/blog-all?pagingType=t&size={size}")).json()).get("blogList") or []]
 
 	async def get_global_community_info(self) -> dict:
 		"""
@@ -263,14 +263,14 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/g/s/chat/chat-bubble/templates?start={start}&size={size}")).json()).get("templateList") or []
 
-	async def get_global_blog(self, blogId: str) -> dict:
+	async def get_global_blog(self, blogId: str) -> Blog:
 		"""
 		A post of the global space of AltAmino by its ID (tested live).
 
 		**Parameters**
 		- blogId : ID of the Blog.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/blog/{blogId}")).json()).get("blog") or {}
+		return Blog((await (await self.req.make_async_request("GET", f"/g/s/blog/{blogId}")).json()).get("blog") or {})
 
 	async def like_global_blog(self, blogId: str) -> dict:
 		"""
@@ -302,7 +302,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/g/s/blog/{blogId}/g-vote?start={start}&size={size}")).json()).get("userProfileList") or []
 
-	async def get_global_blog_comments(self, blogId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[dict]:
+	async def get_global_blog_comments(self, blogId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[Comment]:
 		"""
 		The comments of a post of the global space (tested live).
 
@@ -313,7 +313,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/g/s/blog/{blogId}/g-comment?sort={sorting}&start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("commentList") or []
+		return [Comment(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("commentList") or []]
 
 	async def comment_on_global_blog(self, blogId: str, message: str, replyTo: str | None = None) -> dict:
 		"""
