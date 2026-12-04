@@ -32,6 +32,8 @@ jobs:
       - run: mkdocs build --strict -f mkdocs.en.yml
         env:
           NO_MKDOCS_2_WARNING: "1"
+      - name: Versionar los recursos para evitar cachés obsoletas
+        run: python herramientas/versionar_recursos_web.py site
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
