@@ -47,6 +47,7 @@ Nunca escribas el correo ni la contraseña en el código que subas: léelos de v
 
 ## Documentación
 
+- [Tu primer bot en 5 minutos](docs/primer-bot.md): de cero a un bot que contesta.
 - [Empezar](docs/empezar.md): instalar, el Device ID, iniciar sesión y el primer bot.
 - [Clientes](docs/clientes.md): el de la cuenta y el de cada comunidad, asíncrono o síncrono.
 - [Eventos y comandos](docs/eventos.md): el chat en tiempo real, comandos, middlewares y routers.
