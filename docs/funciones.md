@@ -185,7 +185,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_wall_comment_replies` / `edit_wall_comment` | Las respuestas a un comentario del muro y editar uno tuyo. |
 | `like_wall_comment` / `unlike_wall_comment` / `get_wall_comment_likes` | Me gusta en los comentarios del muro y quién los dio. |
 | `edit_bio` | Cambiar la biografía de la cuenta en la comunidad. |
-| `edit_profile` | Cambiar el nombre, la foto o la biografía de la cuenta en la comunidad. |
+| `edit_profile` | Cambiar el nombre, la foto, la biografía, el fondo (color e imagen) y la galería del perfil. |
 | `set_online_status` | El interruptor de «en línea» del perfil. |
 | `get_achievements` | Los logros de un perfil: publicaciones, seguidores y tiempo en la comunidad. |
 

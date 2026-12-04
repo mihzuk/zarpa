@@ -233,20 +233,48 @@ class CommunityUsersModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}")).json()
 
-	async def edit_profile(self, nickname: str | None = None, icon: str | None = None, content: str | None = None) -> resp.UserProfile:
+	async def edit_profile(
+		self,
+		nickname: str | None = None,
+		icon: str | None = None,
+		content: str | None = None,
+		backgroundColor: str | None = None,
+		backgroundImage: str | None = None,
+		gallery: list[str] | None = None,
+	) -> resp.UserProfile:
 		"""
-		Change the name, the picture or the bio of the account in this community; what is
-		None is left as it is (tested live).
+		Change the profile of the account in this community; what is None is left as it is
+		(tested live: name, picture, bio, background color and image, and gallery).
+
+		AltAmino saves the background color and the background image together: sending one
+		without the other deletes the other. This function reads the profile first and keeps
+		the one you do not change.
 
 		**Parameters**
 		- nickname : The new name.
 		- icon : Link of the new picture (the ``mediaValue`` that ``upload_media`` gives).
 		- content : The new bio.
+		- backgroundColor : Color of the profile background, like ``"#ECCA41"``.
+		- backgroundImage : Link of the background image (``upload_media``); "" to remove it.
+		- gallery : Links of the pictures of the profile gallery, in order (AltAmino does not let
+		  empty it: an empty list leaves it as it is).
 		"""
 		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if nickname is not None: data["nickname"] = nickname
 		if icon is not None: data["icon"] = icon
 		if content is not None: data["content"] = content
+		if gallery is not None: data["mediaList"] = [[100, link, None] for link in gallery]
+		extensions: dict[str, Any] = {}
+		if backgroundColor is not None or backgroundImage is not None:
+			#el color y la imagen van juntos: lo que no se cambia se copia del perfil actual
+			actual = ((await self.get_user_info(self.userId or "")).extensions or {}).get("style") or {}
+			style: dict[str, Any] = {"backgroundColor": actual.get("backgroundColor") if backgroundColor is None else backgroundColor}
+			if backgroundImage is None:
+				if actual.get("backgroundMediaList"): style["backgroundMediaList"] = actual["backgroundMediaList"]
+			elif backgroundImage:
+				style["backgroundMediaList"] = [[100, backgroundImage, None]]
+			extensions["style"] = style
+		if extensions: data["extensions"] = extensions
 		return resp.UserProfile((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-profile/{self.userId}", data)).json()).get("userProfile") or {})
 
 	async def get_banned_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
