@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.1](https://github.com/mihzuk/zarpa/compare/v0.14.0...v0.14.1) (2026-12-04)
+
+
+### Arreglos
+
+* los errores de los proxys SOCKS dicen qué falló y disable_file_logging suelta el archivo; pruebas al 100 % ([f123288](https://github.com/mihzuk/zarpa/commit/f123288680ec4f188b7c8d3a54026331660661aa))
+
 ## [0.14.0](https://github.com/mihzuk/zarpa/compare/v0.13.0...v0.14.0) (2026-12-04)
 
 
