@@ -6,8 +6,8 @@ Para la web:
   web ya tiene su menú;
 - los avisos de GitHub (> [!NOTE], > [!WARNING]...) pasan a cajas de Material;
 - los enlaces a lo que no está en docs/ (ejemplos, README, CHANGELOG...) van a GitHub;
-- la portada (README.md) se convierte en una página de inicio: cabecera grande, tarjetas en vez
-  de tablas y un vistazo al código;
+- la portada (README.md) se convierte en una página de inicio: la presentación con un bot de
+  ejemplo y las guías como el índice de un libro;
 - la referencia de funciones se genera desde el código, con mkdocstrings.
 
 mkdocs.yml construye la web en español y mkdocs.en.yml, la inglesa (en /en/).
@@ -54,11 +54,13 @@ client = AsyncClient(deviceId=os.environ["ZARPA_DEVICE_ID"])
 @client.command(["{comando}"])
 async def {funcion}(event):
     nick = event.message.author.nickname
-    await event.sub_client.send_message(event.message.chatId, f"{saludo}")
+    await event.sub_client.send_message(
+        event.message.chatId, f"{saludo}")
 
 
 async def main():
-    await client.login(os.environ["ZARPA_CORREO"], os.environ["ZARPA_CLAVE"])
+    await client.login(os.environ["{correo}"],
+                       os.environ["{clave}"])
     await client.socket_wait()
 
 asyncio.run(main())
@@ -97,16 +99,18 @@ TEXTOS = {
 		},
 		"portada": {
 			"titulo": "Bots de AltAmino en Python",
-			"etiqueta": "Librería de Python para AltAmino",
-			"h1": "Bots de AltAmino que <span>hablan, escuchan y moderan</span>",
+			"etiqueta": "Python 3.11+ · AltAmino · MIT",
+			"h1": "Bots de AltAmino que hablan, escuchan y <em>moderan</em>.",
 			"entrada": ("zarpa inicia sesión, firma las peticiones y mantiene el websocket abierto. "
 			            "Tu bot solo tiene que decir qué hacer."),
 			"empezar": "Tu primer bot en 5 minutos",
 			"referencia": "Ver todas las funciones",
-			"vistazo": "Un bot que contesta, en 15 líneas",
+			"vistazo": "un bot que contesta",
 			"saludo": "¡Hola, {nick}!",
 			"comando": "!hola",
 			"funcion": "hola",
+			"correo": "ZARPA_CORREO",
+			"clave": "ZARPA_CLAVE",
 			"secciones": ("Por dónde empezar", "Ejemplos"),
 		},
 	},
@@ -142,16 +146,18 @@ TEXTOS = {
 		},
 		"portada": {
 			"titulo": "AltAmino bots in Python",
-			"etiqueta": "A Python library for AltAmino",
-			"h1": "AltAmino bots that <span>talk, listen and moderate</span>",
+			"etiqueta": "Python 3.11+ · AltAmino · MIT",
+			"h1": "AltAmino bots that talk, listen and <em>moderate</em>.",
 			"entrada": ("zarpa logs in, signs the requests and keeps the websocket open. "
 			            "Your bot only has to say what to do."),
 			"empezar": "Your first bot in 5 minutes",
 			"referencia": "Browse every function",
-			"vistazo": "A bot that answers, in 15 lines",
+			"vistazo": "a bot that answers",
 			"saludo": "Hi, {nick}!",
 			"comando": "!hello",
 			"funcion": "hello",
+			"correo": "ZARPA_EMAIL",
+			"clave": "ZARPA_PASSWORD",
 			"secciones": ("Where to start", "Examples"),
 		},
 	},
@@ -220,67 +226,74 @@ def tabla_de(markdown: str, seccion: str) -> tuple[int, int, list[list[str]]] | 
 ENLACE = re.compile(r"\[(.+?)\]\((.+?)\)")
 
 
-def tarjetas_guias(filas: list[list[str]]) -> str:
-	tarjetas = []
-	for i, (icono, enlace, texto) in enumerate(filas):
+def indice_guias(filas: list[list[str]]) -> str:
+	"""Las guías como el índice de un libro: número, título y de qué trata."""
+	lineas = []
+	for i, (_, enlace, texto) in enumerate(filas):
 		m = ENLACE.fullmatch(enlace)
 		if not m:
 			continue
-		clase = "zarpa-tarjeta zarpa-tarjeta--destacada" if i == 0 else "zarpa-tarjeta"
-		tarjetas.append(
-			f'<a class="{clase}" href="{m.group(2)}"><span class="zarpa-tarjeta__icono">{icono}</span>'
-			f'<strong>{en_linea(m.group(1))}</strong><span class="zarpa-tarjeta__texto">{en_linea(texto)}</span></a>')
-	return '<div class="zarpa-tarjetas">\n' + "\n".join(tarjetas) + "\n</div>\n"
+		lineas.append(
+			f'<li><a href="{m.group(2)}"><span class="zarpa-indice__numero">{i + 1:02d}</span>'
+			f'<span class="zarpa-indice__titulo">{en_linea(m.group(1))}</span>'
+			f'<span class="zarpa-indice__texto">{en_linea(texto)}</span></a></li>')
+	return '<ol class="zarpa-indice">\n' + "\n".join(lineas) + "\n</ol>\n"
 
 
-def tarjetas_ejemplos(filas: list[list[str]], salto: str) -> str:
-	tarjetas = []
+def lista_ejemplos(filas: list[list[str]], salto: str) -> str:
+	lineas = []
 	for enlace, texto in filas:
 		m = ENLACE.fullmatch(enlace)
 		if not m:
 			continue
 		ruta = m.group(2).removeprefix(salto)
-		tarjetas.append(
-			f'<a class="zarpa-tarjeta zarpa-tarjeta--ejemplo" href="{GITHUB}{ruta}">'
-			f'<strong>{en_linea(m.group(1))}</strong><span class="zarpa-tarjeta__texto">{en_linea(texto)}</span></a>')
-	return '<div class="zarpa-tarjetas zarpa-tarjetas--ejemplos">\n' + "\n".join(tarjetas) + "\n</div>\n"
+		lineas.append(
+			f'<li><a href="{GITHUB}{ruta}">{en_linea(m.group(1))}</a>'
+			f'<span>{en_linea(texto)}</span></li>')
+	return '<ul class="zarpa-ejemplos">\n' + "\n".join(lineas) + "\n</ul>\n"
+
+
+#el zarpazo del logo, para separar
+ZARPAZO = '<div class="zarpa-zarpazo" aria-hidden="true"><span></span><span></span><span></span></div>\n\n'
 
 
 def portada(markdown: str, textos: dict, salto: str) -> str:
 	"""El README de docs/ como página de inicio."""
 	p = textos["portada"]
-	#todo lo de antes de la primera sección (logo, título, entrada) pasa a la cabecera grande
+	#todo lo de antes de la primera sección (logo, título, entrada) pasa a la cabecera
 	primera = re.search(r"^## ", markdown, re.MULTILINE)
 	resto = markdown[primera.start():] if primera else markdown
-	for seccion, convertir in ((p["secciones"][0], tarjetas_guias),
-	                           (p["secciones"][1], lambda filas: tarjetas_ejemplos(filas, salto))):
+	for seccion, convertir in ((p["secciones"][0], indice_guias),
+	                           (p["secciones"][1], lambda filas: lista_ejemplos(filas, salto))):
 		tabla = tabla_de(resto, seccion)
 		if tabla:
 			inicio, fin, filas = tabla
 			resto = resto[:inicio] + convertir(filas) + resto[fin:]
-	#sin los emojis de los títulos: la portada ya tiene sus iconos
+	#sin los emojis de los títulos
 	resto = re.sub(r"^## [^\w\s`*]+\s*", "## ", resto, flags=re.MULTILINE)
-	#el enlace final, como botón
+	#el enlace final, grande
 	resto = re.sub(r'<p align="center">\s*<a href="([^"]+)"><b>(.+?)</b></a>\s*</p>',
-	               r'<p class="zarpa-final"><a class="md-button md-button--primary" href="\1">\2</a></p>', resto)
+	               r'<p class="zarpa-final"><a href="\1">\2</a></p>', resto)
 	codigo = CODIGO.replace("{saludo}", p["saludo"]).replace("{comando}", p["comando"]).replace("{funcion}", p["funcion"])
+	codigo = codigo.replace("{correo}", p["correo"]).replace("{clave}", p["clave"])
 	cabecera = (
-		'<div class="zarpa-portada">\n'
-		'<img class="zarpa-portada__logo" src="imagenes/zarpa.svg" alt="">\n'
+		'<div class="zarpa-portada" markdown>\n'
+		'<div class="zarpa-portada__texto">\n'
 		f'<p class="zarpa-portada__etiqueta">{p["etiqueta"]}</p>\n'
 		f'<h1 class="zarpa-portada__titulo">{p["h1"]}</h1>\n'
 		f'<p class="zarpa-portada__entrada">{p["entrada"]}</p>\n'
 		'<p class="zarpa-portada__acciones">'
 		f'<a class="md-button md-button--primary" href="primer-bot.md">{p["empezar"]}</a>'
-		f'<a class="md-button" href="referencia/index.md">{p["referencia"]}</a></p>\n'
+		f'<a class="zarpa-portada__otro" href="referencia/index.md">{p["referencia"]} →</a></p>\n'
 		'<p class="zarpa-portada__instalar"><code>pip install zarpa</code></p>\n'
-		'</div>\n\n'
-		'<div class="zarpa-ventana" markdown>\n'
-		f'<p class="zarpa-ventana__barra"><span></span><span></span><span></span><em>bot.py · {p["vistazo"]}</em></p>\n\n'
+		'</div>\n'
+		'<div class="zarpa-portada__codigo" markdown>\n'
+		f'<p class="zarpa-portada__archivo">bot.py <span>— {p["vistazo"]}</span></p>\n\n'
 		f"{codigo}\n\n"
+		"</div>\n"
 		"</div>\n\n"
 	)
-	return cabecera + resto
+	return cabecera + ZARPAZO + resto
 
 
 def adaptar(markdown: str, es_indice: bool, lengua: str = "es") -> str:

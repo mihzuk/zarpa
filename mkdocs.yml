@@ -19,8 +19,8 @@ theme:
   name: material
   language: es
   font:
-    text: Inter
-    code: JetBrains Mono
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   logo: imagenes/zarpa.svg
   favicon: imagenes/zarpa.png
   palette:
