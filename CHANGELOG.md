@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/mihzuk/zarpa/compare/v0.9.0...v0.10.0) (2026-12-04)
+
+
+### Novedades
+
+* quizzes, wikis, catálogo, marcadores, categorías, comentarios editables y blogs globales ([271c30b](https://github.com/mihzuk/zarpa/commit/271c30b1532cc15061bcf4243589c0c3cb887405))
+* reacciones, editar mensajes, silenciar, fijar, propinas y búsquedas en los chats ([a51d88d](https://github.com/mihzuk/zarpa/commit/a51d88d63d017838c4e209f28a88dbd5b9e6b085))
+
 ## [0.9.0](https://github.com/mihzuk/zarpa/compare/v0.8.0...v0.9.0) (2026-12-03)
 
 
