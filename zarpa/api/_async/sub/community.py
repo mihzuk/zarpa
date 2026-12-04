@@ -63,7 +63,7 @@ class CommunityModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/leaderboard?rankingType={type}&start={start}&size={size}")).json())["userProfileList"]
 		return [resp.UserProfile(x) for x in result]
 
-	async def get_notices(self, status: int = 1, start: int = 0, size: int = 25, comId: str | int | None = None, type: str = "usersV2") -> list[dict]:
+	async def get_notices(self, status: int = 1, start: int = 0, size: int = 25, comId: str | int | None = None, type: str = "usersV2") -> list[resp.Notice]:
 		"""
 		Staff notices for the account (for example an invitation to become curator or leader).
 
@@ -73,7 +73,7 @@ class CommunityModule(AsyncBaseClass):
 		- size : Size of the list.
 		- type : "usersV2" (notices for the account) or "management" (notices of the staff management).
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/notice?type={type}&status={status}&start={start}&size={size}")).json())["noticeList"]
+		return [resp.Notice(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/notice?type={type}&status={status}&start={start}&size={size}")).json()).get("noticeList") or []]
 
 	async def accept_notice(self, noticeId: str, comId: str | int | None = None) -> dict:
 		"""
@@ -113,7 +113,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/stats")).json()).get("communityStats") or {}
 
-	async def get_shared_files(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_shared_files(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.SharedFile]:
 		"""
 		The latest files of the shared folder of the community (tested live).
 
@@ -121,7 +121,7 @@ class CommunityModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/files?type=latest&start={start}&size={size}")).json()).get("fileList") or []
+		return [resp.SharedFile(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/files?type=latest&start={start}&size={size}")).json()).get("fileList") or []]
 
 	async def get_staff_stats(self, comId: str | int | None = None) -> list[resp.UserProfile]:
 		"""
@@ -152,14 +152,14 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/block/full-list")).json()
 		return {"blockedUidList": data.get("blockedUidList") or [], "blockerUidList": data.get("blockerUidList") or []}
 
-	async def get_live_layers(self, comId: str | int | None = None) -> list[dict]:
+	async def get_live_layers(self, comId: str | int | None = None) -> list[resp.LiveLayer]:
 		"""
 		How many people are doing each thing in the community right now: one entry per
 		``topic`` (tested live).
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/live-layer/homepage?v=2")).json()).get("liveLayerList") or []
+		return [resp.LiveLayer(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/live-layer/homepage?v=2")).json()).get("liveLayerList") or []]
 
-	async def get_shared_folders(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_shared_folders(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.SharedFolder]:
 		"""
 		The folders of the shared folder of the community (tested live).
 
@@ -167,7 +167,7 @@ class CommunityModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/folders?start={start}&size={size}")).json()).get("folderList") or []
+		return [resp.SharedFolder(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/folders?start={start}&size={size}")).json()).get("folderList") or []]
 
 	async def get_shared_folder_stats(self, comId: str | int | None = None) -> dict:
 		"""
@@ -175,7 +175,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/stats")).json()).get("stats") or {}
 
-	async def get_chat_bubble_templates(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_chat_bubble_templates(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.ChatBubbleTemplate]:
 		"""
 		The templates to make your own chat bubble in the community (tested live).
 
@@ -183,27 +183,27 @@ class CommunityModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/chat/chat-bubble/templates?start={start}&size={size}")).json()).get("templateList") or []
+		return [resp.ChatBubbleTemplate(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/chat/chat-bubble/templates?start={start}&size={size}")).json()).get("templateList") or []]
 
-	async def get_chat_bubble(self, bubbleId: str, comId: str | int | None = None) -> dict:
+	async def get_chat_bubble(self, bubbleId: str, comId: str | int | None = None) -> resp.ChatBubble:
 		"""
 		The details of a chat bubble (tested live).
 
 		**Parameters**
 		- bubbleId : ID of the bubble.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/chat/chat-bubble/{bubbleId}")).json()).get("chatBubble") or {}
+		return resp.ChatBubble((await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/chat/chat-bubble/{bubbleId}")).json()).get("chatBubble") or {})
 
-	async def get_avatar_frame(self, frameId: str, comId: str | int | None = None) -> dict:
+	async def get_avatar_frame(self, frameId: str, comId: str | int | None = None) -> resp.AvatarFrame:
 		"""
 		The details of an avatar frame (tested live).
 
 		**Parameters**
 		- frameId : ID of the frame.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/avatar-frame/{frameId}")).json()).get("avatarFrame") or {}
+		return resp.AvatarFrame((await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/avatar-frame/{frameId}")).json()).get("avatarFrame") or {})
 
-	async def get_community_stickers(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_community_stickers(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.StickerCollection]:
 		"""
 		The sticker collections shared by the community (tested live).
 
@@ -212,9 +212,9 @@ class CommunityModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/x{comId or self.comId}/s/sticker-collection?type=community-shared&start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("stickerCollectionList") or []
+		return [resp.StickerCollection(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("stickerCollectionList") or []]
 
-	async def get_community_store_items(self, section: str = "avatar-frame", start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_community_store_items(self, section: str = "avatar-frame", start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.StoreItem]:
 		"""
 		What the store sells inside the community (tested live).
 
@@ -224,15 +224,15 @@ class CommunityModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/x{comId or self.comId}/s/store/items?sectionGroupId={section}&start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("storeItemList") or []
+		return [resp.StoreItem(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("storeItemList") or []]
 
-	async def get_community_store_sections(self, comId: str | int | None = None) -> list[dict]:
+	async def get_community_store_sections(self, comId: str | int | None = None) -> list[resp.StoreSection]:
 		"""
 		The sections of the store inside the community (tested live).
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/store/sections")).json()).get("storeSectionList") or []
+		return [resp.StoreSection(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/store/sections")).json()).get("storeSectionList") or []]
 
-	async def get_avatar_frames(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_avatar_frames(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.AvatarFrame]:
 		"""
 		The avatar frames the account has (tested live).
 
@@ -240,7 +240,7 @@ class CommunityModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/avatar-frame?start={start}&size={size}")).json()).get("avatarFrameList") or []
+		return [resp.AvatarFrame(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/avatar-frame?start={start}&size={size}")).json()).get("avatarFrameList") or []]
 
 	async def apply_avatar_frame(self, frameId: str, comId: str | int | None = None) -> dict:
 		"""
@@ -253,13 +253,13 @@ class CommunityModule(AsyncBaseClass):
 		data = {"frameId": frameId, "applyToAll": 0, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/avatar-frame/apply", data)).json()
 
-	async def get_chat_bubbles(self, comId: str | int | None = None) -> list[dict]:
+	async def get_chat_bubbles(self, comId: str | int | None = None) -> list[resp.ChatBubble]:
 		"""
 		The chat bubbles the account has; the one in use is ``currentSelectedBubbleId`` (tested live).
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/chat/chat-bubble?type=all-my-bubbles")).json()).get("chatBubbleList") or []
+		return [resp.ChatBubble(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/chat/chat-bubble?type=all-my-bubbles")).json()).get("chatBubbleList") or []]
 
-	async def get_sticker_collections(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_sticker_collections(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.StickerCollection]:
 		"""
 		The sticker collections the account has active (tested live).
 
@@ -267,7 +267,7 @@ class CommunityModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/sticker-collection?includeStickers=false&type=my-active-collection&start={start}&size={size}")).json()).get("stickerCollectionList") or []
+		return [resp.StickerCollection(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/sticker-collection?includeStickers=false&type=my-active-collection&start={start}&size={size}")).json()).get("stickerCollectionList") or []]
 
 	async def get_share_link(self, objectId: str, objectType: int = 1) -> str:
 		"""
@@ -413,16 +413,16 @@ class CommunityModule(AsyncBaseClass):
 		data = {"uidList": userIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-group/quick-access/position", data)).json()
 
-	async def get_shared_file(self, fileId: str) -> dict:
+	async def get_shared_file(self, fileId: str) -> resp.SharedFile:
 		"""
 		One file of the shared folder: ``title``, ``media``, ``author``, likes and comments (tested live).
 
 		**Parameters**
 		- fileId : ID of the file.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}")).json()).get("file") or {}
+		return resp.SharedFile((await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}")).json()).get("file") or {})
 
-	async def get_user_shared_files(self, userId: str | None = None, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_user_shared_files(self, userId: str | None = None, start: int = 0, size: int = 25) -> list[resp.SharedFile]:
 		"""
 		The files someone uploaded to the shared folder; by default, the account (tested live).
 
@@ -432,7 +432,7 @@ class CommunityModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/x{self.comId}/s/shared-folder/files?type=my-uploads&start={start}&size={size}" if not userId else f"/x{self.comId}/s/shared-folder/files?uid={userId}&start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("fileList") or []
+		return [resp.SharedFile(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("fileList") or []]
 
 	async def upload_shared_files(self, images: list[str], title: str = "", folderId: str | None = None) -> list[dict]:
 		"""
@@ -534,16 +534,16 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/shared-folder/files/{fileId}/comment/{commentId}")).json()
 
-	async def get_shared_folder(self, folderId: str) -> dict:
+	async def get_shared_folder(self, folderId: str) -> resp.SharedFolder:
 		"""
 		One folder of the shared folder: ``title``, ``description``, how many files and its covers (tested live).
 
 		**Parameters**
 		- folderId : ID of the folder.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/folders/{folderId}")).json()).get("folder") or {}
+		return resp.SharedFolder((await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/folders/{folderId}")).json()).get("folder") or {})
 
-	async def get_folder_files(self, folderId: str, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_folder_files(self, folderId: str, start: int = 0, size: int = 25) -> list[resp.SharedFile]:
 		"""
 		The files of one folder of the shared folder (tested live).
 
@@ -553,7 +553,7 @@ class CommunityModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/folders/{folderId}/files?start={start}&size={size}")).json()
-		return data.get("fileList") or []
+		return [resp.SharedFile(x) for x in data.get("fileList") or []]
 
 	async def add_files_to_folder(self, folderId: str, fileIds: list[str], remove: bool = False) -> dict:
 		"""
@@ -568,25 +568,25 @@ class CommunityModule(AsyncBaseClass):
 		data = {"action": "remove" if remove else "add", "fileIdList": fileIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/folders/{folderId}/files", data)).json()
 
-	async def get_file_folders(self, fileId: str) -> list[dict]:
+	async def get_file_folders(self, fileId: str) -> list[resp.SharedFolder]:
 		"""
 		The folders a file of the shared folder is in (tested live).
 
 		**Parameters**
 		- fileId : ID of the file.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}/joined-folders")).json()).get("folderList") or []
+		return [resp.SharedFolder(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}/joined-folders")).json()).get("folderList") or []]
 
-	async def get_sticker_collection(self, collectionId: str) -> dict:
+	async def get_sticker_collection(self, collectionId: str) -> resp.StickerCollection:
 		"""
 		A sticker collection, with its stickers in ``stickerList`` (tested live).
 
 		**Parameters**
 		- collectionId : ID of the collection.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/sticker-collection/{collectionId}?includeStickers=true")).json()).get("stickerCollection") or {}
+		return resp.StickerCollection((await (await self.req.make_async_request("GET", f"/x{self.comId}/s/sticker-collection/{collectionId}?includeStickers=true")).json()).get("stickerCollection") or {})
 
-	async def get_my_sticker_collections(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_my_sticker_collections(self, start: int = 0, size: int = 25) -> list[resp.StickerCollection]:
 		"""
 		The sticker collections the account made, active or not (tested live).
 
@@ -595,7 +595,7 @@ class CommunityModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/sticker-collection?type=my-collection&includeStickers=true&start={start}&size={size}")).json()
-		return data.get("stickerCollectionList") or []
+		return [resp.StickerCollection(x) for x in data.get("stickerCollectionList") or []]
 
 	async def create_sticker_collection(self, name: str, stickers: list[dict], description: str = "", iconIndex: int = 0) -> dict:
 		"""
@@ -680,7 +680,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"icon": icon, "name": name, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker/save-as", data)).json()).get("sticker") or {}
 
-	async def get_fan_club(self, userId: str) -> dict:
+	async def get_fan_club(self, userId: str) -> resp.FanClub:
 		"""
 		The fan club of a member, as the account sees it: ``fansStatus`` (1 if it is a fan),
 		``isAutoRenew``, ``expiredTime`` and ``targetUserProfile`` (tested live).
@@ -688,9 +688,9 @@ class CommunityModule(AsyncBaseClass):
 		**Parameters**
 		- userId : ID of the creator of the club.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/{userId}")).json()).get("fanClub") or {}
+		return resp.FanClub((await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/{userId}")).json()).get("fanClub") or {})
 
-	async def get_fan_club_fans(self, userId: str, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_fan_club_fans(self, userId: str, start: int = 0, size: int = 25) -> list[resp.Fan]:
 		"""
 		The fans of the club of a member, each one with ``fansUserProfile`` and ``expiredTime`` (tested live).
 
@@ -699,9 +699,9 @@ class CommunityModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/{userId}/fans?start={start}&size={size}")).json()).get("fanClubList") or []
+		return [resp.Fan(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/{userId}/fans?start={start}&size={size}")).json()).get("fanClubList") or []]
 
-	async def get_my_fan_clubs(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_my_fan_clubs(self, start: int = 0, size: int = 25) -> list[resp.FanClub]:
 		"""
 		The fan clubs the account is subscribed to in the community (tested live).
 
@@ -709,7 +709,7 @@ class CommunityModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/fans?start={start}&size={size}")).json()).get("fanClubList") or []
+		return [resp.FanClub(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/fans?start={start}&size={size}")).json()).get("fanClubList") or []]
 
 	async def subscribe_fan_club(self, userId: str, autoRenew: bool = False) -> list[dict]:
 		"""
@@ -765,7 +765,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"objectId": objectId, "objectType": objectType, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/store/purchase", data)).json()).get("storeItem") or {}
 
-	async def get_recommended_store_items(self, section: str = "avatar-frame", objectId: str | None = None, size: int = 25) -> list[dict]:
+	async def get_recommended_store_items(self, section: str = "avatar-frame", objectId: str | None = None, size: int = 25) -> list[resp.StoreItem]:
 		"""
 		Items of the store like another one, as the app shows under an item (tested live).
 
@@ -776,4 +776,4 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		url = f"/x{self.comId}/s/store/recommend-items?sectionGroupId={section}&size={size}"
 		if objectId: url += f"&objectId={objectId}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("storeItemList") or []
+		return [resp.StoreItem(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("storeItemList") or []]

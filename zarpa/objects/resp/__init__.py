@@ -17,3 +17,7 @@ from .chat import *
 
 
 from .event import Event
+from .extras import (
+    AvatarFrame, Bookmark, BlogCategory, CatalogCategory, ChatBubble, ChatBubbleTemplate, Fan, FanClub,
+    LiveLayer, Notice, PushSetting, Reaction, ReportLog, SharedFile, SharedFolder, StoreItem, StoreSection, Tipper, Visitor, WikiCategory,
+)

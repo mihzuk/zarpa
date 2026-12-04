@@ -59,7 +59,25 @@ wiki.get("keywords")
 wiki.data             #la respuesta completa, tal cual
 ```
 
-Las funciones que aún devuelven un `dict` lo dicen en su firma (`-> dict`).
+Devuelven objetos los blogs, wikis, comentarios, chats, mensajes, perfiles y comunidades, y también
+la tienda (`StoreItem`, `StoreSection`), los stickers (`StickerCollection`, `Sticker`), las burbujas
+(`ChatBubble`, `ChatBubbleTemplate`), los marcos (`AvatarFrame`), las propinas (`Tipper`), las visitas
+(`Visitor`), la gente conectada (`LiveLayer`), las categorías (`BlogCategory`, `WikiCategory`,
+`CatalogCategory`), las reacciones (`Reaction`), los marcadores (`Bookmark`), la carpeta compartida
+(`SharedFile`, `SharedFolder`), los clubs de fans (`FanClub`, `Fan`), los reportes (`ReportLog`), los
+avisos (`Notice`) y las notificaciones al móvil (`PushSetting`). Todos están en `zarpa.objects.resp`:
+
+```python
+for propina in await sub.get_blog_tippers(blog_id):
+    print(propina.user.nickname, propina.totalCoins)
+
+categoria = await sub.get_catalog_category(categoria_id)
+print(categoria.category.title, [w.title for w in categoria.wikis])
+```
+
+Siguen siendo un `dict` (y lo dicen en su firma, `-> dict`) la respuesta de las acciones (dar like,
+borrar, editar...) y lo que no tiene una forma fija: la configuración de la comunidad, sus
+estadísticas o el esquema de sus módulos.
 
 ## Asíncrono o síncrono
 

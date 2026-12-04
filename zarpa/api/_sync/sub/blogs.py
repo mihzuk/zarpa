@@ -167,14 +167,14 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return [resp.Blog(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/feed/story?start={start}&size={size}")).json()).get("blogList") or []]
 
-	def get_blog_categories(self, size: int = 25) -> list[dict]:
+	def get_blog_categories(self, size: int = 25) -> list[resp.BlogCategory]:
 		"""
 		The categories of posts of the community (tested live).
 
 		**Parameters**
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/x{self.comId}/s/blog-category?size={size}")).json()).get("blogCategoryList") or []
+		return [resp.BlogCategory(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/blog-category?size={size}")).json()).get("blogCategoryList") or []]
 
 	def get_wikis(self, start: int = 0, size: int = 25) -> list[resp.Wiki]:
 		"""
@@ -342,7 +342,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		data = {"coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/blog/{blogId}/tipping", data)).json()
 
-	def get_blog_tippers(self, blogId: str, start: int = 0, size: int = 25) -> list[dict]:
+	def get_blog_tippers(self, blogId: str, start: int = 0, size: int = 25) -> list[resp.Tipper]:
 		"""
 		Who gave coins to a post (tested live).
 
@@ -351,7 +351,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []
+		return [resp.Tipper(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []]
 
 	def tip_wiki(self, wikiId: str, coins: int) -> dict:
 		"""
@@ -364,7 +364,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		data = {"objectId": wikiId, "objectType": 2, "coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/tipping", data)).json()
 
-	def get_wiki_tippers(self, wikiId: str, start: int = 0, size: int = 25) -> list[dict]:
+	def get_wiki_tippers(self, wikiId: str, start: int = 0, size: int = 25) -> list[resp.Tipper]:
 		"""
 		Who gave coins to a wiki entry.
 
@@ -373,7 +373,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/x{self.comId}/s/item/{wikiId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []
+		return [resp.Tipper(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/item/{wikiId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []]
 
 	def search_blogs(self, query: str, start: int = 0, size: int = 25) -> list[resp.Blog]:
 		"""
@@ -441,7 +441,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return [resp.Blog(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/feed/featured-more?start={start}&size={size}")).json()).get("blogList") or []]
 
-	def get_wiki_categories(self, start: int = 0, size: int = 25) -> list[dict]:
+	def get_wiki_categories(self, start: int = 0, size: int = 25) -> list[resp.WikiCategory]:
 		"""
 		The categories of the wiki catalog of the community (tested live).
 
@@ -449,7 +449,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/x{self.comId}/s/item-category?start={start}&size={size}")).json()).get("itemCategoryList") or []
+		return [resp.WikiCategory(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/item-category?start={start}&size={size}")).json()).get("itemCategoryList") or []]
 
 	def edit_blog_comment(self, blogId: str, commentId: str, message: str) -> resp.Comment:
 		"""
@@ -651,7 +651,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/x{self.comId}/s/bookmark/{objectId}")).json()
 
-	def get_bookmarks(self, start: int = 0, size: int = 20) -> list[dict]:
+	def get_bookmarks(self, start: int = 0, size: int = 20) -> list[resp.Bookmark]:
 		"""
 		The bookmarks of the account in the community: each one with ``refObjectId``,
 		``refObjectType`` and the post in ``refObject`` (None if it was removed) (tested live).
@@ -660,7 +660,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/x{self.comId}/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []
+		return [resp.Bookmark(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []]
 
 	def create_wiki(self, title: str, content: str, images: list[str] | None = None, props: dict[str, str] | None = None) -> dict:
 		"""
@@ -754,10 +754,10 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return ((self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/fork", {"timestamp": int(time() * 1000)})).json()).get("item") or {}
 
-	def get_catalog_category(self, categoryId: str, start: int = 0, size: int = 25) -> dict:
+	def get_catalog_category(self, categoryId: str, start: int = 0, size: int = 25) -> resp.CatalogCategory:
 		"""
-		A category of the catalog: ``itemCategory`` (the category), ``itemCategoryList`` (its
-		subcategories) and ``itemList`` (its entries) (tested live).
+		A category of the catalog: ``category`` (``itemCategory``), ``subcategories``
+		(``itemCategoryList``) and ``wikis`` (``itemList``) (tested live).
 
 		**Parameters**
 		- categoryId : ID of the category (``get_wiki_categories``).
@@ -765,7 +765,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		- size : Size of the list of entries.
 		"""
 		data = (self.req.make_request("GET", f"/x{self.comId}/s/item-category/{categoryId}?start={start}&size={size}")).json()
-		return {key: data.get(key) for key in ("itemCategory", "itemCategoryList", "itemList")}
+		return resp.CatalogCategory({key: data.get(key) for key in ("itemCategory", "itemCategoryList", "itemList")})
 
 	def get_catalog_wikis(self, categoryId: str, start: int = 0, size: int = 25) -> list[resp.Wiki]:
 		"""
@@ -787,7 +787,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return ((self.req.make_request("GET", f"/x{self.comId}/s/item-category/{','.join(categoryIds)}/item-previews")).json()).get("itemPreviews") or {}
 
-	def get_blog_reactions(self, blogId: str) -> list[dict]:
+	def get_blog_reactions(self, blogId: str) -> list[resp.Reaction]:
 		"""
 		The reactions of a post: each one with ``key``, ``kind``, ``value``, ``count`` and
 		``selected`` (tested live). The AltAmino app does not show them yet.
@@ -795,9 +795,9 @@ class CommunityBlogsModule(SyncBaseClass):
 		**Parameters**
 		- blogId : ID of the Blog.
 		"""
-		return ((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/reaction")).json()).get("reactionList") or []
+		return [resp.Reaction(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/reaction")).json()).get("reactionList") or []]
 
-	def add_blog_reaction(self, blogId: str, value: str, kind: str = "emoji", replace: bool = False) -> list[dict]:
+	def add_blog_reaction(self, blogId: str, value: str, kind: str = "emoji", replace: bool = False) -> list[resp.Reaction]:
 		"""
 		React to a post with an emoji or a sticker; returns the reactions of the post
 		(tested live). Up to 3 different reactions per person, and 20 per minute.
@@ -809,9 +809,9 @@ class CommunityBlogsModule(SyncBaseClass):
 		- replace : True to remove the account's other reactions to that post.
 		"""
 		data = {"kind": kind, "value": value}
-		return ((self.req.make_request("PUT" if replace else "POST", f"/x{self.comId}/s/blog/{blogId}/reaction", data)).json()).get("reactionList") or []
+		return [resp.Reaction(x) for x in ((self.req.make_request("PUT" if replace else "POST", f"/x{self.comId}/s/blog/{blogId}/reaction", data)).json()).get("reactionList") or []]
 
-	def remove_blog_reaction(self, blogId: str, value: str, kind: str = "emoji") -> list[dict]:
+	def remove_blog_reaction(self, blogId: str, value: str, kind: str = "emoji") -> list[resp.Reaction]:
 		"""
 		Remove a reaction the account put on a post (tested live).
 
@@ -821,7 +821,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		- kind : "emoji" or "sticker".
 		"""
 		key = quote(f"{kind}:{value}", safe="")
-		return ((self.req.make_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/reaction/{key}")).json()).get("reactionList") or []
+		return [resp.Reaction(x) for x in ((self.req.make_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/reaction/{key}")).json()).get("reactionList") or []]
 
 	def set_blog_categories(self, blogId: str, categoryIds: list[str]) -> list[str]:
 		"""

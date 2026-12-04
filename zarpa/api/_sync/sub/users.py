@@ -182,7 +182,7 @@ class CommunityUsersModule(SyncBaseClass):
 		data = {"onlineStatus": 1 if online else 2, "duration": duration, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{self.userId}/online-status", data)).json()
 
-	def get_visitors(self, start: int = 0, size: int = 25) -> list[dict]:
+	def get_visitors(self, start: int = 0, size: int = 25) -> list[resp.Visitor]:
 		"""
 		Who visited the profile of the account: each one with ``profile`` and ``visitTime``
 		(tested live).
@@ -191,7 +191,7 @@ class CommunityUsersModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/x{self.comId}/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []
+		return [resp.Visitor(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []]
 
 	def get_blocked_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""

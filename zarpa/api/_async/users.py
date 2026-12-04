@@ -97,7 +97,7 @@ class GlobalUsersModule(AsyncBaseClass):
 		"""
 		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/user-profile/{userId}/joined?start={start}&size={size}")).json()).get("userProfileList") or []]
 
-	async def get_global_visitors(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_global_visitors(self, start: int = 0, size: int = 25) -> list[resp.Visitor]:
 		"""
 		Who visited the global profile of the account: each one with ``profile`` and
 		``visitTime`` (tested live).
@@ -106,7 +106,7 @@ class GlobalUsersModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []
+		return [resp.Visitor(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []]
 
 	async def get_global_online_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
@@ -126,11 +126,11 @@ class GlobalUsersModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", "/g/s/persona/profile/basic")).json()).get("basicProfile") or {}
 
-	async def get_push_settings(self) -> list[dict]:
+	async def get_push_settings(self) -> list[resp.PushSetting]:
 		"""
 		The push notification settings of the account (tested live).
 		"""
-		return (await (await self.req.make_async_request("GET", "/g/s/account/push-settings")).json()).get("pushSettings") or []
+		return [resp.PushSetting(x) for x in (await (await self.req.make_async_request("GET", "/g/s/account/push-settings")).json()).get("pushSettings") or []]
 
 	async def get_affiliations(self) -> list[int]:
 		"""

@@ -2,6 +2,7 @@ from __future__ import annotations
 from time import time
 from uuid import uuid4
 from zarpa.api.base import AsyncBaseClass
+from zarpa.objects import resp
 from zarpa.objects.resp import Blog, BaseObject, Comment, Community
 
 from urllib.parse import quote
@@ -184,7 +185,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		url = f"/g/s/reminder/check?ndcIds={','.join(str(c) for c in comIds)}"
 		return (await (await self.req.make_async_request("GET", url)).json()).get("reminderCheckResultInCommunities") or {}
 
-	async def get_store_items(self, section: str = "avatar-frame", start: int = 0, size: int = 25) -> list[dict]:
+	async def get_store_items(self, section: str = "avatar-frame", start: int = 0, size: int = 25) -> list[resp.StoreItem]:
 		"""
 		What the AltAmino store sells (tested live).
 
@@ -194,7 +195,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/g/s/store/items?sectionGroupId={section}&start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("storeItemList") or []
+		return [resp.StoreItem(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("storeItemList") or []]
 
 	async def get_global_notifications_page(self, size: int = 25, pageToken: str | None = None) -> Page[dict]:
 		"""
@@ -209,12 +210,12 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", url)).json()
 		return Page(list(data.get("notificationList") or []), (data.get("paging") or {}).get("nextPageToken"))
 
-	async def get_live_layers(self) -> list[dict]:
+	async def get_live_layers(self) -> list[resp.LiveLayer]:
 		"""
 		How many people are doing each thing in all AltAmino right now (chatting, reading
 		posts, in quizzes, polls, live chats...): one entry per ``topic`` (tested live).
 		"""
-		return (await (await self.req.make_async_request("GET", "/g/s/live-layer/homepage?v=2")).json()).get("liveLayerList") or []
+		return [resp.LiveLayer(x) for x in (await (await self.req.make_async_request("GET", "/g/s/live-layer/homepage?v=2")).json()).get("liveLayerList") or []]
 
 	async def get_global_blogs(self, size: int = 25) -> list[Blog]:
 		"""
@@ -245,16 +246,16 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", "/g/s/membership?force=true")).json()
 		return {k: v for k, v in data.items() if not k.startswith("api:")}
 
-	async def get_store_sections(self, section: str = "avatar-frame") -> list[dict]:
+	async def get_store_sections(self, section: str = "avatar-frame") -> list[resp.StoreSection]:
 		"""
 		The sections of the AltAmino store (tested live).
 
 		**Parameters**
 		- section : "avatar-frame" or "chat-bubble".
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/store/sections?sectionGroupId={section}&start=0&size=25")).json()).get("storeSectionList") or []
+		return [resp.StoreSection(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/store/sections?sectionGroupId={section}&start=0&size=25")).json()).get("storeSectionList") or []]
 
-	async def get_store_stickers(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_store_stickers(self, start: int = 0, size: int = 25) -> list[resp.StickerCollection]:
 		"""
 		The sticker collections of the AltAmino store (tested live).
 
@@ -262,15 +263,15 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/sticker-collection?type=store&start={start}&size={size}")).json()).get("stickerCollectionList") or []
+		return [resp.StickerCollection(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/sticker-collection?type=store&start={start}&size={size}")).json()).get("stickerCollectionList") or []]
 
-	async def get_global_chat_bubbles(self) -> list[dict]:
+	async def get_global_chat_bubbles(self) -> list[resp.ChatBubble]:
 		"""
 		The chat bubbles of the global profile (tested live).
 		"""
-		return (await (await self.req.make_async_request("GET", "/g/s/chat/chat-bubble?type=all-my-bubbles")).json()).get("chatBubbleList") or []
+		return [resp.ChatBubble(x) for x in (await (await self.req.make_async_request("GET", "/g/s/chat/chat-bubble?type=all-my-bubbles")).json()).get("chatBubbleList") or []]
 
-	async def get_global_avatar_frames(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_global_avatar_frames(self, start: int = 0, size: int = 25) -> list[resp.AvatarFrame]:
 		"""
 		The avatar frames of the global profile (tested live).
 
@@ -278,9 +279,9 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/avatar-frame?start={start}&size={size}")).json()).get("avatarFrameList") or []
+		return [resp.AvatarFrame(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/avatar-frame?start={start}&size={size}")).json()).get("avatarFrameList") or []]
 
-	async def get_global_sticker_collections(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_global_sticker_collections(self, start: int = 0, size: int = 25) -> list[resp.StickerCollection]:
 		"""
 		The sticker collections active in the global profile (tested live).
 
@@ -289,9 +290,9 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/g/s/sticker-collection?type=my-active-collection&start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("stickerCollectionList") or []
+		return [resp.StickerCollection(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("stickerCollectionList") or []]
 
-	async def get_global_chat_bubble_templates(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_global_chat_bubble_templates(self, start: int = 0, size: int = 25) -> list[resp.ChatBubbleTemplate]:
 		"""
 		The templates to make your own chat bubble, in the global profile (tested live).
 
@@ -299,7 +300,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/chat/chat-bubble/templates?start={start}&size={size}")).json()).get("templateList") or []
+		return [resp.ChatBubbleTemplate(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/chat/chat-bubble/templates?start={start}&size={size}")).json()).get("templateList") or []]
 
 	async def get_global_blog(self, blogId: str) -> Blog:
 		"""
@@ -329,7 +330,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/g/s/blog/{blogId}/g-vote")).json()
 
-	async def get_global_blog_likes(self, blogId: str, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_global_blog_likes(self, blogId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
 		Who liked a post of the global space (tested live).
 
@@ -338,7 +339,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/blog/{blogId}/g-vote?start={start}&size={size}")).json()).get("userProfileList") or []
+		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/blog/{blogId}/g-vote?start={start}&size={size}")).json()).get("userProfileList") or []]
 
 	async def get_global_blog_comments(self, blogId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[Comment]:
 		"""
@@ -448,7 +449,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/g/s/bookmark/{blogId}")).json()
 
-	async def get_global_bookmarks(self, start: int = 0, size: int = 20) -> list[dict]:
+	async def get_global_bookmarks(self, start: int = 0, size: int = 20) -> list[resp.Bookmark]:
 		"""
 		The global bookmarks of the account: ``refObjectId`` and the post in ``refObject`` (tested live).
 
@@ -456,7 +457,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []
+		return [resp.Bookmark(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []]
 
 	async def reorder_communities(self, comIds: list[int]) -> dict:
 		"""
@@ -495,11 +496,11 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		data = {"paymentType": 1, "paymentContext": {"isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", "/g/s/membership/config", data)).json()
 
-	async def get_global_sticker_collection(self, collectionId: str) -> dict:
+	async def get_global_sticker_collection(self, collectionId: str) -> resp.StickerCollection:
 		"""
 		A sticker collection of the global store or of an account, with its stickers (tested live).
 
 		**Parameters**
 		- collectionId : ID of the collection.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/g/s/sticker-collection/{collectionId}?includeStickers=true")).json()).get("stickerCollection") or {}
+		return resp.StickerCollection((await (await self.req.make_async_request("GET", f"/g/s/sticker-collection/{collectionId}?includeStickers=true")).json()).get("stickerCollection") or {})
