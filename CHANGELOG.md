@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.12.0](https://github.com/mihzuk/zarpa/compare/v0.11.0...v0.12.0) (2026-12-04)
+
+
+### Novedades
+
+* objetos con tipo para la tienda, stickers, burbujas, marcos, propinas, visitas, categorías, reacciones, marcadores, carpeta compartida, clubs de fans, reportes y avisos ([a30999c](https://github.com/mihzuk/zarpa/commit/a30999cb420eeb51cdc8f3027009c2b2db05fc62))
+* tipos estrictos en toda la librería (mypy --strict en la CI) ([a23e018](https://github.com/mihzuk/zarpa/commit/a23e018a641176d4c3d836efa7a34ff69addbbe3))
+
+
+### Arreglos
+
+* get_community_client acepta el ID de la comunidad como número ([345a451](https://github.com/mihzuk/zarpa/commit/345a451875ac8c3a9b975afc340c49b3feb33d36))
+* login_sid funciona en AltAmino (pide el sid y el ID de la cuenta) y los sid_to_* avisan de que no se pueden descifrar ([0ddeac3](https://github.com/mihzuk/zarpa/commit/0ddeac328aecbbc1e08e0d91de061c2c3b8d6828))
+* MediaObject.mediaValue es el enlace (str), no un diccionario ([a9229bd](https://github.com/mihzuk/zarpa/commit/a9229bdbd8f83bd6b31d722ba97e7544883bc546))
+* sala de proyección con los valores de la app (pausa 3, salir con t=103, duración y miniatura) y documentado que el vídeo va por Agora ([7a9407f](https://github.com/mihzuk/zarpa/commit/7a9407f87a0a11359f89ab0a43770b1d382cefe4))
+
 ## [0.11.0](https://github.com/mihzuk/zarpa/compare/v0.10.0...v0.11.0) (2026-12-04)
 
 
