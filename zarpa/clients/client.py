@@ -65,7 +65,7 @@ class Client(
 		self.state = ThreadSafeState()
 
 
-	def get_community_client(self, comId: str | None = None, aminoId: str | None = None) -> SubClient:
+	def get_community_client(self, comId: str | int | None = None, aminoId: str | None = None) -> SubClient:
 		return SubClient(self, comId, aminoId)
 
 	def get_global_client(self) -> SubClient:

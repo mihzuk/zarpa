@@ -9,4 +9,4 @@ class MediaObject(BaseObject):
 	
 	def __init__(self, data: dict[str, Any]):
 		super().__init__(data)
-		self.mediaValue: dict[str, Any] | None = data.get("mediaValue")
+		self.mediaValue: str | None = data.get("mediaValue")  #el enlace de lo subido
