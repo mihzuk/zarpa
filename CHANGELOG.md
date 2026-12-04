@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.14.0](https://github.com/mihzuk/zarpa/compare/v0.13.0...v0.14.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* se quitan Generator.decode_sid y los sid_to_* (en AltAmino el sid no lleva nada dentro y solo lanzaban DeprecatedFunction), y cambian los nombres de los parámetros client_type, telegram_id y amino_id.
+
+### Novedades
+
+* API camino de la 1.0: objetos en vez de diccionarios, nombres en camelCase y política de estabilidad ([24eee44](https://github.com/mihzuk/zarpa/commit/24eee44dc2fedbc59d77615e97ec532afe2081e4))
+* edit_profile cambia también el fondo del perfil (color e imagen) y la galería ([cb1d268](https://github.com/mihzuk/zarpa/commit/cb1d268cb3e41b588ee27f24bd39fb1a504682ae))
+* el registro ya no muestra la contraseña ni el SID, los fallos de red dicen qué pasó y python -m zarpa diagnostico ([8b8c629](https://github.com/mihzuk/zarpa/commit/8b8c62981f3cfd1865060c42e66ce7d103ad6144))
+* lo propio de la app de AltAmino: cosméticos, insignias, personajes de chat, modo RPG, nota y música del perfil, ver una vez y check-in de todas las comunidades ([87caf60](https://github.com/mihzuk/zarpa/commit/87caf600b1c5060c2f824138c75a967276a1ed36))
+
 ## [0.13.0](https://github.com/mihzuk/zarpa/compare/v0.12.0...v0.13.0) (2026-12-04)
 
 
