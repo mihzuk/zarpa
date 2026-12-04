@@ -30,7 +30,7 @@ POST /g/s/check-in/all
 POST /x{}/s/chat/thread/{}/view-once
 POST /x{}/s/chat/view-once/{}/open
 GET /x{}/s/chat/view-once/{}/preview
-#roles cosméticos: la app los tiene, el servidor contesta «It will be implemented later»
+#roles cosméticos: la app los tiene; el servidor aún contesta «It will be implemented later»
 GET /x{}/s/cosmetic-role
 POST /x{}/s/cosmetic-role
 POST /x{}/s/cosmetic-role/{}

@@ -73,6 +73,49 @@ class AltAminoExtrasModule(AsyncBaseClass):
 		data = {"title": title, "nameStyle": {"colors": colors} if colors else None}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/title-name-color", data)).json()
 
+	#roles cosméticos (staff): solo cambian cómo se ve el nombre, no dan poderes
+
+	async def get_cosmetic_roles(self) -> list[dict[str, Any]]:
+		"""
+		The cosmetic roles of the community (``roleId``, ``name``, ``colors``, ``position``).
+		They only change how the name looks; the one with the highest position gives the color.
+		The app has them, but today the server answers ``UnsupportedService`` ("It will be
+		implemented later"): they will work when AltAmino turns them on.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/cosmetic-role")).json()).get("roleList") or []
+
+	def _cosmetic_role(self, name: str, colors: list[str], position: int) -> dict[str, Any]:
+		#la app no deja posiciones fuera de 0-1000
+		return {"name": name, "colors": colors, "position": max(0, min(1000, position))}
+
+	async def create_cosmetic_role(self, name: str, colors: list[str], position: int = 0) -> dict[str, Any]:
+		"""
+		Create a cosmetic role (staff). See ``get_cosmetic_roles``.
+
+		**Parameters**
+		- name : Its name.
+		- colors : One color, or two for a gradient (``["#722F37"]``).
+		- position : 0 to 1000; the highest role of a member gives the color.
+		"""
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/cosmetic-role", self._cosmetic_role(name, colors, position))).json()
+
+	async def edit_cosmetic_role(self, roleId: str, name: str, colors: list[str], position: int = 0) -> dict[str, Any]:
+		"""Change a cosmetic role (everything is sent again, like in the app). See ``get_cosmetic_roles``."""
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/cosmetic-role/{roleId}", self._cosmetic_role(name, colors, position))).json()
+
+	async def delete_cosmetic_role(self, roleId: str) -> dict[str, Any]:
+		"""Delete a cosmetic role. See ``get_cosmetic_roles``."""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/cosmetic-role/{roleId}")).json()
+
+	async def set_member_cosmetic_roles(self, userId: str, roleIds: list[str]) -> dict[str, Any]:
+		"""
+		Give a member its cosmetic roles (up to 5; an empty list removes them). It replaces the
+		ones it had. See ``get_cosmetic_roles``.
+		"""
+		if len(roleIds) > 5:
+			raise exceptions.WrongType("A member can have up to 5 cosmetic roles.")
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-profile/{userId}/cosmetic-role", {"roleIds": roleIds})).json()
+
 	#insignias del perfil (globales)
 
 	async def get_profile_badges(self) -> dict[str, Any]:
