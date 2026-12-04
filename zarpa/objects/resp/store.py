@@ -1,8 +1,8 @@
 from .base_object import BaseObject
 
-class WalletHistoryItem:
+class WalletHistoryItem(BaseObject):
     def __init__(self, data: dict):
-        self.data = data
+        super().__init__(data)
         self.taxCoins = data.get("taxCoins")
         self.bonusCoinsFloat = data.get("bonusCoinsFloat")
         self.isPositive = data.get("isPositive")
