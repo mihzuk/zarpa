@@ -17,7 +17,7 @@ class CommunityUsersModule(SyncBaseClass):
 
 	def follow(self, userId: str | list[Any]) -> dict[str, Any] | list[Any]:
 		"""
-		Follow an User or Multiple Users.
+		Follow an User or Multiple Users (tested live).
 
 		**Parameters**
 		- userId : ID of the User or List of IDs of the Users.
@@ -33,7 +33,7 @@ class CommunityUsersModule(SyncBaseClass):
 
 	def unfollow(self, userId: str) -> dict[str, Any]:
 		"""
-		Unfollow an User.
+		Unfollow an User (tested live).
 
 		**Parameters**
 		- userId : ID of the User.
@@ -44,6 +44,8 @@ class CommunityUsersModule(SyncBaseClass):
 		"""
 		Block an User.
 
+		Not tested live: blocking removes the follows of both accounts.
+
 		**Parameters**
 		- userId : ID of the User.
 		"""
@@ -53,6 +55,8 @@ class CommunityUsersModule(SyncBaseClass):
 		"""
 		Unblock an User.
 
+		Not tested live: blocking removes the follows of both accounts.
+
 		**Parameters**
 		- userId : ID of the User.
 		"""
@@ -61,7 +65,7 @@ class CommunityUsersModule(SyncBaseClass):
 
 	def get_all_users(self, type: str = args.UsersTypes.Recent, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
-		Get info about all members.
+		Get info about all members (tested live).
 
 		**Parameters**
 		- type: str
@@ -78,7 +82,7 @@ class CommunityUsersModule(SyncBaseClass):
 
 	def get_user_info(self, userId: str) -> resp.UserProfile:
 		"""
-		Information of an User.
+		Information of an User (tested live).
 
 		**Parameters**
 		- userId : ID of the User.
@@ -87,7 +91,7 @@ class CommunityUsersModule(SyncBaseClass):
 
 	def search_users(self, nickname: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
-		Searching users by nickname.
+		Searching users by nickname (tested live).
 
 		**Parameters**
 		- nickname : user nickname
@@ -132,9 +136,10 @@ class CommunityUsersModule(SyncBaseClass):
 		result = ((self.req.make_request("GET", f"/x{self.comId}/s/user-profile/{userId}/joined?start={start}&size={size}")).json()).get("userProfileList") or []
 		return [resp.UserProfile(x) for x in result]
 
-	def comment_on_wall(self, userId: str, message: str, replyTo: str | None = None) -> dict[str, Any]:
+	def comment_on_wall(self, userId: str, message: str, replyTo: str | None = None) -> resp.Comment:
 		"""
-		Comment on the wall of a profile.
+		Comment on the wall of a profile; it returns the comment, with the ``commentId`` that
+		``delete_wall_comment`` needs (tested live).
 
 		**Parameters**
 		- userId : ID of the User.
@@ -143,11 +148,11 @@ class CommunityUsersModule(SyncBaseClass):
 		"""
 		data = {"content": message, "mediaList": [], "eventSource": "UserProfileView", "timestamp": int(time() * 1000)}
 		if replyTo: data["respondTo"] = replyTo
-		return (self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{userId}/comment", data)).json()
+		return resp.Comment(((self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{userId}/comment", data)).json()).get("comment") or {})
 
 	def get_wall_comments(self, userId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[resp.Comment]:
 		"""
-		Comments on the wall of a profile.
+		Comments on the wall of a profile (tested live).
 
 		**Parameters**
 		- userId : ID of the User.
@@ -162,7 +167,7 @@ class CommunityUsersModule(SyncBaseClass):
 
 	def edit_bio(self, content: str, userId: str | None = None) -> dict[str, Any]:
 		"""
-		Change the bio (the text of the profile) in this community.
+		Change the bio (the text of the profile) in this community (tested live).
 
 		**Parameters**
 		- content : The new bio.
@@ -174,7 +179,7 @@ class CommunityUsersModule(SyncBaseClass):
 	def set_online_status(self, online: bool = True, duration: int = 86400) -> dict[str, Any]:
 		"""
 		The "online" switch of the profile (the green dot). Being in the list of online
-		members is separate: it goes through the websocket (``online()``).
+		members is separate: it goes through the websocket (``online()``) (tested live).
 
 		**Parameters**
 		- online : True to show as online, False to hide it.
