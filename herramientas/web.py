@@ -111,6 +111,8 @@ TEXTOS = {
 			"correo": "ZARPA_CORREO",
 			"clave": "ZARPA_CLAVE",
 			"chat": ("!hola", "¡Hola, Alex!"),
+			"tocar": "Tócale al gato",
+			"miau": "¡miau!",
 			"secciones": ("Por dónde empezar", "Ejemplos"),
 		},
 	},
@@ -159,6 +161,8 @@ TEXTOS = {
 			"correo": "ZARPA_EMAIL",
 			"clave": "ZARPA_PASSWORD",
 			"chat": ("!hello", "Hi, Alex!"),
+			"tocar": "Pet the cat",
+			"miau": "meow!",
 			"secciones": ("Where to start", "Examples"),
 		},
 	},
@@ -254,9 +258,10 @@ def lista_ejemplos(filas: list[list[str]], salto: str) -> str:
 	return '<ul class="zarpa-ejemplos">\n' + "\n".join(lineas) + "\n</ul>\n"
 
 
-#el gato que se asoma por encima del código: la franja de código es su cuerpo
-GATO = (
-	'<svg class="zarpa-gato" viewBox="0 0 120 66" aria-hidden="true">'
+#el gato que se asoma por encima del código: la franja de código es su cuerpo. Mira al cursor y,
+#si lo tocas, da un zarpazo o se va un rato (estilo/zarpa.js)
+DIBUJO_GATO = (
+	'<svg class="zarpa-gato__dibujo" viewBox="0 0 120 66" aria-hidden="true">'
 	'<path class="zarpa-gato__cuerpo" d="M24 30 L28 2 L50 20 Q60 17 70 20 L92 2 L96 30 '
 	'Q104 44 104 66 L16 66 Q16 44 24 30 Z"/>'
 	'<path class="zarpa-gato__oreja" d="M31 24 L33 11 L44 21 Z M89 24 L87 11 L76 21 Z"/>'
@@ -266,6 +271,22 @@ GATO = (
 	'<path class="zarpa-gato__bigotes" d="M38 53 L10 49 M38 57 L12 60 M82 53 L110 49 M82 57 L108 60"/>'
 	'</svg>'
 )
+
+#la pata del zarpazo
+PATA = (
+	'<svg class="zarpa-pata" viewBox="0 0 40 44" aria-hidden="true">'
+	'<path class="zarpa-pata__brazo" d="M8 44 L8 22 Q8 6 20 6 Q32 6 32 22 L32 44 Z"/>'
+	'<g class="zarpa-pata__almohadillas"><ellipse cx="20" cy="24" rx="6" ry="5"/>'
+	'<circle cx="12" cy="15" r="2.6"/><circle cx="20" cy="12" r="2.6"/><circle cx="28" cy="15" r="2.6"/></g>'
+	'</svg>'
+)
+
+
+def gato(p: dict) -> str:
+	return (
+		f'<span class="zarpa-gato" role="button" tabindex="0" aria-label="{p["tocar"]}" title="{p["tocar"]}">'
+		f'{DIBUJO_GATO}</span>{PATA}<span class="zarpa-maullido" aria-hidden="true">{p["miau"]}</span>'
+	)
 
 #la raya a mano bajo la palabra en cursiva del título
 SUBRAYADO = ('<svg class="zarpa-subrayado" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">'
@@ -314,7 +335,7 @@ def portada(markdown: str, textos: dict, salto: str) -> str:
 		'<p class="zarpa-portada__instalar"><code>pip install zarpa</code></p>\n'
 		'</div>\n'
 		'<div class="zarpa-portada__codigo" markdown>\n'
-		f"{GATO}\n"
+		f"{gato(p)}\n"
 		f'<p class="zarpa-portada__archivo">bot.py <span>— {p["vistazo"]}</span></p>\n\n'
 		f"{codigo}\n\n"
 		f"{chat}"
