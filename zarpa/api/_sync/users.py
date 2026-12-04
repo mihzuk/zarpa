@@ -99,7 +99,7 @@ class GlobalUsersModule(SyncBaseClass):
 		"""
 		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", f"/g/s/user-profile/{userId}/joined?start={start}&size={size}")).json()).get("userProfileList") or []]
 
-	def get_global_visitors(self, start: int = 0, size: int = 25) -> list[dict]:
+	def get_global_visitors(self, start: int = 0, size: int = 25) -> list[resp.Visitor]:
 		"""
 		Who visited the global profile of the account: each one with ``profile`` and
 		``visitTime`` (tested live).
@@ -108,7 +108,7 @@ class GlobalUsersModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return ((self.req.make_request("GET", f"/g/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []
+		return [resp.Visitor(x) for x in ((self.req.make_request("GET", f"/g/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []]
 
 	def get_global_online_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
@@ -128,11 +128,11 @@ class GlobalUsersModule(SyncBaseClass):
 		"""
 		return ((self.req.make_request("GET", "/g/s/persona/profile/basic")).json()).get("basicProfile") or {}
 
-	def get_push_settings(self) -> list[dict]:
+	def get_push_settings(self) -> list[resp.PushSetting]:
 		"""
 		The push notification settings of the account (tested live).
 		"""
-		return ((self.req.make_request("GET", "/g/s/account/push-settings")).json()).get("pushSettings") or []
+		return [resp.PushSetting(x) for x in ((self.req.make_request("GET", "/g/s/account/push-settings")).json()).get("pushSettings") or []]
 
 	def get_affiliations(self) -> list[int]:
 		"""

@@ -451,7 +451,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"messageId": messageId, "createdTime": createdTime, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/mark-as-read", data)).json()
 
-	async def get_reactions(self, chatId: str, messageId: str) -> list[dict]:
+	async def get_reactions(self, chatId: str, messageId: str) -> list[resp.Reaction]:
 		"""
 		The reactions of a message: each one with ``key``, ``kind``, ``value``, ``count`` and
 		``selected`` (whether the account put it) (tested live).
@@ -463,9 +463,9 @@ class CommunityChatsModule(AsyncBaseClass):
 		- chatId : ID of the Chat.
 		- messageId : ID of the message.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction")).json()).get("reactionList") or []
+		return [resp.Reaction(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction")).json()).get("reactionList") or []]
 
-	async def add_reaction(self, chatId: str, messageId: str, value: str, kind: str = "emoji", replace: bool = False) -> list[dict]:
+	async def add_reaction(self, chatId: str, messageId: str, value: str, kind: str = "emoji", replace: bool = False) -> list[resp.Reaction]:
 		"""
 		React to a message with an emoji or a sticker; returns the reactions of the message
 		(tested live). Up to 3 different reactions per person and message, and 20 per minute.
@@ -479,9 +479,9 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		data = {"kind": kind, "value": value}
 		metodo = "PUT" if replace else "POST"
-		return (await (await self.req.make_async_request(metodo, f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction", data)).json()).get("reactionList") or []
+		return [resp.Reaction(x) for x in (await (await self.req.make_async_request(metodo, f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction", data)).json()).get("reactionList") or []]
 
-	async def remove_reaction(self, chatId: str, messageId: str, value: str, kind: str = "emoji") -> list[dict]:
+	async def remove_reaction(self, chatId: str, messageId: str, value: str, kind: str = "emoji") -> list[resp.Reaction]:
 		"""
 		Remove a reaction the account put on a message (tested live).
 
@@ -492,7 +492,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		- kind : "emoji" or "sticker".
 		"""
 		key = quote(f"{kind}:{value}", safe="")
-		return (await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction/{key}")).json()).get("reactionList") or []
+		return [resp.Reaction(x) for x in (await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction/{key}")).json()).get("reactionList") or []]
 
 	async def mute_chat(self, chatId: str, muted: bool = True) -> dict:
 		"""
@@ -552,7 +552,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/tipping", data)).json()
 
-	async def get_chat_tippers(self, chatId: str, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_chat_tippers(self, chatId: str, start: int = 0, size: int = 25) -> list[resp.Tipper]:
 		"""
 		Who gave coins to a chat (tested live).
 
@@ -561,7 +561,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users?start={start}&size={size}")).json()).get("tippedUserList") or []
+		return [resp.Tipper(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users?start={start}&size={size}")).json()).get("tippedUserList") or []]
 
 	async def search_my_chats(self, query: str, start: int = 0, size: int = 25) -> list[resp.Chat]:
 		"""

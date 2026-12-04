@@ -180,7 +180,7 @@ class CommunityUsersModule(AsyncBaseClass):
 		data = {"onlineStatus": 1 if online else 2, "duration": duration, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-profile/{self.userId}/online-status", data)).json()
 
-	async def get_visitors(self, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_visitors(self, start: int = 0, size: int = 25) -> list[resp.Visitor]:
 		"""
 		Who visited the profile of the account: each one with ``profile`` and ``visitTime``
 		(tested live).
@@ -189,7 +189,7 @@ class CommunityUsersModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []
+		return [resp.Visitor(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile/{self.userId}/visitors?start={start}&size={size}")).json()).get("visitors") or []]
 
 	async def get_blocked_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""

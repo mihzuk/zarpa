@@ -541,7 +541,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/knowledge-base-request/{requestId}")).json()).get("knowledgeBaseRequest") or {}
 
-	async def get_report_logs(self, objectId: str, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	async def get_report_logs(self, objectId: str, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.ReportLog]:
 		"""
 		Every report of one thing, for the staff: ``flagType``, ``message``, ``reporter`` and
 		``createdTime`` of each one (tested live).
@@ -552,7 +552,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		url = f"/x{comId or self.comId}/s/flag/target-object/{objectId}/flag-logs?start={start}&size={size}"
-		return (await (await self.req.make_async_request("GET", url)).json()).get("flagLogList") or []
+		return [resp.ReportLog(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("flagLogList") or []]
 
 	async def resolve_reports(self, objectId: str, dismiss: bool = False, message: str = "", comId: str | int | None = None) -> dict:
 		"""

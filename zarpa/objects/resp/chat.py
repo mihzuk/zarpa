@@ -58,6 +58,7 @@ class Sticker(BaseObject):
         self.smallIcon = self.data.get("smallIcon")
         self.smallIconV2 = self.data.get("smallIconV2")
         self.stickerCollectionId = self.data.get("stickerCollectionId")
+        self.collectionId = self.stickerCollectionId
         self.mediumIcon = self.data.get("mediumIcon")
         self.mediumIconV2 = self.data.get("mediumIconV2")
         self.extensions = self.data.get("extensions")
@@ -86,6 +87,13 @@ class StickerCollection(BaseObject):
         self.usedCount = self.data.get("usedCount")
         self.icon = self.data.get("icon")
         self.title = self.data.get("name")
+        self.name = self.title
+        self.comId = self.data.get("ndcId")
+        self.creatorId = self.data.get("creatorId")
+        self.isShared = self.data.get("isShared")
+        self.price = self.data.get("price")
+        self.createdTime = self.data.get("createdTime")
+        self.stickers: list[Sticker] = [Sticker(x) for x in self.data.get("stickerList") or []]
         self.collectionId = self.data.get("collectionId")
         self.isActivated = self.data.get("isActivated")
         self.ownershipStatus = self.data.get("ownershipStatus")
@@ -97,13 +105,13 @@ class StickerCollection(BaseObject):
 
         restriction = self.data.get("restrictionInfo", {})
         self.restrictionInfo = restriction
-        self.discountStatus = restriction.get("discountStatus")
-        self.discountValue = restriction.get("discountValue")
+        self.discountStatus = restriction.get("discountStatus", self.data.get("discountStatus"))
+        self.discountValue = restriction.get("discountValue", self.data.get("discountValue"))
         self.ownerId = restriction.get("ownerUid")
-        self.ownerType = restriction.get("ownerType")
-        self.restrictType = restriction.get("restrictType")
-        self.restrictValue = restriction.get("restrictValue")
-        self.availableDuration = restriction.get("availableDuration")
+        self.ownerType = restriction.get("ownerType", self.data.get("ownerType"))
+        self.restrictType = restriction.get("restrictType", self.data.get("restrictType"))
+        self.restrictValue = restriction.get("restrictValue", self.data.get("restrictValue"))
+        self.availableDuration = restriction.get("availableDuration", self.data.get("availableDuration"))
 
 
 class Chat(BaseObject):
