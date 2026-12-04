@@ -270,12 +270,16 @@ def lista_ejemplos(filas: list[list[str]], salto: str) -> str:
 DIBUJO_GATO = (
 	'<svg class="zarpa-gato__dibujo" viewBox="0 0 120 66" aria-hidden="true">'
 	#cada oreja va aparte para que pueda moverse sola
-	'<g class="zarpa-gato__oreja zarpa-gato__oreja--izq"><path class="zarpa-gato__cuerpo" d="M23 32 L28 2 L52 22 Z"/>'
+	'<g class="zarpa-gato__oreja zarpa-gato__oreja--izq"><path class="zarpa-gato__punta" d="M23 32 L28 2 L52 22 Z"/>'
 	'<path class="zarpa-gato__dentro" d="M31 24 L33 11 L44 21 Z"/></g>'
-	'<g class="zarpa-gato__oreja zarpa-gato__oreja--der"><path class="zarpa-gato__cuerpo" d="M97 32 L92 2 L68 22 Z"/>'
+	'<g class="zarpa-gato__oreja zarpa-gato__oreja--der"><path class="zarpa-gato__punta" d="M97 32 L92 2 L68 22 Z"/>'
 	'<path class="zarpa-gato__dentro" d="M89 24 L87 11 L76 21 Z"/></g>'
 	'<path class="zarpa-gato__cuerpo" d="M24 30 Q32 19 50 20 Q60 17 70 20 Q88 19 96 30 '
 	'Q104 44 104 66 L16 66 Q16 44 24 30 Z"/>'
+	'<path class="zarpa-gato__mascara" d="M25 29 Q33 21 46 21 Q53 22 60 31 Q67 22 74 21 Q87 21 95 29 '
+	'Q100 36 96 45 Q93 55 82 59 Q72 62 60 55 Q48 62 38 59 Q27 55 24 45 Q20 36 25 29 Z"/>'
+	'<g class="zarpa-gato__hocico"><ellipse cx="52" cy="52" rx="8.5" ry="5.5"/>'
+	'<ellipse cx="68" cy="52" rx="8.5" ry="5.5"/></g>'
 	'<g class="zarpa-gato__ojos"><ellipse cx="46" cy="42" rx="6" ry="7"/><ellipse cx="74" cy="42" rx="6" ry="7"/></g>'
 	'<g class="zarpa-gato__pupilas"><ellipse cx="46" cy="42" rx="1.6" ry="5"/><ellipse cx="74" cy="42" rx="1.6" ry="5"/></g>'
 	'<path class="zarpa-gato__nariz" d="M56.5 52 L63.5 52 L60 56 Z"/>'
