@@ -85,9 +85,48 @@ asyncio.run(main())
 | 🏘️ **Comunidades** | Miembros, rankings, muros, check-in y lotería, tienda, clubs de fans y avisos del staff. |
 | 🛡️ **Moderación** | Borrar con motivo, ocultar, destacar, expulsar, avisar, títulos, historial del staff y gestión de la comunidad (ACM). |
 | 🎭 **Lo de la app de AltAmino** | Color del nombre y efectos de perfil, insignias, personajes de rol y modo RPG, notas de perfil y check-in de todas las comunidades. |
-| 🎬 **Salas** | Sala de proyección con lista de vídeos de YouTube sincronizada. |
+| 🎬 **Salas en directo** | Llamadas de voz y vídeo y sala de proyección: entrar, presentar o mirar, la cola para pedir la palabra, la lista de vídeos de YouTube y los avisos de la sala. El audio y el vídeo no pasan por zarpa ([ver abajo](#salas-de-voz-vídeo-y-proyección)). |
 | 🧰 **Para el día a día** | Límite de peticiones automático, paginación (`paginate`), proxys HTTP y SOCKS, errores que dicen qué hacer y registro sin contraseñas ni sesiones. |
 | 🔷 **Tipos** | Marcada con `py.typed`: el editor y mypy conocen todo lo que devuelve. |
+
+## Salas de voz, vídeo y proyección
+
+En AltAmino, cada chat puede abrir una sala en directo: una **llamada de voz**, una **llamada de
+vídeo** o una **sala de proyección** para ver vídeos de YouTube juntos. Funcionan en dos partes:
+
+- **Quién está y qué pasa** va por el websocket de AltAmino. Por ejemplo, quién está en la sala y
+  quién presenta, la cola para pedir la palabra o la lista de vídeos. **Esto lo hace zarpa.**
+- **El audio y el vídeo** salen del móvil de quien presenta y llegan a los demás por
+  [Agora](https://www.agora.io/), un servicio aparte. En la sala de proyección es igual: el móvil del
+  presentador reproduce el vídeo y lo transmite. **Esto zarpa no lo hace.**
+
+```python
+#abrir la sala de proyección de un chat y poner una lista de vídeos
+await client.start_screening_room(chat_id, com_id)
+await client.set_screening_playlist(chat_id, com_id, [("dQw4w9WgXcQ", "Un vídeo")])
+
+#quién está en la sala, y dar la palabra a quien la pide
+await client.get_live_users(chat_id, com_id)
+await client.approve_speaker(chat_id, com_id, user_id)
+```
+
+| Qué | Funciones |
+|---|---|
+| Entrar y salir | `join_live_chat` (presentar o, con `as_viewer=True`, mirar), `leave_live_chat` |
+| Sala de proyección | `start_screening_room`, `set_screening_playlist` (vídeos, el que suena, pausa) |
+| Gente y turnos | `get_live_users`, `request_to_speak`, `approve_speaker`, `reject_speaker`, `clear_speak_requests`, `remove_presenter` |
+| El canal de Agora | `fetch_live_channel` (su nombre y su token, para quien quiera transmitir por su cuenta) |
+| Avisos | `on_voice_chat_start`, `on_video_chat_start`, `on_screen_room_start`, `live_users`, `speak_requests`, `screening_playlist`... ([Eventos](https://github.com/mihzuk/zarpa/blob/main/docs/eventos.md#salas-en-directo-y-chats-abiertos)) |
+
+> [!WARNING]
+> **Hoy las salas no transmiten en AltAmino, tampoco desde la app.** El servidor de AltAmino firma
+> el canal de Agora con un App ID distinto del que usa su app, así que el audio y el vídeo de quien
+> presenta no le llegan a nadie: las llamadas se quedan mudas y la sala de proyección se queda
+> «cargando» para todos menos para el presentador. Solo lo puede arreglar el equipo de AltAmino. Lo
+> seguimos en [zarpa#54](https://github.com/mihzuk/zarpa/issues/54).
+>
+> Además, un bot que abre la sala de proyección y pone la lista no reproduce el vídeo: aunque
+> AltAmino lo arregle, los demás solo lo verán si alguien lo transmite por Agora.
 
 ## Hecha para durar
 
