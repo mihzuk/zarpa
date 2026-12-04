@@ -1,5 +1,6 @@
-/* El gato de la portada: sigue el cursor con los ojos y, si lo tocas, da un zarpazo al código.
-   A la tercera se enfada, se esconde detrás de la franja y vuelve al rato con un maullido. */
+/* El gato de la portada: sigue el cursor con los ojos (y abre las pupilas si te acercas) y, si lo
+   tocas, salta y da un zarpazo al código. A la tercera se enfada, se esconde detrás de la franja y
+   vuelve al rato: primero asoma las orejas, mira, y sube con un maullido. */
 (function () {
   "use strict";
 
@@ -12,8 +13,7 @@
     pendiente = false;
     var gato = document.querySelector(".zarpa-gato");
     if (!gato || !cursor) return;
-    var dibujo = gato.querySelector("svg");
-    var caja = dibujo.getBoundingClientRect();
+    var caja = gato.querySelector("svg").getBoundingClientRect();
     var escala = caja.width / 120;
     gato.querySelectorAll(".zarpa-gato__pupilas ellipse").forEach(function (pupila, i) {
       var cx = OJOS[i][0], cy = OJOS[i][1];
@@ -22,8 +22,13 @@
       var distancia = Math.hypot(dx, dy) || 1;
       //cuanto más lejos, más se va la pupila al borde del ojo
       var cuanto = Math.min(1, distancia / 180);
-      pupila.setAttribute("cx", (cx + (dx / distancia) * 3.4 * cuanto).toFixed(2));
+      //y cuanto más cerca, más se abre: de rendija a ojo redondo de caza
+      var cerca = 1 - Math.min(1, distancia / 260);
+      var ancho = 1.6 + 2.2 * cerca;
+      var margen = 3.4 - 1.6 * cerca;
+      pupila.setAttribute("cx", (cx + (dx / distancia) * margen * cuanto).toFixed(2));
       pupila.setAttribute("cy", (cy + (dy / distancia) * 1.8 * cuanto).toFixed(2));
+      pupila.setAttribute("rx", ancho.toFixed(2));
     });
   }
 
@@ -41,27 +46,38 @@
     elemento.classList.add(clase);
   }
 
+  function azar(minimo, maximo) {
+    return (minimo + Math.random() * (maximo - minimo)).toFixed(2);
+  }
+
   function zarpazo(franja, gato) {
     reiniciar(franja, "zarpa--zarpazo");
     reiniciar(gato, "zarpa-gato--enfado");
-    //las tres marcas que deja en el código
+    //las tres marcas que deja en el código, cada vez en un sitio
     var marcas = document.createElement("span");
     marcas.className = "zarpa-aranazo";
     marcas.setAttribute("aria-hidden", "true");
+    marcas.style.setProperty("--zarpa-aranazo-derecha", azar(4, 9) + "rem");
+    marcas.style.setProperty("--zarpa-aranazo-arriba", azar(1.6, 4) + "rem");
     marcas.innerHTML = "<span></span><span></span><span></span>";
     franja.appendChild(marcas);
-    setTimeout(function () { marcas.remove(); }, 1800);
+    setTimeout(function () { marcas.remove(); }, 2800);
   }
 
   function irse(franja, gato, listo) {
     gato.classList.add("zarpa-gato--fuera");
     setTimeout(function () {
       gato.classList.remove("zarpa-gato--fuera");
+      reiniciar(gato, "zarpa-gato--vuelve");
+      //el maullido, cuando ya ha subido del todo
       setTimeout(function () {
         reiniciar(franja.querySelector(".zarpa-maullido"), "zarpa-maullido--ve");
+      }, 1250);
+      setTimeout(function () {
+        gato.classList.remove("zarpa-gato--vuelve");
         listo();
-      }, 500);
-    }, 2600);
+      }, 1550);
+    }, 2400);
   }
 
   function preparar() {
@@ -80,7 +96,7 @@
         irse(franja, gato, function () { ocupado = false; });
       } else {
         zarpazo(franja, gato);
-        setTimeout(function () { ocupado = false; }, 700);
+        setTimeout(function () { ocupado = false; }, 800);
       }
     }
 
