@@ -4,7 +4,8 @@ Descarga el código del servidor (github.com/altamino/api), saca las rutas de lo
 sus routers (solo lee texto: no ejecuta ni copia nada) y mira cuáles no usa ninguna función de
 zarpa. Las que están en ``cobertura_ignoradas.txt`` (simulacros del servidor, rutas internas o de la
 web) no cuentan; ``cobertura_pendientes.txt`` guarda las que faltan hoy, para que el CI avise solo
-de las nuevas.
+de las nuevas. ``cobertura_app.txt`` añade las rutas que usa la app de AltAmino y no están en el
+código publicado del servidor (cosméticos, personajes, notas...): cuentan igual que las demás.
 
 	python herramientas/cobertura.py                 #informe; sale con 1 si hay rutas nuevas
 	python herramientas/cobertura.py --fuente DIR    #con un clon local de altamino/api
@@ -24,6 +25,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 API = RAIZ / "zarpa" / "api" / "_async"
 IGNORADAS = Path(__file__).resolve().parent / "cobertura_ignoradas.txt"
 PENDIENTES = Path(__file__).resolve().parent / "cobertura_pendientes.txt"
+DE_LA_APP = Path(__file__).resolve().parent / "cobertura_app.txt"
 DESCARGA = "https://codeload.github.com/altamino/api/tar.gz/refs/heads/{rama}"
 
 _DECORADOR = re.compile(r"@\w+\.(get|post|put|delete|patch)\(\s*\"([^\"]+)\"", re.S)
@@ -128,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
 	analizador.add_argument("--actualizar", action="store_true", help="reescribir cobertura_pendientes.txt")
 	args = analizador.parse_args(argv)
 
-	servidor = rutas_del_servidor(local(args.fuente) if args.fuente else descargar(args.rama))
+	servidor = rutas_del_servidor(local(args.fuente) if args.fuente else descargar(args.rama)) | leer_lista(DE_LA_APP)
 	faltan, nuevas, hechas = informe(servidor, rutas_de_zarpa(), leer_lista(IGNORADAS), leer_lista(PENDIENTES))
 	total = hechas + len(faltan)
 	print(f"Rutas del servidor: {len(servidor)} ({len(servidor) - total} ignoradas)")

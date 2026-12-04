@@ -26,6 +26,18 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		return [Community({"community": x}) for x in result.get("communityList", [])]
 
 
+	def check_in_all(self, timezone: int = 0) -> dict[str, Any]:
+		"""
+		Daily check-in in every community of the account at once, like the button of the AltAmino
+		app. Answers how it went: ``checkInCount``, ``alreadyCheckedInCount``, ``failedCount``,
+		``totalCommunities`` and ``earnedCoins`` (tested live).
+
+		**Parameters**
+		- timezone : Difference with UTC in minutes (for example -300 for UTC-5).
+		"""
+		return (self.req.make_request("POST", "/g/s/check-in/all", {"timezone": timezone, "timestamp": int(time() * 1000)})).json()
+
+
 	def get_community_info(self, comId: int) -> Community:
 		"""
 		Information of an Community.

@@ -62,6 +62,7 @@ enseña al escribir la función.
 | `report_global` | Reportar algo del espacio global al equipo de AltAmino. |
 | `delete_global_notification` / `clear_global_notifications` | Borrar una notificación global o todas. |
 | `add_global_bookmark` / `remove_global_bookmark` / `get_global_bookmarks` | Los marcadores globales de la cuenta. |
+| `check_in_all` | El check-in en todas las comunidades de la cuenta de una vez, como el botón de la app de AltAmino. |
 | `reorder_communities` | Ordenar las comunidades de la cuenta, como en la lista lateral de la app. |
 | `buy_global_store_item` | Comprar algo de la tienda global (gasta monedas). |
 | `get_membership_products` / `set_membership_auto_renew` | Lo que cuesta Amino+ y su renovación (solo con Amino+). |
@@ -233,6 +234,30 @@ Los chats fuera de las comunidades (los de la portada global).
 | `subscribe_fan_club` / `set_fan_club_auto_renew` / `unsubscribe_fan_club` | Hacerse fan (cuesta monedas), la renovación y darse de baja. |
 | `configure_my_fan_club` | Abrir o cerrar el club propio y cambiar su precio. |
 | `buy_store_item` / `get_recommended_store_items` | Comprar en la tienda de la comunidad (gasta monedas) y cosas parecidas a una. |
+
+## Lo propio de la app de AltAmino (Comunidad)
+
+Funciones que la app de AltAmino añadió y que no están en el código publicado de su servidor. En el
+cliente global (`get_global_client`) van al perfil global.
+
+| Función | Qué hace |
+|---|---|
+| `get_cosmetics` | Los cosméticos de la cuenta: color del nombre, efecto de perfil y el catálogo de efectos. |
+| `set_name_color` | Cambiar el color del nombre (uno, o dos para un degradado); `None` lo quita. |
+| `set_profile_effect` / `buy_profile_effect` | Poner o quitar un efecto en el perfil y comprar los de la tienda (gasta monedas). |
+| `get_title_colors` / `set_title_color` | El color del nombre de quien tiene un título (staff). |
+| `get_profile_badges` / `select_profile_badge` | Las insignias de la cuenta y cuál se ve en el perfil (globales). |
+| `get_personas` / `get_persona` | Los personajes de chat (de rol) de la cuenta (hasta 20). |
+| `create_persona` / `edit_persona` / `delete_persona` | Crear, cambiar y borrar un personaje: nombre, descripción, ficha, foto y wiki. |
+| `send_message_as_persona` | Hablar como un personaje, en chats privados o con el modo RPG. |
+| `set_rpg_mode` | Activar o quitar el modo RPG de un chat (su anfitrión). |
+| `get_profile_note` / `set_profile_note` | La nota del perfil (como un estado), con borde dorado y horas hasta que se borra. |
+| `get_profile_music` | La canción de un perfil (AltAmino aún no deja elegirla). |
+| `send_view_once` | Mandar una imagen o un vídeo que se abre una sola vez (solo en chats de dos). |
+| `open_view_once` / `preview_view_once` | Abrir uno recibido (una vez) o ver uno propio sin gastarlo. |
+
+Los roles cosméticos ya están en la app, pero el servidor todavía contesta que no existen: llegarán
+a zarpa cuando funcionen.
 
 ## Moderación (Comunidad, staff)
 
