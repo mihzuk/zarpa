@@ -12,6 +12,8 @@ class AltTeamModule(SyncBaseClass):
         """
         Reset password by support.
 
+		Not tested live: it sends a new password to the email of the account.
+
         **Parameters**
         - email : Email of the account for sending new password.
         """
@@ -25,6 +27,8 @@ class AltTeamModule(SyncBaseClass):
     def link_telegram(self, telegramId: int, aminoId: str | None = None) -> dict[str, Any]:
         """
         Link Telegram ID to AltAmino account.
+
+		Not tested live: it needs a Telegram account and the Telegram bot of AltAmino.
         """
         payload: dict[str, Any] = {"telegramId": telegramId}
         if aminoId:
@@ -36,6 +40,8 @@ class AltTeamModule(SyncBaseClass):
     def unlink_telegram(self, aminoId: str | None = None) -> dict[str, Any]:
         """
         Unlink Telegram ID from AltAmino account.
+
+		Not tested live: it needs a Telegram account and the Telegram bot of AltAmino.
         """
         payload = {}
         if aminoId:

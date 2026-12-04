@@ -12,7 +12,7 @@ class AuthModule(AsyncBaseClass):
 
 	async def login(self, email: str, password: str | None = None, secret: str | None = None, clientType: int = args.ClientTypes.User) -> respObject.AuthData:
 		"""
-		Login into an account.
+		Login into an account (tested live).
 
 		**Parameters**
 		- email : Email of the account.
@@ -40,14 +40,14 @@ class AuthModule(AsyncBaseClass):
 
 	async def get_account_info(self) -> respObject.UserProfile:
 		"""
-		Getting account info about you.
+		Getting account info about you (tested live).
 		"""
 		return respObject.UserProfile(await (await self.req.make_async_request("GET", "/g/s/account")).json())
 
 
 	async def login_sid(self, sid: str, userId: str) -> respObject.AuthData:
 		"""
-		Login with the session of a previous ``login`` (it lasts a day), without the password.
+		Login with the session of a previous ``login`` (it lasts a day), without the password (tested live).
 
 		AltAmino only accepts a sid together with the ID of its account (the ``AUID`` header), and
 		its sids are random tokens with nothing inside, so both are needed: save ``client.sid`` and
@@ -73,7 +73,7 @@ class AuthModule(AsyncBaseClass):
 
 	async def logout(self, clientType: int = args.ClientTypes.User) -> respObject.BaseObject:
 		"""
-		Logout from an account.
+		Logout from an account (tested live).
 		"""
 		result = await (await self.req.make_async_request("POST", "/g/s/auth/logout", {
 			"deviceID": self.deviceId,

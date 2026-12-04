@@ -41,9 +41,13 @@ class PruebasComentarios(unittest.IsolatedAsyncioTestCase):
         await blogs.comment_on_wiki("w1", "hola")
         await blogs.delete_wiki_comment("w1", "c1")
         self.assertEqual(llamadas(blogs), [("POST", "/x123/s/item/w1/comment"), ("DELETE", "/x123/s/item/w1/comment/c1")])
-        usuarios = modulo(CommunityUsersModule, {})
-        await usuarios.delete_wall_comment("u1", "c1")
-        self.assertEqual(llamadas(usuarios), [("DELETE", "/x123/s/user-profile/u1/comment/c1")])
+        usuarios = modulo(CommunityUsersModule, {"comment": {"commentId": "c1", "content": "hola"}})
+        #devuelve el comentario, como el del muro global: su commentId sirve para borrarlo
+        comentario = await usuarios.comment_on_wall("u1", "hola")
+        self.assertEqual((comentario.commentId, comentario.content), ("c1", "hola"))
+        await usuarios.delete_wall_comment("u1", comentario.commentId)
+        self.assertEqual(llamadas(usuarios), [("POST", "/x123/s/user-profile/u1/comment"),
+                                              ("DELETE", "/x123/s/user-profile/u1/comment/c1")])
 
 
 class PruebasEncuestasYPropinas(unittest.IsolatedAsyncioTestCase):

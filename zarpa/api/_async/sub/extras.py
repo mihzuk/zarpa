@@ -56,7 +56,11 @@ class AltAminoExtrasModule(AsyncBaseClass):
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/cosmetics/me", data)).json()
 
 	async def buy_profile_effect(self, effectId: str) -> dict[str, Any]:
-		"""Buy an effect of the store (``get_cosmetics()["storeEffects"]``, with its ``price``); it spends coins."""
+		"""
+		Buy an effect of the store (``get_cosmetics()["storeEffects"]``, with its ``price``); it spends coins.
+
+		Not tested live: it spends coins.
+		"""
 		return await (await self.req.make_async_request("POST", f"/g/s/cosmetics/effects/{effectId}/purchase", {"timestamp": int(time() * 1000)})).json()
 
 	#color de los títulos (staff)
@@ -81,6 +85,8 @@ class AltAminoExtrasModule(AsyncBaseClass):
 		They only change how the name looks; the one with the highest position gives the color.
 		The app has them, but today the server answers ``UnsupportedService`` ("It will be
 		implemented later"): they will work when AltAmino turns them on.
+
+		Not tested live: AltAmino answers ``UnsupportedService`` for now (2026-12).
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/cosmetic-role")).json()).get("roleList") or []
 
@@ -92,6 +98,8 @@ class AltAminoExtrasModule(AsyncBaseClass):
 		"""
 		Create a cosmetic role (staff). See ``get_cosmetic_roles``.
 
+		Not tested live: AltAmino does not have cosmetic roles yet (2026-12).
+
 		**Parameters**
 		- name : Its name.
 		- colors : One color, or two for a gradient (``["#722F37"]``).
@@ -100,17 +108,27 @@ class AltAminoExtrasModule(AsyncBaseClass):
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/cosmetic-role", self._cosmetic_role(name, colors, position))).json()
 
 	async def edit_cosmetic_role(self, roleId: str, name: str, colors: list[str], position: int = 0) -> dict[str, Any]:
-		"""Change a cosmetic role (everything is sent again, like in the app). See ``get_cosmetic_roles``."""
+		"""
+		Change a cosmetic role (everything is sent again, like in the app). See ``get_cosmetic_roles``.
+
+		Not tested live: AltAmino does not have cosmetic roles yet (2026-12).
+		"""
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/cosmetic-role/{roleId}", self._cosmetic_role(name, colors, position))).json()
 
 	async def delete_cosmetic_role(self, roleId: str) -> dict[str, Any]:
-		"""Delete a cosmetic role. See ``get_cosmetic_roles``."""
+		"""
+		Delete a cosmetic role. See ``get_cosmetic_roles``.
+
+		Not tested live: AltAmino does not have cosmetic roles yet (2026-12).
+		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/cosmetic-role/{roleId}")).json()
 
 	async def set_member_cosmetic_roles(self, userId: str, roleIds: list[str]) -> dict[str, Any]:
 		"""
 		Give a member its cosmetic roles (up to 5; an empty list removes them). It replaces the
 		ones it had. See ``get_cosmetic_roles``.
+
+		Not tested live: AltAmino does not have cosmetic roles yet (2026-12).
 		"""
 		if len(roleIds) > 5:
 			raise exceptions.WrongType("A member can have up to 5 cosmetic roles.")

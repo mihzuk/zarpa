@@ -13,7 +13,7 @@ class GlobalUsersModule(AsyncBaseClass):
 
 	async def follow(self, userId: str) -> dict[str, Any]:
 		"""
-		Follow an User or Multiple Users.
+		Follow an User or Multiple Users (tested live).
 
 		**Parameters**
 		- userId : ID of the User or List of IDs of the Users.
@@ -25,7 +25,7 @@ class GlobalUsersModule(AsyncBaseClass):
 
 	async def unfollow(self, userId: str) -> dict[str, Any]:
 		"""
-		Unfollow an User.
+		Unfollow an User (tested live).
 
 		**Parameters**
 		- userId : ID of the User.
@@ -34,7 +34,7 @@ class GlobalUsersModule(AsyncBaseClass):
 
 	async def get_wallet_info(self) -> resp.WalletInfo:
 		"""
-		The coins of the account (the wallet is global, not per community).
+		The coins of the account (the wallet is global, not per community) (tested live).
 		"""
 		return resp.WalletInfo(await (await self.req.make_async_request("GET", "/g/s/wallet")).json())
 
@@ -179,6 +179,8 @@ class GlobalUsersModule(AsyncBaseClass):
 		"""
 		Change the Amino ID of the account (the name of its link); once a minute at most, and it
 		fails if another account has an Amino ID that contains it.
+
+		Not tested live: another account could take the old Amino ID meanwhile.
 
 		**Parameters**
 		- aminoId : The new Amino ID.

@@ -12,7 +12,7 @@ class GlobalChatsModule(AsyncBaseClass):
 
 	async def get_my_chats(self, start: int = 0, size: int = 25) -> list[resp.Chat]:
 		"""
-		List of Chats the account is in.
+		List of Chats the account is in (tested live).
 
 		**Parameters**
 		- start : Where to start the list.
@@ -27,6 +27,8 @@ class GlobalChatsModule(AsyncBaseClass):
 		"""
 		Get the Chat Object from an Chat ID.
 
+		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
+
 		**Parameters**
 		- chatId : ID of the Chat.
 		"""
@@ -35,6 +37,8 @@ class GlobalChatsModule(AsyncBaseClass):
 	async def get_chat_users(self, chatId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
 		Getting users in chat. 
+
+		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
 
 		**Parameters**:
 		- chatId : ID of the Chat.
@@ -49,6 +53,8 @@ class GlobalChatsModule(AsyncBaseClass):
 		"""
 		Join an Chat.
 
+		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
+
 		**Parameters**
 		- chatId : ID of the Chat.
 		"""
@@ -58,6 +64,8 @@ class GlobalChatsModule(AsyncBaseClass):
 		"""
 		Leave an Chat.
 
+		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
+
 		**Parameters**
 		- chatId : ID of the Chat.
 		"""
@@ -66,7 +74,11 @@ class GlobalChatsModule(AsyncBaseClass):
 
 
 	async def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list[Any] | None = None) -> resp.Message:
-		
+		"""
+		Send a text message to a chat; ``mentionUserIds`` mentions members and ``replyId`` answers a message.
+
+		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
+		"""
 		message = message.replace("<@", "‎‏").replace("@>", "‬‭")
 
 		data = {
@@ -86,7 +98,11 @@ class GlobalChatsModule(AsyncBaseClass):
 
 
 	async def send_sticker(self, chatId: str, stickerId: str) -> resp.Message:
+		"""
+		Send a sticker to a chat (``stickerId`` of a sticker collection the account has).
 
+		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
+		"""
 		data = {
 		"type": args.MessageTypes.Sticker,
 		#"clientRefId": clientrefid(),
@@ -97,7 +113,11 @@ class GlobalChatsModule(AsyncBaseClass):
 		return resp.Message(await (await self.req.make_async_request("POST",  f"/g/s/chat/thread/{chatId}/message", data)).json())
 
 	async def send_media(self, chatId: str, file: BinaryIO, fileType: str | None = None, mediaUhqEnabled: bool = False) -> resp.Message:
-		
+		"""
+		Send an image, a GIF or an audio file (an open file in binary mode) to a chat.
+
+		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
+		"""
 		if fileType is None:
 			fileType = guess_type(file.name)[0]
 
