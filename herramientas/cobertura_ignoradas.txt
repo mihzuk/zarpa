@@ -1,0 +1,73 @@
+#Rutas del servidor de AltAmino que zarpa no usa a propósito (herramientas/cobertura.py no las cuenta).
+#Formato: MÉTODO /ruta  #motivo. MÉTODO * vale para cualquiera; una ruta acabada en * vale para todo
+#lo que empiece así.
+
+#solo para el equipo de AltAmino
+* /g/s/altteam/*  #panel del equipo de AltAmino
+GET /g/s/admin/operation  #historial de moderación global (equipo)
+POST /g/s/{}/{}/admin  #moderación global (equipo)
+POST /g/s/chat/{}/{}/admin  #moderación global (equipo)
+POST /g/s/user-profile/{}/ban  #baneo global (equipo)
+POST /g/s/user-profile/{}/unban  #baneo global (equipo)
+GET /g/s/flag  #reportes globales (equipo)
+POST /g/s/notice  #avisos globales (equipo)
+GET /g/s/notice/message-template/{}  #plantillas de avisos globales (equipo)
+
+#de la web o internas del servidor, no de la app
+* /turtle/*  #el captcha del límite de peticiones (se resuelve en el navegador)
+GET /static  #archivos de la web
+GET /verification-code/{}  #enlace del correo de verificación
+POST /g/s/safe-browsing  #comprobación interna de enlaces
+POST /x{}/s/safe-browsing  #comprobación interna de enlaces
+GET /g/s/eventlog/profile  #telemetría de la app
+GET /g/s/device/dev-options  #opciones de desarrollo de la app
+POST /g/s/device  #registro del dispositivo para notificaciones push
+POST /x{}/s/device  #registro del dispositivo para notificaciones push
+* /g/s/client-config*  #ajustes visuales de la app
+GET /g/s/auid  #identificador interno de la app
+GET /g/s/auth/config-v2  #configuración de la pantalla de inicio de sesión
+POST /x{}/s/community/stats/user-active-time  #minutos de la app abierta (reputación): no para bots
+
+#registro y seguridad de la cuenta: se hacen en la app, no desde un bot
+POST /g/s/auth/register  #crear cuentas
+POST /g/s/auth/register-check  #crear cuentas
+POST /g/s/auth/request-security-validation  #códigos de verificación por correo
+POST /g/s/auth/check-security-validation  #códigos de verificación por correo
+POST /g/s/auth/otp/confirm  #códigos de verificación por correo
+POST /g/s/auth/change-password  #cambiar la contraseña
+POST /g/s/auth/verify-password  #confirmar la contraseña
+POST /g/s/account/{}  #ajustes de la cuenta
+POST /x{}/s/account/{}  #ajustes de la cuenta
+
+#simulacros: el servidor responde, pero no hace nada (vistos en su código)
+* /g/s/community/kindred  #comunidades afines: siempre vacío
+* /x{}/s/community/kindred  #comunidades afines: siempre vacío
+* /g/s-x{}/community/kindred  #comunidades afines: siempre vacío
+GET /x{}/s/community/user-titles  #da los títulos de un miembro cualquiera
+GET /g/s/user-profile/{}/compose-eligible-check  #no comprueba nada
+GET /x{}/s/user-profile/{}/compose-eligible-check  #no comprueba nada
+GET /x{}/s/feed/blog-recommended  #siempre vacío
+GET /x{}/s/blog/{}/poll/options-active-voterssummary  #nunca guarda los votantes
+GET /x{}/s/item/{}/tag-related  #siempre vacío
+* /g/s/chat/thread/{}/vvchat-permission  #solo da permiso al equipo de AltAmino
+* /x{}/s/chat/thread/{}/vvchat-permission  #solo da permiso al equipo de AltAmino
+* /g/s/chat/thread/explore/categories  #siempre vacío
+* /x{}/s/chat/thread/explore/categories  #siempre vacío
+* /g/s/store/share-requests*  #sin hacer en el servidor
+* /x{}/s/store/share-requests*  #sin hacer en el servidor
+* /g/s/store/recommend-store-by-product  #siempre vacío
+* /x{}/s/store/recommend-store-by-product  #siempre vacío
+GET /g/s/store/subscription  #siempre vacío
+* /g/s/membership/latest-payment-context  #siempre vacío
+* /x{}/s/membership/latest-payment-context  #siempre vacío
+* /g/s/membership/product/pre-subscribe  #siempre error
+* /x{}/s/membership/product/pre-subscribe  #siempre error
+GET /g/s/coupon/new-user-coupon  #sin cupones
+GET /g/s/wallet/setting/ads  #sin anuncios
+GET /g/s/topic/0/feed/banner-ads  #sin anuncios
+POST /g/s/sticker-collection/creatable-check  #no comprueba nada
+POST /x{}/s/sticker-collection/creatable-check  #no comprueba nada
+
+#pagar con dinero real o con monedas por Amino+: no lo hace un bot
+* /g/s/membership/product/subscribe  #comprar Amino+
+* /x{}/s/membership/product/subscribe  #comprar Amino+

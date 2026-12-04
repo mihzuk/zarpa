@@ -12,6 +12,7 @@ from zarpa.utils import log
 from zarpa.utils.generators import Generator
 from zarpa.utils.constants import BASIC_HEADERS, api_url
 from zarpa.utils.exceptions import checkAsyncException, checkException
+from zarpa.utils.limiter import RateLimiter
 
 class ContentTypeError(Exception):
 	"""
@@ -188,6 +189,8 @@ class Requester:
 		self.sid: str | None = None
 		self.userId: str | None = None
 		self.proxy: ProxyConfig | ProxyPool | None = proxy
+		#espera antes de pasarse de los límites de AltAmino (ver zarpa/utils/limiter.py)
+		self.limiter = RateLimiter()
 
 
 	def build_headers(self, data: dict | str | bytes | None = None, headers: dict | None = None) -> dict:
@@ -217,6 +220,7 @@ class Requester:
 		headers: dict | None = None,
 		api: str | None = None,
 	) -> HTTPResponse:
+		if api is None: self.limiter.wait(method, endpoint or "")
 		if isinstance(body, dict):
 			body["timestamp"] = Generator.reqtime()
 
@@ -264,6 +268,7 @@ class Requester:
 		api: str | None = None,
 	) -> AsyncHTTPResponse:
 
+		if api is None: await self.limiter.wait_async(method, endpoint or "")
 		if isinstance(body, dict):
 			body["timestamp"] = Generator.reqtime()
 

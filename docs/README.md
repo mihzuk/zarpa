@@ -28,6 +28,6 @@ En la carpeta [`ejemplos/`](../ejemplos) hay bots completos, listos para copiar:
 - **Nunca escribas el correo, la contraseña ni el SID en el código.** Léelos de variables de
   entorno o de un archivo `.env` que no subas al repositorio.
 - **Usa siempre el mismo Device ID.** AltAmino recela de las cuentas que cambian de dispositivo.
-- **No satures a AltAmino.** Deja una pausa entre muchas peticiones seguidas: si no,
-  responde con `TooManyRequests` y puede bloquear la cuenta.
+- **No satures a AltAmino.** zarpa ya respeta el límite de peticiones del servidor; si aun así
+  llega `RateLimited`, espera dos minutos sin reintentar ([Errores](errores.md#límite-de-peticiones)).
 - Respeta las normas de cada comunidad: un bot es un miembro más.
