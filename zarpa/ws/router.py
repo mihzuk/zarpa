@@ -79,6 +79,7 @@ class Router:
     def add_command(self, commands: list, handler: Callable):
         """Registers a command handler for messages"""
         wrapped = self.command_validator(commands, handler)
+        wrapped.commands = list(commands)  #para is_command
         if wsEvent.on_text_message in self.handlers:
             self.handlers[wsEvent.on_text_message].append(wrapped)
         else:
@@ -99,20 +100,12 @@ class Router:
         return wrapped_handler
 
     def is_command(self, message: str) -> bool:
+        """If a message starts with one of the registered commands."""
         if not message or not isinstance(message, str):
             return False
         message = message.lower().strip()
-        if wsEvent.on_text_message not in self.handlers:
-            return False
-        for handler in self.handlers[wsEvent.on_text_message]:
-            if hasattr(handler, "__closure__") and handler.__closure__:
-                for cell in handler.__closure__:
-                    try:
-                        val = cell.cell_contents
-                        if isinstance(val, list):
-                            for command in val:
-                                if message.startswith(command.lower()):
-                                    return True
-                    except ValueError:
-                        pass
+        for handler in self.handlers.get(wsEvent.on_text_message, []):
+            for command in getattr(handler, "commands", ()):
+                if message.startswith(command.lower()):
+                    return True
         return False
