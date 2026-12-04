@@ -671,3 +671,56 @@ class CommunityAdminModule(AsyncBaseClass):
 		"""
 		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}/item-remove", data)).json()
+
+	async def edit_shared_folder(self, folderId: str, title: str | None = None, description: str | None = None, comId: str | int | None = None) -> dict:
+		"""
+		Change the title or the description of a folder of the shared folder (tested live).
+
+		**Parameters**
+		- folderId : ID of the folder.
+		- title : New title.
+		- description : New description.
+		"""
+		data: dict = {"timestamp": int(time() * 1000)}
+		if title is not None: data["title"] = title
+		if description is not None: data["description"] = description
+		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/shared-folder/folders/{folderId}", data)).json()
+
+	async def delete_shared_folder(self, folderId: str, comId: str | int | None = None) -> dict:
+		"""
+		Delete a folder of the shared folder; its files stay in the shared folder (tested live).
+
+		**Parameters**
+		- folderId : ID of the folder.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/shared-folder/folders/{folderId}")).json()
+
+	async def reorder_shared_folders(self, folderIds: list[str], comId: str | int | None = None) -> dict:
+		"""
+		Order the folders of the shared folder; for the staff (tested live).
+
+		**Parameters**
+		- folderIds : IDs of the folders, in the new order.
+		"""
+		data = {"folderIdList": folderIds, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/shared-folder/folders/reorder", data)).json()
+
+	async def grant_fan_club(self, userId: str, monthlyFee: int, comId: str | int | None = None) -> dict:
+		"""
+		Give a member a fan club, with its monthly fee; only leaders (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- monthlyFee : Coins a month, from 1 to 500.
+		"""
+		data = {"monthlyFee": monthlyFee, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/influencer/{userId}", data)).json()
+
+	async def revoke_fan_club(self, userId: str, comId: str | int | None = None) -> dict:
+		"""
+		Take the fan club away from a member; only leaders (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/influencer/{userId}")).json()

@@ -421,3 +421,49 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		- size : Size of the list.
 		"""
 		return ((self.req.make_request("GET", f"/g/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []
+
+	def reorder_communities(self, comIds: list[int]) -> dict:
+		"""
+		Order the communities of the account, as in the side list of the app (tested live).
+
+		**Parameters**
+		- comIds : IDs of the communities, in the new order.
+		"""
+		data = {"ndcIdList": comIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", "/g/s/community/joined/reorder", data)).json()
+
+	def buy_global_store_item(self, objectId: str, objectType: int) -> dict:
+		"""
+		Buy something of the global store; it costs its price in coins (free ones too).
+
+		**Parameters**
+		- objectId : ID of the item (``refObjectId`` in ``get_store_items``).
+		- objectType : 114 a sticker collection, 116 a chat bubble, 122 an avatar frame.
+		"""
+		data = {"objectId": objectId, "objectType": objectType, "timestamp": int(time() * 1000)}
+		return ((self.req.make_request("POST", "/g/s/store/purchase", data)).json()).get("storeItem") or {}
+
+	def get_membership_products(self) -> list[dict]:
+		"""
+		What Amino+ costs, in coins (tested live; empty while AltAmino does not sell it for coins).
+		"""
+		return ((self.req.make_request("GET", "/g/s/membership/product/v2")).json()).get("productList") or []
+
+	def set_membership_auto_renew(self, autoRenew: bool) -> dict:
+		"""
+		Turn on or off the renewal of Amino+; only for accounts with Amino+.
+
+		**Parameters**
+		- autoRenew : True to renew it.
+		"""
+		data = {"paymentType": 1, "paymentContext": {"isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", "/g/s/membership/config", data)).json()
+
+	def get_global_sticker_collection(self, collectionId: str) -> dict:
+		"""
+		A sticker collection of the global store or of an account, with its stickers (tested live).
+
+		**Parameters**
+		- collectionId : ID of the collection.
+		"""
+		return ((self.req.make_request("GET", f"/g/s/sticker-collection/{collectionId}?includeStickers=true")).json()).get("stickerCollection") or {}
