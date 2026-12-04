@@ -11,6 +11,9 @@ from zarpa.utils.pagination import Page
 
 from urllib.parse import quote
 
+#la raíz del catálogo: sus categorías de arriba
+CATALOG_ROOT = "00000000-0000-0000-0000-000000000001"
+
 
 class CommunityAdminModule(SyncBaseClass):
 	comId: str | int | None
@@ -539,3 +542,134 @@ class CommunityAdminModule(SyncBaseClass):
 		- requestId : ID of the request (``get_wiki_submissions``).
 		"""
 		return ((self.req.make_request("GET", f"/x{comId or self.comId}/s/knowledge-base-request/{requestId}")).json()).get("knowledgeBaseRequest") or {}
+
+	def get_report_logs(self, objectId: str, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+		"""
+		Every report of one thing, for the staff: ``flagType``, ``message``, ``reporter`` and
+		``createdTime`` of each one (tested live).
+
+		**Parameters**
+		- objectId : ID of the reported thing (the ``objectId`` of ``get_reports_page``).
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{comId or self.comId}/s/flag/target-object/{objectId}/flag-logs?start={start}&size={size}"
+		return ((self.req.make_request("GET", url)).json()).get("flagLogList") or []
+
+	def resolve_reports(self, objectId: str, dismiss: bool = False, message: str = "", comId: str | int | None = None) -> dict:
+		"""
+		Close the pending reports of one thing, for the staff (tested live).
+
+		**Parameters**
+		- objectId : ID of the reported thing.
+		- dismiss : True to dismiss them (nothing was wrong), False to mark them as resolved.
+		- message : A note of the staff.
+		"""
+		data = {"resolveType": 0 if dismiss else 1, "resolveMessage": message, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/flag/target-object/{objectId}/resolved", data)).json()
+
+	def admin_action(self, objectType: str, objectId: str, operation: int, value: Any = None, note: str | None = None, comId: str | int | None = None) -> dict:
+		"""
+		Any moderation action of the staff, by its code; the other functions of moderation
+		(``hide``, ``feature``, ``edit_titles``...) use it with the right code (tested live).
+
+		**Parameters**
+		- objectType : "user-profile", "blog", "item" (a wiki entry) or "chat/thread".
+		- objectId : ID of the thing.
+		- operation : Code of the action: 18/19 hide or show a profile, 110 hide (value 9) or
+		  show (value 0) a post, 114 feature, 116 unfeature, 103 move a post to the category
+		  of value, 207 titles of a profile, 240/241 put or take a quiz in the best quizzes.
+		- value : Value of the action, if it needs one.
+		- note : Reason saved in the moderation history.
+		"""
+		data: dict[str, Any] = {"adminOpName": operation, "adminOpNote": {"content": note} if note else {}, "timestamp": int(time() * 1000)}
+		if value is not None: data["adminOpValue"] = value
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/{objectType}/{objectId}/admin", data)).json()
+
+	def move_blog_to_category(self, blogId: str, categoryId: str, note: str | None = None, comId: str | int | None = None) -> dict:
+		"""
+		Move a post to another category of blogs, for the staff (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- categoryId : ID of the category (``get_blog_categories``).
+		- note : Reason saved in the moderation history.
+		"""
+		return self.admin_action("blog", blogId, 103, categoryId, note, comId)
+
+	def set_best_quiz(self, quizId: str, best: bool = True, note: str | None = None, comId: str | int | None = None) -> dict:
+		"""
+		Put a quiz in the best quizzes of the community, or take it out; for the staff (tested live).
+
+		**Parameters**
+		- quizId : ID of the quiz.
+		- best : False to take it out.
+		- note : Reason saved in the moderation history.
+		"""
+		return self.admin_action("blog", quizId, 240 if best else 241, None, note, comId)
+
+	def reorder_featured_blogs(self, blogIds: list[str], comId: str | int | None = None) -> dict:
+		"""
+		Order the featured posts: the first of the list goes first; for the staff (tested live).
+
+		**Parameters**
+		- blogIds : IDs of the featured posts, in the new order.
+		"""
+		data = {"objectIdList": blogIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/feed/featured/reorder", data)).json()
+
+	def reorder_featured_users(self, userIds: list[str], comId: str | int | None = None) -> dict:
+		"""
+		Order the featured members: the first of the list goes first; for the staff (tested live).
+
+		**Parameters**
+		- userIds : IDs of the featured members (up to 100), in the new order.
+		"""
+		data = {"uidList": userIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/user-profile/featured/reorder", data)).json()
+
+	def reorder_catalog_categories(self, categoryIds: list[str], parentCategoryId: str = CATALOG_ROOT, comId: str | int | None = None) -> dict:
+		"""
+		Order the categories of the catalog inside one category; for the staff (tested live).
+
+		**Parameters**
+		- categoryIds : IDs of the categories, in the new order.
+		- parentCategoryId : The category they are in; by default, the top of the catalog.
+		"""
+		data = {"itemCategoryIdList": categoryIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{parentCategoryId}/position", data)).json()
+
+	def reorder_catalog_wikis(self, categoryId: str, wikiIds: list[str], comId: str | int | None = None) -> dict:
+		"""
+		Order the wiki entries of a category of the catalog; for the staff (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category.
+		- wikiIds : IDs of its entries, in the new order.
+		"""
+		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}/item-position", data)).json()
+
+	def move_catalog_wikis(self, categoryId: str, wikiIds: list[str], destinationCategoryId: str, comId: str | int | None = None) -> dict:
+		"""
+		Move wiki entries of the catalog from one category to another; for the staff (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category they are in.
+		- wikiIds : IDs of the entries.
+		- destinationCategoryId : ID of the new category.
+		"""
+		data = {"itemIdList": wikiIds, "destinationCategoryId": destinationCategoryId, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}/item-move", data)).json()
+
+	def remove_from_category(self, categoryId: str, wikiIds: list[str], comId: str | int | None = None) -> dict:
+		"""
+		Take wiki entries out of one category of the catalog; they stay in the catalog and in
+		their other categories. For the staff (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category.
+		- wikiIds : IDs of the entries (up to 100).
+		"""
+		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}/item-remove", data)).json()

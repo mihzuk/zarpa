@@ -360,3 +360,62 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		data = await (await self.req.make_async_request("GET", f"/g/s/community/link-identify?q={quote(link, safe='')}")).json()
 		return {key: data.get(key) for key in ("community", "isCurrentUserJoined", "path")}
+
+	async def report_global(self, objectId: str, objectType: int, reason: int = 200, message: str = "") -> dict:
+		"""
+		Report something of the global space (a global post, a profile...) to the team of
+		AltAmino.
+
+		**Parameters**
+		- objectId : ID of the thing.
+		- objectType : 0 a profile, 1 a post, 3 a comment, 12 a chat.
+		- reason : 0 bullying, 1 inappropriate content, 2 spam, 3 art theft, 4 off-topic,
+		  5 trolling, 200 other.
+		- message : What happened.
+		"""
+		data = {"objectId": objectId, "objectType": objectType, "flagType": reason, "message": message, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", "/g/s/g-flag", data)).json()
+
+	async def delete_global_notification(self, notificationId: str) -> dict:
+		"""
+		Delete one global notification of the account (tested live).
+
+		**Parameters**
+		- notificationId : ID of the notification (``get_global_notifications_page``).
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/g/s/notification/{notificationId}")).json()
+
+	async def clear_global_notifications(self) -> dict:
+		"""
+		Delete every global notification of the account (tested live).
+		"""
+		return await (await self.req.make_async_request("DELETE", "/g/s/notification")).json()
+
+	async def add_global_bookmark(self, blogId: str) -> dict:
+		"""
+		Save a global post in the global bookmarks of the account (tested live).
+
+		**Parameters**
+		- blogId : ID of the global post.
+		"""
+		data = {"objectId": blogId, "objectType": 1, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", "/g/s/bookmark", data)).json()
+
+	async def remove_global_bookmark(self, blogId: str) -> dict:
+		"""
+		Remove a global post from the global bookmarks (tested live).
+
+		**Parameters**
+		- blogId : ID of the global post.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/g/s/bookmark/{blogId}")).json()
+
+	async def get_global_bookmarks(self, start: int = 0, size: int = 20) -> list[dict]:
+		"""
+		The global bookmarks of the account: ``refObjectId`` and the post in ``refObject`` (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/g/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []

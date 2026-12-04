@@ -327,3 +327,13 @@ class CommunityUsersModule(AsyncBaseClass):
 		"""
 		url = f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}/vote?start={start}&size={size}"
 		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("userProfileList") or []]
+
+	async def get_achievements(self, userId: str) -> dict:
+		"""
+		The achievements of a profile: ``numberOfPostsCreated``, ``numberOfMembersCount``
+		(followers), ``secondsSpentOfLast24Hours`` and ``secondsSpentOfLast7Days`` (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile/{userId}/achievements")).json()).get("achievements") or {}

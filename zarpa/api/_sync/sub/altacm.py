@@ -1,6 +1,7 @@
 #GENERADO por herramientas/sincrono.py desde zarpa/api/_async/sub/altacm.py: no lo edites a mano;
 #cambia el asíncrono y vuelve a generar.
 from __future__ import annotations
+from time import time
 from zarpa.api.base import SyncBaseClass
 from zarpa.objects import args, resp
 
@@ -73,3 +74,83 @@ class AltACMModule(SyncBaseClass):
 			f"/altacm/s/community/x{self.comId}/edit",
 			data
 		)).json()
+
+
+	def get_moderated_communities(self, userId: str | None = None) -> list[int]:
+		"""
+		The IDs of the communities where someone is leader or agent; only of the account,
+		unless it is of the team of AltAmino (tested live).
+
+		**Parameters**
+		- userId : ID of the User; by default, the account.
+		"""
+		data = (self.req.make_request("GET", f"/altacm/s/user-profile/{userId or self.userId}/moderated-communities")).json()
+		return data.get("communityIdList") or []
+
+	def get_theme_pack(self) -> dict:
+		"""
+		The theme of the community: ``themeUrl``, ``themeRevision`` and ``themeColor``; for
+		leaders (tested live).
+		"""
+		data = (self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/theme-pack", {"timestamp": int(time() * 1000)})).json()
+		return {key: data.get(key) for key in ("themeUrl", "themeRevision", "themeColor")}
+
+	def get_modules_schema(self) -> dict:
+		"""
+		The modules of the community (posts, chats, catalog...), each field with its ``type``,
+		``default`` and ``current`` value; for leaders (tested live).
+		"""
+		return ((self.req.make_request("GET", f"/altacm/s/community/x{self.comId}/modules/schema")).json()).get("schema") or {}
+
+	def edit_modules(self, modules: dict) -> dict:
+		"""
+		Turn on or off modules of the community, or change their fields; for leaders (tested live).
+		Returns the community.
+
+		**Parameters**
+		- modules : For each module, True/False or the fields to change, e.g.
+		  ``{"chat": {"enabled": True}}`` (the fields are in ``get_modules_schema``).
+		"""
+		data = {"modules": modules, "timestamp": int(time() * 1000)}
+		return ((self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/modules", data)).json()).get("community") or {}
+
+	def edit_navigation(self, top: list[dict] | None = None, bottom: list[dict] | None = None, home: list[dict] | None = None) -> dict:
+		"""
+		The menu of the community: the side panel (top and bottom) and the tabs of the home
+		page; for leaders (tested live). Returns the community. The menu now is in
+		``get_community_configuration()["appearance"]`` (``leftSidePanel.navigation`` level1 and
+		level2, and ``homePage.navigation``).
+
+		**Parameters**
+		- top : Pages of the top of the side panel, like ``[{"id": "featured-default"}]``.
+		- bottom : Pages of the bottom of the side panel.
+		- home : Tabs of the home page; one can have ``"isStartPage": True``.
+		"""
+		data: dict = {"timestamp": int(time() * 1000)}
+		if top is not None: data["sidepanelTopNav"] = top
+		if bottom is not None: data["sidepanelBottomNav"] = bottom
+		if home is not None: data["homepageNav"] = home
+		return ((self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/navigation", data)).json()).get("community") or {}
+
+	def add_page(self, url: str, title: str | None = None, alias: str | None = None, parentId: str | None = None) -> dict:
+		"""
+		Add a page of its own to the community (a link to a post, a chat, a website...), to put
+		in the menu with ``edit_navigation``; for leaders (tested live). Returns the page.
+
+		**Parameters**
+		- url : Where it goes: https://... or ndc://...
+		- title : Title of the page.
+		- alias : Short name.
+		- parentId : ID of the page it is under.
+		"""
+		data = {"url": url, "originalTitle": title, "alias": alias, "parentId": parentId, "timestamp": int(time() * 1000)}
+		return ((self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/page", data)).json()).get("page") or {}
+
+	def remove_page(self, pageId: str) -> dict:
+		"""
+		Remove a page of the community (``add_page``); for leaders (tested live).
+
+		**Parameters**
+		- pageId : ID of the page.
+		"""
+		return (self.req.make_request("DELETE", f"/altacm/s/community/x{self.comId}/page/{pageId}")).json()

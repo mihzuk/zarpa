@@ -279,3 +279,134 @@ class CommunityModule(SyncBaseClass):
 		data = {"objectId": objectId, "objectType": objectType, "targetCode": 1, "timestamp": int(time() * 1000)}
 		info = ((self.req.make_request("POST", f"/x{self.comId}/s/link-resolution", data)).json()).get("linkInfoV2") or {}
 		return ((info.get("extensions") or {}).get("linkInfo") or {}).get("shareURLShortCode") or ""
+
+	def report(self, objectId: str, objectType: int, reason: int = 200, message: str = "", parentId: str | None = None, parentType: int | None = None) -> dict:
+		"""
+		Report something to the staff of the community, like the "report" button of the app.
+		A second report of the same thing changes the first one (tested live).
+
+		**Parameters**
+		- objectId : ID of the thing.
+		- objectType : 0 a profile, 1 a post, 2 a wiki entry, 3 a comment, 7 a message, 12 a chat,
+		  109 a shared file.
+		- reason : 0 bullying, 1 inappropriate content, 2 spam, 3 art theft, 4 off-topic,
+		  5 trolling, 200 other.
+		- message : What happened.
+		- parentId : For a message, the ID of its chat; for a comment, the ID of where it is.
+		- parentType : The type of the parent, with the codes of objectType.
+		"""
+		data: dict = {"objectId": objectId, "objectType": objectType, "flagType": reason, "message": message, "timestamp": int(time() * 1000)}
+		if parentId: data["parentId"] = parentId
+		if parentType is not None: data["parentType"] = parentType
+		return (self.req.make_request("POST", f"/x{self.comId}/s/flag", data)).json()
+
+	def get_official_guidelines(self, language: str = "es") -> dict:
+		"""
+		The rules of AltAmino for every community: ``content`` and ``mediaList`` (tested live).
+
+		**Parameters**
+		- language : Language of the text ("es", "en"...).
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/community/official-guideline?language={language}")).json()
+		return data.get("officialGuideline") or {}
+
+	def get_my_status(self) -> dict:
+		"""
+		How the account is in the community: ``hasCheckInToday``, ``consecutiveCheckInDays``,
+		``canPlayLottery``, ``userProfile`` and, for the staff, the pending work in
+		``communityGeneralCheckResult`` (tested live).
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/community/general-check")).json()
+		return {key: value for key, value in data.items() if not key.startswith("api:")}
+
+	def get_check_in_stats(self, userId: str | None = None, timezone: int = 0) -> dict:
+		"""
+		The check-in streak of a member: ``consecutiveCheckInDays`` and ``brokenStreaks`` (tested live).
+
+		**Parameters**
+		- userId : ID of the User; by default, the account.
+		- timezone : Minutes from UTC of the day to count.
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/check-in/stats/{userId or self.userId}?timezone={timezone}")).json()
+		return {key: data.get(key) for key in ("consecutiveCheckInDays", "brokenStreaks")}
+
+	def get_check_in_history(self, startTime: int, stopTime: int | None = None, timezone: int = 0) -> dict:
+		"""
+		The check-ins of the account between two moments: ``consecutiveCheckInDays``,
+		``hasCheckInToday``, ``history`` (one bit per day, in base64) and what a repair costs
+		(``streakRepairCoinCost``) (tested live).
+
+		**Parameters**
+		- startTime : Start, in seconds since 1970.
+		- stopTime : End, in seconds since 1970; by default, now.
+		- timezone : Minutes from UTC of the days.
+		"""
+		url = f"/x{self.comId}/s/check-in/history?startTime={startTime}&timezone={timezone}"
+		if stopTime: url += f"&stopTime={stopTime}"
+		data = (self.req.make_request("GET", url)).json()
+		return data.get("checkInHistory") or {}
+
+	def repair_check_in(self, method: int = 1) -> dict:
+		"""
+		Fill the last day without check-in, to keep the streak. It costs coins (30, see
+		``get_check_in_history``) or, with Amino+, is free once a month.
+
+		**Parameters**
+		- method : 1 to pay with coins, 2 with Amino+.
+		"""
+		data = {"repairMethod": method, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/check-in/repair", data)).json()
+
+	def delete_notification(self, notificationId: str) -> dict:
+		"""
+		Delete one notification of the account in the community (tested live).
+
+		**Parameters**
+		- notificationId : ID of the notification (``get_notifications_page``).
+		"""
+		return (self.req.make_request("DELETE", f"/x{self.comId}/s/notification/{notificationId}")).json()
+
+	def clear_notifications(self) -> dict:
+		"""
+		Delete every notification of the account in the community (tested live).
+		"""
+		return (self.req.make_request("DELETE", f"/x{self.comId}/s/notification")).json()
+
+	def get_quick_access(self, start: int = 0, size: int = 20) -> list[resp.UserProfile]:
+		"""
+		The members the account keeps in quick access (its favourite members) (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/user-group/quick-access?start={start}&size={size}")).json()
+		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
+
+	def add_to_quick_access(self, userId: str) -> dict:
+		"""
+		Put a member in the quick access of the account (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		"""
+		return (self.req.make_request("POST", f"/x{self.comId}/s/user-group/quick-access/{userId}", {"timestamp": int(time() * 1000)})).json()
+
+	def remove_from_quick_access(self, userId: str) -> dict:
+		"""
+		Take a member out of the quick access of the account (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		"""
+		return (self.req.make_request("DELETE", f"/x{self.comId}/s/user-group/quick-access/{userId}")).json()
+
+	def reorder_quick_access(self, userIds: list[str]) -> dict:
+		"""
+		Order the quick access of the account: the members of the list go first, in that order (tested live).
+
+		**Parameters**
+		- userIds : IDs of the members.
+		"""
+		data = {"uidList": userIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/user-group/quick-access/position", data)).json()

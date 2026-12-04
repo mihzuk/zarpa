@@ -53,6 +53,9 @@ enseña al escribir la función.
 | `get_store_items` | Lo que vende la tienda de AltAmino (marcos y burbujas). |
 | `resolve_link` | A qué apunta un enlace de AltAmino (blog, chat, perfil...). |
 | `identify_community` | La comunidad de un enlace /c/... o de su Amino ID, y si la cuenta ya está dentro. |
+| `report_global` | Reportar algo del espacio global al equipo de AltAmino. |
+| `delete_global_notification` / `clear_global_notifications` | Borrar una notificación global o todas. |
+| `add_global_bookmark` / `remove_global_bookmark` / `get_global_bookmarks` | Los marcadores globales de la cuenta. |
 | `join_community` / `leave_community` | Entrar o salir de una comunidad. |
 | `request_join_community` | Pedir entrar a una comunidad privada. |
 | `get_from_link` | Qué hay detrás de un enlace de AltAmino (comunidad, usuario, blog...) y sus IDs. |
@@ -172,6 +175,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `edit_bio` | Cambiar la biografía de la cuenta en la comunidad. |
 | `edit_profile` | Cambiar el nombre, la foto o la biografía de la cuenta en la comunidad. |
 | `set_online_status` | El interruptor de «en línea» del perfil. |
+| `get_achievements` | Los logros de un perfil: publicaciones, seguidores y tiempo en la comunidad. |
 
 ## Comunidad (Comunidad)
 
@@ -182,6 +186,13 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_notices` / `accept_notice` | Los avisos del staff para la cuenta y aceptarlos (por ejemplo, ser curador). |
 | `get_notifications_page` | Las notificaciones de la cuenta (me gusta, comentarios, seguidores...), por páginas. |
 | `mark_notifications_read` | Marcar todas las notificaciones como leídas. |
+| `delete_notification` / `clear_notifications` | Borrar una notificación o todas. |
+| `report` | Reportar algo al staff (un perfil, blog, wiki, comentario, mensaje, chat o archivo). |
+| `get_official_guidelines` | Las normas de AltAmino para todas las comunidades. |
+| `get_my_status` | Cómo está la cuenta en la comunidad: check-in de hoy, racha, lotería y, si es del staff, lo pendiente. |
+| `get_check_in_stats` / `get_check_in_history` | La racha de check-in de un miembro y el historial de la cuenta. |
+| `repair_check_in` | Recuperar el último día sin check-in para no perder la racha (cuesta monedas). |
+| `get_quick_access` / `add_to_quick_access` / `remove_from_quick_access` / `reorder_quick_access` | Los miembros favoritos (acceso rápido) de la cuenta. |
 | `apply_avatar_frame` | Ponerte uno de tus marcos en la comunidad. |
 | `get_avatar_frames` / `get_chat_bubbles` / `get_sticker_collections` | Los marcos, burbujas y stickers que tiene la cuenta. |
 | `get_community_stats` | Los números de la comunidad (miembros, activos, publicaciones...). |
@@ -218,6 +229,13 @@ Los chats fuera de las comunidades (los de la portada global).
 | `remove_from_catalog` | Sacar entradas del catálogo (la wiki original de su autor se queda). |
 | `create_blog_category` / `edit_blog_category` / `delete_blog_category` | Crear, cambiar (u ocultar) y borrar categorías de blogs (solo líderes). |
 | `reorder_blog_categories` | Ordenar las categorías de blogs (solo líderes). |
+| `get_report_logs` / `resolve_reports` | Todos los reportes de algo y cerrarlos (resueltos o descartados). |
+| `admin_action` | Cualquier acción de moderación por su código (la usan `hide`, `feature`...). |
+| `move_blog_to_category` | Mover un blog a otra categoría. |
+| `set_best_quiz` | Poner o quitar un quiz de los mejores. |
+| `reorder_featured_blogs` / `reorder_featured_users` | Ordenar los blogs y los miembros destacados. |
+| `reorder_catalog_categories` / `reorder_catalog_wikis` | Ordenar las categorías del catálogo y las entradas de una categoría. |
+| `move_catalog_wikis` / `remove_from_category` | Mover entradas del catálogo a otra categoría o sacarlas de una. |
 
 ## Gestión de la comunidad (Comunidad, ACM)
 
@@ -225,6 +243,11 @@ Los chats fuera de las comunidades (los de la portada global).
 |---|---|
 | `create_community` / `edit_community` / `delete_community` | Crear, cambiar o borrar una comunidad. |
 | `promote_user` / `unpromote_user` | Dar o quitar un rango del staff. |
+| `get_moderated_communities` | Las comunidades donde la cuenta es líder o agente. |
+| `get_theme_pack` | El tema de la comunidad (imagen, revisión y color). |
+| `get_modules_schema` / `edit_modules` | Los módulos de la comunidad (blogs, chats, catálogo...) y encenderlos, apagarlos o ajustarlos. |
+| `edit_navigation` | El menú lateral y las pestañas de la portada. |
+| `add_page` / `remove_page` | Páginas propias para el menú (un enlace a un blog, un chat, una web...). |
 
 ## Listas largas
 
