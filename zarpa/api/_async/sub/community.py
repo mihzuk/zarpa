@@ -264,3 +264,16 @@ class CommunityModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/sticker-collection?includeStickers=false&type=my-active-collection&start={start}&size={size}")).json()).get("stickerCollectionList") or []
+
+	async def get_share_link(self, objectId: str, objectType: int = 1) -> str:
+		"""
+		The link to share something of the community, as the "share" button of the app
+		(tested live).
+
+		**Parameters**
+		- objectId : ID of the thing.
+		- objectType : 0 a profile, 1 a post, 2 a wiki entry, 12 a chat.
+		"""
+		data = {"objectId": objectId, "objectType": objectType, "targetCode": 1, "timestamp": int(time() * 1000)}
+		info = (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/link-resolution", data)).json()).get("linkInfoV2") or {}
+		return ((info.get("extensions") or {}).get("linkInfo") or {}).get("shareURLShortCode") or ""

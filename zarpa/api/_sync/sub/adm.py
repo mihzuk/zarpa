@@ -2,6 +2,7 @@
 #cambia el asíncrono y vuelve a generar.
 from __future__ import annotations
 from typing import Any
+from time import time
 from zarpa.api.base import SyncBaseClass
 from zarpa.objects import args, resp
 from zarpa import exceptions
@@ -457,3 +458,84 @@ class CommunityAdminModule(SyncBaseClass):
 		- invitationId : The ``invitationId`` of the link.
 		"""
 		return (self.req.make_request("DELETE", f"/g/s-x{comId or self.comId}/community/invitation/{invitationId}")).json()
+
+	def create_blog_category(self, title: str, content: str = "", icon: str | None = None, comId: str | int | None = None) -> dict:
+		"""
+		Create a category for the posts of the community; only leaders (tested live).
+
+		**Parameters**
+		- title : Name of the category.
+		- content : Description.
+		- icon : Link of an image already uploaded.
+		"""
+		data = {"label": title, "content": content, "icon": icon, "timestamp": int(time() * 1000)}
+		return ((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category", data)).json()).get("blogCategory") or {}
+
+	def edit_blog_category(self, categoryId: str, title: str | None = None, content: str | None = None, icon: str | None = None, hidden: bool | None = None, comId: str | int | None = None) -> dict:
+		"""
+		Change a category of posts; only leaders (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category.
+		- title : New name.
+		- content : New description.
+		- icon : Link of a new image.
+		- hidden : True to hide it from the members, False to show it again.
+		"""
+		data: dict = {"timestamp": int(time() * 1000)}
+		if title is not None: data["label"] = title
+		if content is not None: data["content"] = content
+		if icon is not None: data["icon"] = icon
+		if hidden is not None: data["status"] = 9 if hidden else 0
+		return ((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category/{categoryId}", data)).json()).get("blogCategory") or {}
+
+	def delete_blog_category(self, categoryId: str, comId: str | int | None = None) -> dict:
+		"""
+		Delete a category of posts; the posts stay, without it. Only leaders (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category.
+		"""
+		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/blog-category/{categoryId}")).json()
+
+	def reorder_blog_categories(self, categoryIds: list[str], comId: str | int | None = None) -> dict:
+		"""
+		Put the categories of posts in this order; only leaders (tested live).
+
+		**Parameters**
+		- categoryIds : IDs of the categories, in the new order.
+		"""
+		data = {"blogCategoryIdList": categoryIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category/position", data)).json()
+
+	def edit_wiki_category(self, categoryId: str, title: str | None = None, content: str | None = None, comId: str | int | None = None) -> dict:
+		"""
+		Change the name or the description of a category of the catalog (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category.
+		- title : New name.
+		- content : New description.
+		"""
+		data: dict = {"timestamp": int(time() * 1000)}
+		if title is not None: data["label"] = title
+		if content is not None: data["content"] = content
+		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}", data)).json()
+
+	def delete_wiki_category(self, categoryId: str, comId: str | int | None = None) -> dict:
+		"""
+		Delete a category of the catalog (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category.
+		"""
+		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/item-category/{categoryId}")).json()
+
+	def get_wiki_submission(self, requestId: str, comId: str | int | None = None) -> dict:
+		"""
+		A request to put a wiki entry in the catalog, by its ID (tested live).
+
+		**Parameters**
+		- requestId : ID of the request (``get_wiki_submissions``).
+		"""
+		return ((self.req.make_request("GET", f"/x{comId or self.comId}/s/knowledge-base-request/{requestId}")).json()).get("knowledgeBaseRequest") or {}

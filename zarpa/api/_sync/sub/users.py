@@ -270,3 +270,62 @@ class CommunityUsersModule(SyncBaseClass):
 		"""
 		url = f"/x{self.comId}/s/live-layer?topic=ndtopic:x{self.comId}:{topic}&start={start}&size={size}"
 		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]
+
+	def get_wall_comment_replies(self, userId: str, commentId: str, start: int = 0, size: int = 25) -> list[resp.Comment]:
+		"""
+		The replies to a comment on the wall of a profile (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- commentId : ID of the comment.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}?start={start}&size={size}"
+		return [resp.Comment(x) for x in ((self.req.make_request("GET", url)).json()).get("commentList") or []]
+
+	def edit_wall_comment(self, userId: str, commentId: str, message: str) -> resp.Comment:
+		"""
+		Change the text of a comment the account wrote on a wall (tested live).
+
+		**Parameters**
+		- userId : ID of the User of the wall.
+		- commentId : ID of the comment.
+		- message : The new text.
+		"""
+		data = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
+		return resp.Comment(((self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}", data)).json()).get("comment") or {})
+
+	def like_wall_comment(self, userId: str, commentId: str) -> dict:
+		"""
+		Like a comment on the wall of a profile (tested live).
+
+		**Parameters**
+		- userId : ID of the User of the wall.
+		- commentId : ID of the comment.
+		"""
+		data = {"value": 1, "eventSource": "UserProfileView", "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}/vote", data)).json()
+
+	def unlike_wall_comment(self, userId: str, commentId: str) -> dict:
+		"""
+		Remove the like of a comment on the wall of a profile (tested live).
+
+		**Parameters**
+		- userId : ID of the User of the wall.
+		- commentId : ID of the comment.
+		"""
+		return (self.req.make_request("DELETE", f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}/vote")).json()
+
+	def get_wall_comment_likes(self, userId: str, commentId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who liked a comment on the wall of a profile (tested live).
+
+		**Parameters**
+		- userId : ID of the User of the wall.
+		- commentId : ID of the comment.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}/vote?start={start}&size={size}"
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]

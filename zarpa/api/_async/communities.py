@@ -1,4 +1,6 @@
 from __future__ import annotations
+from time import time
+from uuid import uuid4
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects.resp import Community, BaseObject
 
@@ -260,3 +262,101 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- size : Size of the list.
 		"""
 		return (await (await self.req.make_async_request("GET", f"/g/s/chat/chat-bubble/templates?start={start}&size={size}")).json()).get("templateList") or []
+
+	async def get_global_blog(self, blogId: str) -> dict:
+		"""
+		A post of the global space of AltAmino by its ID (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/g/s/blog/{blogId}")).json()).get("blog") or {}
+
+	async def like_global_blog(self, blogId: str) -> dict:
+		"""
+		Like a post of the global space (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		"""
+		data = {"value": 4, "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/g/s/blog/{blogId}/g-vote", data)).json()
+
+	async def unlike_global_blog(self, blogId: str) -> dict:
+		"""
+		Remove the like from a post of the global space (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/g/s/blog/{blogId}/g-vote")).json()
+
+	async def get_global_blog_likes(self, blogId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		Who liked a post of the global space (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/g/s/blog/{blogId}/g-vote?start={start}&size={size}")).json()).get("userProfileList") or []
+
+	async def get_global_blog_comments(self, blogId: str, sorting: str = "newest", start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The comments of a post of the global space (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- sorting : "newest", "oldest" or "vote".
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/blog/{blogId}/g-comment?sort={sorting}&start={start}&size={size}"
+		return (await (await self.req.make_async_request("GET", url)).json()).get("commentList") or []
+
+	async def comment_on_global_blog(self, blogId: str, message: str, replyTo: str | None = None) -> dict:
+		"""
+		Comment on a post of the global space, or answer a comment (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- message : The comment.
+		- replyTo : ID of another comment, to answer it.
+		"""
+		data = {"content": message, "mediaList": [], "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
+		if replyTo: data["respondTo"] = replyTo
+		return (await (await self.req.make_async_request("POST", f"/g/s/blog/{blogId}/g-comment", data)).json()).get("comment") or {}
+
+	async def delete_global_blog_comment(self, blogId: str, commentId: str) -> dict:
+		"""
+		Delete a comment of a post of the global space (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- commentId : ID of the comment.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/g/s/blog/{blogId}/g-comment/{commentId}")).json()
+
+	async def tip_global_blog(self, blogId: str, coins: int) -> dict:
+		"""
+		Give coins to a post of the global space; they leave the wallet of the account
+		(tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- coins : How many coins.
+		"""
+		data = {"coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/g/s/blog/{blogId}/tipping", data)).json()
+
+	async def identify_community(self, link: str) -> dict:
+		"""
+		The community of a link like https://.../c/<aminoId>, or of its Amino ID:
+		``community``, ``isCurrentUserJoined`` and ``path`` (tested live).
+
+		**Parameters**
+		- link : The link, or the Amino ID of the community.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/g/s/community/link-identify?q={quote(link, safe='')}")).json()
+		return {key: data.get(key) for key in ("community", "isCurrentUserJoined", "path")}

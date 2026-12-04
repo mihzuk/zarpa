@@ -262,15 +262,17 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}/vote?eventSource=CommentDetailView")).json()
 
-	def comment_on_wiki(self, wikiId: str, message: str) -> resp.Comment:
+	def comment_on_wiki(self, wikiId: str, message: str, replyTo: str | None = None) -> resp.Comment:
 		"""
-		Comment on a wiki entry (tested live).
+		Comment on a wiki entry, or answer a comment (tested live).
 
 		**Parameters**
 		- wikiId : ID of the wiki entry.
 		- message : The comment.
+		- replyTo : ID of another comment, to answer it.
 		"""
 		data = {"content": message, "mediaList": [], "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
+		if replyTo: data["respondTo"] = replyTo
 		return resp.Comment(((self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/comment", data)).json()).get("comment") or {})
 
 	def delete_wiki_comment(self, wikiId: str, commentId: str) -> dict:
@@ -426,3 +428,387 @@ class CommunityBlogsModule(SyncBaseClass):
 		- size : Size of the list.
 		"""
 		return ((self.req.make_request("GET", f"/x{self.comId}/s/item-category?start={start}&size={size}")).json()).get("itemCategoryList") or []
+
+	def edit_blog_comment(self, blogId: str, commentId: str, message: str) -> resp.Comment:
+		"""
+		Change the text of a comment the account wrote on a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- commentId : ID of the comment.
+		- message : The new text.
+		"""
+		data = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
+		return resp.Comment(((self.req.make_request("POST", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}", data)).json()).get("comment") or {})
+
+	def get_comment_likes(self, blogId: str, commentId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who liked a comment of a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- commentId : ID of the comment.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}/vote?start={start}&size={size}"
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]
+
+	def get_wiki_comment_replies(self, wikiId: str, commentId: str, start: int = 0, size: int = 25) -> list[resp.Comment]:
+		"""
+		The replies to a comment of a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- commentId : ID of the comment.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}?start={start}&size={size}"
+		return [resp.Comment(x) for x in ((self.req.make_request("GET", url)).json()).get("commentList") or []]
+
+	def edit_wiki_comment(self, wikiId: str, commentId: str, message: str) -> resp.Comment:
+		"""
+		Change the text of a comment the account wrote on a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- commentId : ID of the comment.
+		- message : The new text.
+		"""
+		data = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
+		return resp.Comment(((self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}", data)).json()).get("comment") or {})
+
+	def like_wiki_comment(self, wikiId: str, commentId: str) -> dict:
+		"""
+		Like a comment of a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- commentId : ID of the comment.
+		"""
+		data = {"value": 1, "eventSource": "CommentDetailView", "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}/vote", data)).json()
+
+	def unlike_wiki_comment(self, wikiId: str, commentId: str) -> dict:
+		"""
+		Remove the like of a comment of a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- commentId : ID of the comment.
+		"""
+		return (self.req.make_request("DELETE", f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}/vote")).json()
+
+	def get_wiki_comment_likes(self, wikiId: str, commentId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who liked a comment of a wiki entry (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- commentId : ID of the comment.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}/vote?start={start}&size={size}"
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]
+
+	def add_poll_option(self, blogId: str, title: str) -> resp.Blog:
+		"""
+		Add an answer to a poll; the account votes it at the same time, keeping its other vote
+		(tested live).
+
+		**Parameters**
+		- blogId : ID of the poll.
+		- title : The new answer.
+		"""
+		data = {"title": title, "type": 0, "mediaList": [], "timestamp": int(time() * 1000)}
+		return resp.Blog(((self.req.make_request("POST", f"/x{self.comId}/s/blog/{blogId}/poll/option", data)).json()).get("blog") or {})
+
+	def get_my_poll_votes(self, blogId: str) -> list[dict]:
+		"""
+		The answers of a poll the account voted, each with its ``polloptId`` and ``title``
+		(tested live).
+
+		**Parameters**
+		- blogId : ID of the poll.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/poll/options-joined")).json()).get("polloptList") or []
+
+	def create_quiz(self, title: str, questions: list[dict], content: str = "") -> resp.Blog:
+		"""
+		Publish a quiz (tested live). The questions, with their ``quizQuestionId`` and the
+		``optId`` of each answer, are in ``quizQuestionList`` of the data of the result.
+
+		**Parameters**
+		- title : Title of the quiz.
+		- questions : One dict per question: ``title``, ``options`` (the answers), ``correct``
+		  (index of the right answer, or a list of indexes) and, if you want, ``explanation``.
+		- content : Text of the quiz.
+		"""
+		lista = []
+		for question in questions:
+			correct = question.get("correct", 0)
+			right = set(correct if isinstance(correct, list) else [correct])
+			lista.append({
+				"title": question["title"],
+				"mediaList": [],
+				"extensions": {
+					"quizAnswerExplanation": question.get("explanation", ""),
+					"quizQuestionOptList": [{"title": option, "mediaList": [], "isCorrect": index in right} for index, option in enumerate(question["options"])],
+				},
+			})
+		data = {"title": title, "content": content, "type": 6, "mediaList": [], "quizQuestionList": lista, "extensions": {}, "timestamp": int(time() * 1000)}
+		return resp.Blog(((self.req.make_request("POST", f"/x{self.comId}/s/blog", data)).json()).get("blog") or {})
+
+	def answer_quiz(self, blogId: str, answers: dict[str, str | list[str]], hell: bool = False) -> dict:
+		"""
+		Send the answers to a quiz and get the result: ``latestScore`` (0 to 100),
+		``highestScore``, ``isFinished`` (all right) and ``beatRate`` (tested live).
+
+		**Parameters**
+		- blogId : ID of the quiz.
+		- answers : ``quizQuestionId`` → ``optId`` of the chosen answer (or a list of them).
+		- hell : True for the hard mode.
+		"""
+		lista = [{"quizQuestionId": question, "optIdList": option if isinstance(option, list) else [option]} for question, option in answers.items()]
+		data = {"mode": 1 if hell else 0, "quizAnswerList": lista, "timestamp": int(time() * 1000)}
+		return ((self.req.make_request("POST", f"/x{self.comId}/s/blog/{blogId}/quiz/result", data)).json()).get("quizResult") or {}
+
+	def get_quiz_ranking(self, blogId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The ranking of a quiz: each one with ``author`` and ``highestScore`` (tested live).
+
+		**Parameters**
+		- blogId : ID of the quiz.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/blog/{blogId}/quiz/result?start={start}&size={size}"
+		return ((self.req.make_request("GET", url)).json()).get("quizResultRankingList") or []
+
+	def get_best_quizzes(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The quizzes the staff chose as the best (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/feed/quiz-best-quizzes?start={start}&size={size}"
+		return [resp.Blog(x) for x in ((self.req.make_request("GET", url)).json()).get("blogList") or []]
+
+	def get_trending_quizzes(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The most played quizzes (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/feed/quiz-trending?start={start}&size={size}"
+		return [resp.Blog(x) for x in ((self.req.make_request("GET", url)).json()).get("blogList") or []]
+
+	def add_bookmark(self, objectId: str, wiki: bool = False) -> dict:
+		"""
+		Save a post or a wiki entry in the bookmarks of the account (tested live).
+
+		**Parameters**
+		- objectId : ID of the Blog or the wiki entry.
+		- wiki : True if it is a wiki entry.
+		"""
+		data = {"objectId": objectId, "objectType": 2 if wiki else 1, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/bookmark", data)).json()
+
+	def remove_bookmark(self, objectId: str) -> dict:
+		"""
+		Remove a post or a wiki entry from the bookmarks (tested live).
+
+		**Parameters**
+		- objectId : ID of the Blog or the wiki entry.
+		"""
+		return (self.req.make_request("DELETE", f"/x{self.comId}/s/bookmark/{objectId}")).json()
+
+	def get_bookmarks(self, start: int = 0, size: int = 20) -> list[dict]:
+		"""
+		The bookmarks of the account in the community: each one with ``refObjectId``,
+		``refObjectType`` and the post in ``refObject`` (None if it was removed) (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []
+
+	def create_wiki(self, title: str, content: str, images: list[str] | None = None, props: dict[str, str] | None = None) -> dict:
+		"""
+		Publish a wiki entry (tested live).
+
+		**Parameters**
+		- title : Title of the entry.
+		- content : Text of the entry.
+		- images : Links of images already uploaded (``upload_media``); the first is the icon.
+		- props : The small table of the entry, name → value (for example {"Tipo": "Bloque"}).
+		"""
+		extensions: dict = {}
+		if props:
+			extensions["props"] = [{"title": name, "type": "text", "value": value} for name, value in props.items()]
+		data = {"label": title, "content": content, "mediaList": [[100, link, None] for link in images or []], "extensions": extensions, "eventSource": "GlobalComposeMenu", "timestamp": int(time() * 1000)}
+		return ((self.req.make_request("POST", f"/x{self.comId}/s/item", data)).json()).get("item") or {}
+
+	def edit_wiki(self, wikiId: str, title: str | None = None, content: str | None = None) -> dict:
+		"""
+		Change the title or the text of a wiki entry of the account (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- title : New title.
+		- content : New text.
+		"""
+		data: dict = {"timestamp": int(time() * 1000)}
+		if title is not None: data["label"] = title
+		if content is not None: data["content"] = content
+		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}", data)).json()
+
+	def get_wiki_contributors(self, wikiId: str) -> list[resp.UserProfile]:
+		"""
+		Who made a wiki entry: the author first (``contributorType`` 1 in its data), then the
+		people credited (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		"""
+		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/item/{wikiId}/contributors")).json()).get("contributorList") or []]
+
+	def set_wiki_contributors(self, wikiId: str, userIds: list[str]) -> dict:
+		"""
+		Choose who is credited in a wiki entry, in order; the author (or the staff) can do it
+		(tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- userIds : IDs of the members credited.
+		"""
+		data = {"contributorUidList": userIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/contributors", data)).json()
+
+	def save_wiki(self, wikiId: str) -> dict:
+		"""
+		Save a wiki entry of the catalog in the wikis of the account's profile (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		"""
+		data = {"destinationUid": self.userId, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/tag", data)).json()
+
+	def unsave_wiki(self, wikiId: str) -> dict:
+		"""
+		Remove a saved wiki entry from the wikis of the account's profile (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		"""
+		data = {"itemIdList": [wikiId], "sourceUid": self.userId, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/batch-delete", data)).json()
+
+	def remove_from_catalog(self, wikiIds: list[str]) -> dict:
+		"""
+		Take wiki entries out of the catalog; only the staff (tested live). The approved copies
+		are archived and the original entries of their authors stay.
+
+		**Parameters**
+		- wikiIds : IDs of the entries of the catalog (up to 100).
+		"""
+		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiIds[0]}/batch-delete", data)).json()
+
+	def fork_wiki(self, wikiId: str) -> dict:
+		"""
+		Make a copy of a wiki entry of the catalog, owned by the account (tested live).
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		"""
+		return ((self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/fork", {"timestamp": int(time() * 1000)})).json()).get("item") or {}
+
+	def get_catalog_category(self, categoryId: str, start: int = 0, size: int = 25) -> dict:
+		"""
+		A category of the catalog: ``itemCategory`` (the category), ``itemCategoryList`` (its
+		subcategories) and ``itemList`` (its entries) (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category (``get_wiki_categories``).
+		- start : Where to start the list of entries.
+		- size : Size of the list of entries.
+		"""
+		data = (self.req.make_request("GET", f"/x{self.comId}/s/item-category/{categoryId}?start={start}&size={size}")).json()
+		return {key: data.get(key) for key in ("itemCategory", "itemCategoryList", "itemList")}
+
+	def get_catalog_wikis(self, categoryId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The entries of a category of the catalog (tested live).
+
+		**Parameters**
+		- categoryId : ID of the category; with the ID of a user, the wikis saved in their profile.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/item-category/{categoryId}/list?start={start}&size={size}")).json()).get("itemList") or []
+
+	def get_catalog_previews(self, categoryIds: list[str]) -> dict[str, list[dict]]:
+		"""
+		The first entries of several categories at once, by category ID (tested live).
+
+		**Parameters**
+		- categoryIds : IDs of the categories.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/item-category/{','.join(categoryIds)}/item-previews")).json()).get("itemPreviews") or {}
+
+	def get_blog_reactions(self, blogId: str) -> list[dict]:
+		"""
+		The reactions of a post: each one with ``key``, ``kind``, ``value``, ``count`` and
+		``selected`` (tested live). The AltAmino app does not show them yet.
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/reaction")).json()).get("reactionList") or []
+
+	def add_blog_reaction(self, blogId: str, value: str, kind: str = "emoji", replace: bool = False) -> list[dict]:
+		"""
+		React to a post with an emoji or a sticker; returns the reactions of the post
+		(tested live). Up to 3 different reactions per person, and 20 per minute.
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- value : The emoji, or the ``stickerId``.
+		- kind : "emoji" or "sticker".
+		- replace : True to remove the account's other reactions to that post.
+		"""
+		data = {"kind": kind, "value": value}
+		return ((self.req.make_request("PUT" if replace else "POST", f"/x{self.comId}/s/blog/{blogId}/reaction", data)).json()).get("reactionList") or []
+
+	def remove_blog_reaction(self, blogId: str, value: str, kind: str = "emoji") -> list[dict]:
+		"""
+		Remove a reaction the account put on a post (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- value : The emoji, or the ``stickerId``.
+		- kind : "emoji" or "sticker".
+		"""
+		key = quote(f"{kind}:{value}", safe="")
+		return ((self.req.make_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/reaction/{key}")).json()).get("reactionList") or []
+
+	def set_blog_categories(self, blogId: str, categoryIds: list[str]) -> list[str]:
+		"""
+		Choose the categories of a post (up to 10); the author or the staff can do it. Returns
+		the ones that were kept (tested live).
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- categoryIds : IDs of the categories (``get_blog_categories``); an empty list removes them.
+		"""
+		data = {"taggedBlogCategoryIdList": categoryIds, "timestamp": int(time() * 1000)}
+		return ((self.req.make_request("POST", f"/x{self.comId}/s/blog/{blogId}/blog-category", data)).json()).get("taggedBlogCategoryIdList") or []
