@@ -179,6 +179,20 @@ class AsyncHTTPResponse:
 
 
 
+GLOBAL_PREFIX = "/x0/s"
+
+
+def global_scope(endpoint: str) -> str:
+	"""
+	The community 0 is the global scope of AltAmino: ``/x0/s/...`` goes to ``/g/s/...``. That way the
+	client of ``client.get_global_client()`` uses every function of the community client (chats,
+	comments, votes, tips...) on the global routes, that the server answers with the same code.
+	"""
+	if endpoint == GLOBAL_PREFIX or endpoint.startswith((GLOBAL_PREFIX + "/", GLOBAL_PREFIX + "?")):
+		return "/g/s" + endpoint[len(GLOBAL_PREFIX):]
+	return endpoint
+
+
 class Requester:
 
 	def __init__(self, user_agent: str, deviceId: str, language: str, accept_language: str, proxy: ProxyConfig | ProxyPool | None = None,):
@@ -220,6 +234,7 @@ class Requester:
 		headers: dict | None = None,
 		api: str | None = None,
 	) -> HTTPResponse:
+		if endpoint: endpoint = global_scope(endpoint)
 		if api is None: self.limiter.wait(method, endpoint or "")
 		if isinstance(body, dict):
 			body["timestamp"] = Generator.reqtime()
@@ -268,6 +283,7 @@ class Requester:
 		api: str | None = None,
 	) -> AsyncHTTPResponse:
 
+		if endpoint: endpoint = global_scope(endpoint)
 		if api is None: await self.limiter.wait_async(method, endpoint or "")
 		if isinstance(body, dict):
 			body["timestamp"] = Generator.reqtime()

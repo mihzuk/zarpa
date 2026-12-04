@@ -64,4 +64,5 @@ class PruebasCobertura(unittest.TestCase):
     def test_zarpa_usa_sus_rutas(self):
         rutas = cobertura.rutas_de_zarpa()
         self.assertIn("/x{}/s/blog/{}", rutas)
+        self.assertIn("/g/s/blog/{}", rutas)  #las de comunidad también valen en global (get_global_client)
         self.assertGreater(len(rutas), 200)

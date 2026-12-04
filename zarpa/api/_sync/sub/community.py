@@ -37,7 +37,10 @@ class CommunityModule(SyncBaseClass):
 		- timezone : Difference with UTC in minutes (for example -300 for UTC-5).
 		"""
 		data = {"timezone": timezone, "timestamp": int(time() * 1000)}
-		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/check-in", data)).json()
+		comId = comId or self.comId
+		#en el ámbito global (client.get_global_client()) es la recompensa diaria de la cartera
+		route = "/g/s/wallet/daily-reward" if str(comId) == "0" else f"/x{comId}/s/check-in"
+		return (self.req.make_request("POST", route, data)).json()
 
 	def play_lottery(self, timezone: int = 0, comId: str | int | None = None) -> dict:
 		"""

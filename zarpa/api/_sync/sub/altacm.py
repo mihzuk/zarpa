@@ -87,6 +87,17 @@ class AltACMModule(SyncBaseClass):
 		data = (self.req.make_request("GET", f"/altacm/s/user-profile/{userId or self.userId}/moderated-communities")).json()
 		return data.get("communityIdList") or []
 
+	def get_acm_banned_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		The banned members, as the ACM shows them (only leaders and agents).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = (self.req.make_request("GET", f"/altacm/s/community/x{self.comId}/user/banned?start={start}&size={size}")).json()
+		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
+
 	def get_theme_pack(self) -> dict:
 		"""
 		The theme of the community: ``themeUrl``, ``themeRevision`` and ``themeColor``; for

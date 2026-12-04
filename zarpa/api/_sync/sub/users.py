@@ -154,7 +154,9 @@ class CommunityUsersModule(SyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		result = ((self.req.make_request("GET", f"/x{self.comId}/s/user-profile/{userId}/comment?sort={sorting}&start={start}&size={size}")).json())["commentList"]
+		#en el ámbito global el muro se lee en g-comment (los comentarios se escriben igual)
+		comment = "g-comment" if str(self.comId) == "0" else "comment"
+		result = ((self.req.make_request("GET", f"/x{self.comId}/s/user-profile/{userId}/{comment}?sort={sorting}&start={start}&size={size}")).json())["commentList"]
 		return [resp.Comment(x) for x in result]
 
 	def edit_bio(self, content: str, userId: str | None = None) -> dict:
