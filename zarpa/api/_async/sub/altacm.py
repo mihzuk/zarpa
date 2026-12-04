@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Any
 from time import time
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import args, resp
@@ -8,11 +9,11 @@ class AltACMModule(AsyncBaseClass):
 	comId: str | int | None
 	
 
-	async def unpromote_user(self, userId: str) -> dict:
+	async def unpromote_user(self, userId: str) -> dict[str, Any]:
 		return await (await self.req.make_async_request("DELETE",  f"/altacm/s/community/x{self.comId}/user/{userId}/promote")).json()
 
 
-	async def promote_user(self, userId: str, role: int) -> dict:
+	async def promote_user(self, userId: str, role: int) -> dict[str, Any]:
 		data = {
 			"role": role,
 		}
@@ -22,7 +23,7 @@ class AltACMModule(AsyncBaseClass):
 
 
 
-	async def create_community(self, name, aminoId, agentGlobalLink, lang) -> dict:
+	async def create_community(self, name: str, aminoId: str, agentGlobalLink: str, lang: str) -> dict[str, Any]:
 
 		data = {
 			"name": name,
@@ -34,7 +35,7 @@ class AltACMModule(AsyncBaseClass):
 		return await (await self.req.make_async_request("POST",  f"/altacm/s/community/create", data)).json()
 
 
-	async def delete_community(self) -> dict:
+	async def delete_community(self) -> dict[str, Any]:
 
 		return await (await self.req.make_async_request("DELETE",  f"/altacm/s/community/x{self.comId}/destroy")).json()
 
@@ -52,7 +53,7 @@ class AltACMModule(AsyncBaseClass):
 		themeUrl: str | None = None,
 		themeColor: str | None = None,
 		themeRevision: int | None = None,
-	) -> dict:
+	) -> dict[str, Any]:
 		data = {
 			k: v for k, v in {
 				"name": name,
@@ -96,7 +97,7 @@ class AltACMModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/altacm/s/community/x{self.comId}/user/banned?start={start}&size={size}")).json()
 		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
 
-	async def get_theme_pack(self) -> dict:
+	async def get_theme_pack(self) -> dict[str, Any]:
 		"""
 		The theme of the community: ``themeUrl``, ``themeRevision`` and ``themeColor``; for
 		leaders (tested live).
@@ -104,14 +105,14 @@ class AltACMModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/theme-pack", {"timestamp": int(time() * 1000)})).json()
 		return {key: data.get(key) for key in ("themeUrl", "themeRevision", "themeColor")}
 
-	async def get_modules_schema(self) -> dict:
+	async def get_modules_schema(self) -> dict[str, Any]:
 		"""
 		The modules of the community (posts, chats, catalog...), each field with its ``type``,
 		``default`` and ``current`` value; for leaders (tested live).
 		"""
 		return (await (await self.req.make_async_request("GET", f"/altacm/s/community/x{self.comId}/modules/schema")).json()).get("schema") or {}
 
-	async def edit_modules(self, modules: dict) -> dict:
+	async def edit_modules(self, modules: dict[str, Any]) -> dict[str, Any]:
 		"""
 		Turn on or off modules of the community, or change their fields; for leaders (tested live).
 		Returns the community.
@@ -123,7 +124,7 @@ class AltACMModule(AsyncBaseClass):
 		data = {"modules": modules, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/modules", data)).json()).get("community") or {}
 
-	async def edit_navigation(self, top: list[dict] | None = None, bottom: list[dict] | None = None, home: list[dict] | None = None) -> dict:
+	async def edit_navigation(self, top: list[dict[str, Any]] | None = None, bottom: list[dict[str, Any]] | None = None, home: list[dict[str, Any]] | None = None) -> dict[str, Any]:
 		"""
 		The menu of the community: the side panel (top and bottom) and the tabs of the home
 		page; for leaders (tested live). Returns the community. The menu now is in
@@ -135,13 +136,13 @@ class AltACMModule(AsyncBaseClass):
 		- bottom : Pages of the bottom of the side panel.
 		- home : Tabs of the home page; one can have ``"isStartPage": True``.
 		"""
-		data: dict = {"timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if top is not None: data["sidepanelTopNav"] = top
 		if bottom is not None: data["sidepanelBottomNav"] = bottom
 		if home is not None: data["homepageNav"] = home
 		return (await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/navigation", data)).json()).get("community") or {}
 
-	async def add_page(self, url: str, title: str | None = None, alias: str | None = None, parentId: str | None = None) -> dict:
+	async def add_page(self, url: str, title: str | None = None, alias: str | None = None, parentId: str | None = None) -> dict[str, Any]:
 		"""
 		Add a page of its own to the community (a link to a post, a chat, a website...), to put
 		in the menu with ``edit_navigation``; for leaders (tested live). Returns the page.
@@ -155,7 +156,7 @@ class AltACMModule(AsyncBaseClass):
 		data = {"url": url, "originalTitle": title, "alias": alias, "parentId": parentId, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/page", data)).json()).get("page") or {}
 
-	async def remove_page(self, pageId: str) -> dict:
+	async def remove_page(self, pageId: str) -> dict[str, Any]:
 		"""
 		Remove a page of the community (``add_page``); for leaders (tested live).
 

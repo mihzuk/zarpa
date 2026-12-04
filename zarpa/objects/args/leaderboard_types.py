@@ -1,3 +1,4 @@
+from typing import Any
 class LeaderboardTypes:
 	"""
 	leaderboard types
@@ -20,4 +21,4 @@ class LeaderboardTypes:
 	Check: int = 4
 	Quiz: int = 5
 	
-	all: tuple = (Day, Week, Reputation, Check, Quiz)
+	all: tuple[Any, ...] = (Day, Week, Reputation, Check, Quiz)

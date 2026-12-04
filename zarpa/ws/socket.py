@@ -6,6 +6,7 @@ from time import sleep
 from orjson import loads, dumps
 
 from threading import Thread
+from typing import Any
 
 from zarpa.utils.generators import Generator, WSIdGenerator
 from zarpa.utils.constants import ws_url, ws_ping_time, ws_reconnect_time
@@ -30,18 +31,18 @@ class Socket(MessageHandler, SocketActions):
 		self.socket_trace=socket_trace
 		self.socket_daemon=socket_daemon
 
-		self.socket = None
+		self.socket: websocket.WebSocketApp | None = None
 		self.active = False
-		self.socket_thread = None
-		self.ping_thread = None
-		self.ping_payload = dumps({"t": 116, "o": {"threadChannelUserInfoList": []}})
-		self.reconnect_thread = None
+		self.socket_thread: Thread | None = None
+		self.ping_thread: Thread | None = None
+		self.ping_payload = dumps({"t": 116, "o": {"threadChannelUserInfoList": []}}).decode()
+		self.reconnect_thread: Thread | None = None
 		websocket.enableTrace(self.socket_trace)
 		self._id_gen = WSIdGenerator()
 
 		MessageHandler.__init__(self)
 
-	def ws_connect(self):
+	def ws_connect(self) -> None:
 		if not self.socket_enable:return
 
 		if self.socket:
@@ -54,13 +55,13 @@ class Socket(MessageHandler, SocketActions):
 		self.ping_thread.start()
 
 
-	def ping_handler(self):
+	def ping_handler(self) -> None:
 		log.debug("[WS] Pinger started")
 		while self.socket_enable and self.socket:
 			sleep(ws_ping_time)
 			self.ws_send(116, o={"threadChannelUserInfoList": []})
 
-	def reconnect_handler(self):
+	def reconnect_handler(self) -> None:
 		log.debug("[WS] Reconnect handler started")
 		while self.socket_enable and self.socket and self.active:
 			sleep(ws_reconnect_time)
@@ -71,7 +72,9 @@ class Socket(MessageHandler, SocketActions):
 				sleep(1)
 				self.ws_connect()
 
-	def ws_run_forever(self):
+	def ws_run_forever(self) -> None:
+		if self.socket is None:
+			return
 		self.socket.run_forever(
 			sslopt={"cert_reqs": ssl.CERT_NONE},
 			skip_utf8_validation=True,
@@ -79,12 +82,12 @@ class Socket(MessageHandler, SocketActions):
 			ping_payload=self.ping_payload,
 		)
 
-	def handle_message(self, ws, data):
+	def handle_message(self, ws: Any, data: str | bytes) -> None:
 		try:self.call(loads(data))
 		except Exception as e:
 			log.critical(f"[WS] Decode error: {e}")
 	
-	def ws_send(self, req_t: int, **kwargs) -> None:
+	def ws_send(self, req_t: int, **kwargs: Any) -> None:
 		"""
 			send data to altamino socket
 		"""
@@ -93,20 +96,20 @@ class Socket(MessageHandler, SocketActions):
 			log.debug("[WS] Socket no started")
 			return
 		data = dumps(dict(t=req_t, **kwargs))
-		log.debug(f"[WS] Sending Data : {data}")
+		log.debug(f"[WS] Sending Data : {data.decode()}")
 		try:return self.socket.send(data)
 		except websocket._exceptions.WebSocketConnectionClosedException:
-			log.debug(f"[WS] Socket not available : {data}")
+			log.debug(f"[WS] Socket not available : {data.decode()}")
 
 
-	def handle_error(self, ws, err):
+	def handle_error(self, ws: Any, err: Any) -> None:
 		log.critical(
 			"[WS] Critical error in socket/lib/your code: {}".format(
 				str(err).replace("\n", "")
 			)
 		)
 
-	def handle_close(self, ws, close_code, close_msg):
+	def handle_close(self, ws: Any, close_code: Any, close_msg: Any) -> None:
 		log.debug(
 			"[WS] Socket closed: '{} = {}'!".format(
 			 close_code, close_msg
@@ -115,17 +118,17 @@ class Socket(MessageHandler, SocketActions):
 		self.active = False
 		self.socket = None
 
-	def _run_altamino_socket(self):
+	def _run_altamino_socket(self) -> None:
 		try:
 			if self.sid is None:
 				return
 
 			final = f"{self.deviceId}|{Generator.reqtime()}"
 
-			headers = {
+			headers: dict[str, str] = {
 				"Accept-Encoding": "gzip, deflate, br",
 				"Connection": "Upgrade",
-				"AUID": self.userId,
+				"AUID": self.userId or "",
 				"NDCAUTH": f"sid={self.sid}",
 				"NDCLANG": self.language,
 				"NDCDEVICEID": self.deviceId,
@@ -152,10 +155,11 @@ class Socket(MessageHandler, SocketActions):
 		except Exception as e:
 			log.critical(f"[WS]: {e}")
 
-	def ws_disconnect(self):
+	def ws_disconnect(self) -> None:
 
 		try:
-			self.socket.close()
+			if self.socket is not None:
+				self.socket.close()
 		except Exception as closeError:
 			log.debug(
 				"Can't close connection: {}".format(

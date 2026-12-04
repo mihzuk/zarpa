@@ -1,8 +1,9 @@
+from typing import Any
 from .user import UserProfile
 from .base_object import BaseObject
 
 class Blog(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
         if data.get("blog"): self.data = data.get("blog", {})
@@ -64,7 +65,7 @@ class Blog(BaseObject):
 
 
 class Wiki(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
         if data.get("item"): self.data = data.get("item", {})
@@ -109,14 +110,14 @@ class Wiki(BaseObject):
 
 
 class WikiLabel:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         self.title = data.get("title")
         self.content = data.get("value")
         self.type = data.get("type")
 
 
 class QuizQuestion:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         self.status = data.get("status")
         self.parentType = data.get("parentType")
         self.title = data.get("title")
@@ -140,7 +141,7 @@ class QuizQuestion:
         self.answersList: list[QuizAnswer] = [QuizAnswer(x) for x in opt_list]
 
 class QuizAnswer:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         self.answerId = data.get("optId")
         self.qhash = data.get("qhash")
         self.isCorrect = data.get("isCorrect")

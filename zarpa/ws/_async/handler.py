@@ -1,3 +1,4 @@
+from typing import Any
 from zarpa.utils import log
 from zarpa.objects.args import wsEvent, ws_message_methods, ws_chat_action_end, ws_chat_action_start, ws_message_types, notification_types
 from zarpa.objects.resp import Event
@@ -9,11 +10,11 @@ from zarpa.ws._async.router import AsyncRouter
 class MessageHandler(AsyncRouter):
 	"""Dispatches incoming socket events to registered handlers"""
 
-	def __init__(self):
+	def __init__(self) -> None:
 		super().__init__()
 
 
-	async def call(self, data: dict) -> None:
+	async def call(self, data: dict[str, Any]) -> None:
 		"""
 		call the event handler
 
@@ -60,7 +61,7 @@ class MessageHandler(AsyncRouter):
 
 
 
-	async def _run_middlewares(self, data, ws_event, key, method):
+	async def _run_middlewares(self, data: Event, ws_event: Any, key: Any, method: Any) -> None:
 		middlewares_to_run = []
 
 		for key in dict.fromkeys((wsEvent.ANY, ws_event, key, method)):  #sin repetir: «unknown» puede venir dos veces

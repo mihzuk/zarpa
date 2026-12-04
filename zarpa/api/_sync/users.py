@@ -2,6 +2,7 @@
 #cambia el asíncrono y vuelve a generar.
 
 from __future__ import annotations
+from typing import Any
 from time import time
 from zarpa.api.base import SyncBaseClass
 from zarpa.objects import resp
@@ -12,7 +13,7 @@ class GlobalUsersModule(SyncBaseClass):
 
 
 
-	def follow(self, userId: str):
+	def follow(self, userId: str) -> dict[str, Any]:
 		"""
 		Follow an User or Multiple Users.
 
@@ -24,7 +25,7 @@ class GlobalUsersModule(SyncBaseClass):
 		return (self.req.make_request("POST", f"/g/s/user-profile/{userId}/member", headers={"Content-Type": "application/x-www-form-urlencoded"})).json()
 
 
-	def unfollow(self, userId: str):
+	def unfollow(self, userId: str) -> dict[str, Any]:
 		"""
 		Unfollow an User.
 
@@ -59,7 +60,7 @@ class GlobalUsersModule(SyncBaseClass):
 		"""
 		return [resp.WalletHistoryItem(x) for x in ((self.req.make_request("GET", f"/g/s/wallet/coin/history?start={start}&size={size}")).json()).get("coinHistoryList") or []]
 
-	def get_block_list(self) -> dict:
+	def get_block_list(self) -> dict[str, Any]:
 		"""
 		Who the account has blocked (``blockedUidList``) and who has blocked the account
 		(``blockerUidList``), in all AltAmino (tested live).
@@ -121,7 +122,7 @@ class GlobalUsersModule(SyncBaseClass):
 		url = f"/g/s/live-layer?topic=ndtopic:g:online-members&start={start}&size={size}"
 		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]
 
-	def get_account_basic_info(self) -> dict:
+	def get_account_basic_info(self) -> dict[str, Any]:
 		"""
 		The basic data of the account itself: ``age``, ``dateOfBirth``, ``gender`` and
 		``country_code`` (tested live).
@@ -166,7 +167,7 @@ class GlobalUsersModule(SyncBaseClass):
 		if replyTo: data["respondTo"] = replyTo
 		return resp.Comment(((self.req.make_request("POST", f"/g/s/user-profile/{userId}/g-comment", data)).json()).get("comment") or {})
 
-	def delete_global_wall_comment(self, userId: str, commentId: str) -> dict:
+	def delete_global_wall_comment(self, userId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Delete a comment of the global wall of a profile (tested live).
 
@@ -176,7 +177,7 @@ class GlobalUsersModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/g/s/user-profile/{userId}/g-comment/{commentId}")).json()
 
-	def change_amino_id(self, aminoId: str) -> dict:
+	def change_amino_id(self, aminoId: str) -> dict[str, Any]:
 		"""
 		Change the Amino ID of the account (the name of its link); once a minute at most, and it
 		fails if another account has an Amino ID that contains it.

@@ -2,6 +2,7 @@
 #cambia el asíncrono y vuelve a generar.
 
 from __future__ import annotations
+from typing import Any
 from zarpa.api.base import SyncBaseClass
 from zarpa.objects import args, resp
 from zarpa import exceptions
@@ -14,7 +15,7 @@ from time import time
 class CommunityUsersModule(SyncBaseClass):
 	comId: str | int | None
 
-	def follow(self, userId: str | list):
+	def follow(self, userId: str | list[Any]) -> dict[str, Any] | list[Any]:
 		"""
 		Follow an User or Multiple Users.
 
@@ -30,7 +31,7 @@ class CommunityUsersModule(SyncBaseClass):
 			return [self.follow(uid) for uid in userId]
 		else: raise exceptions.WrongType(f"userId: {type(userId)}")
 
-	def unfollow(self, userId: str):
+	def unfollow(self, userId: str) -> dict[str, Any]:
 		"""
 		Unfollow an User.
 
@@ -39,7 +40,7 @@ class CommunityUsersModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/x{self.comId}/s/user-profile/{userId}/member/{self.userId}")).json()
 
-	def block(self, userId: str):
+	def block(self, userId: str) -> dict[str, Any]:
 		"""
 		Block an User.
 
@@ -48,7 +49,7 @@ class CommunityUsersModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("POST",  f"/x{self.comId}/s/block/{userId}")).json()
 
-	def unblock(self, userId: str):
+	def unblock(self, userId: str) -> dict[str, Any]:
 		"""
 		Unblock an User.
 
@@ -131,7 +132,7 @@ class CommunityUsersModule(SyncBaseClass):
 		result = ((self.req.make_request("GET", f"/x{self.comId}/s/user-profile/{userId}/joined?start={start}&size={size}")).json()).get("userProfileList") or []
 		return [resp.UserProfile(x) for x in result]
 
-	def comment_on_wall(self, userId: str, message: str, replyTo: str | None = None) -> dict:
+	def comment_on_wall(self, userId: str, message: str, replyTo: str | None = None) -> dict[str, Any]:
 		"""
 		Comment on the wall of a profile.
 
@@ -159,7 +160,7 @@ class CommunityUsersModule(SyncBaseClass):
 		result = ((self.req.make_request("GET", f"/x{self.comId}/s/user-profile/{userId}/{comment}?sort={sorting}&start={start}&size={size}")).json())["commentList"]
 		return [resp.Comment(x) for x in result]
 
-	def edit_bio(self, content: str, userId: str | None = None) -> dict:
+	def edit_bio(self, content: str, userId: str | None = None) -> dict[str, Any]:
 		"""
 		Change the bio (the text of the profile) in this community.
 
@@ -170,7 +171,7 @@ class CommunityUsersModule(SyncBaseClass):
 		data = {"content": content, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{userId or self.userId}", data)).json()
 
-	def set_online_status(self, online: bool = True, duration: int = 86400) -> dict:
+	def set_online_status(self, online: bool = True, duration: int = 86400) -> dict[str, Any]:
 		"""
 		The "online" switch of the profile (the green dot). Being in the list of online
 		members is separate: it goes through the websocket (``online()``).
@@ -224,7 +225,7 @@ class CommunityUsersModule(SyncBaseClass):
 		url = f"/x{self.comId}/s/live-layer?topic=ndtopic:x{self.comId}:users-chatting&start={start}&size={size}"
 		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]
 
-	def delete_wall_comment(self, userId: str, commentId: str) -> dict:
+	def delete_wall_comment(self, userId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Delete a comment of the wall of a profile (tested live).
 
@@ -244,7 +245,7 @@ class CommunityUsersModule(SyncBaseClass):
 		- icon : Link of the new picture (the ``mediaValue`` that ``upload_media`` gives).
 		- content : The new bio.
 		"""
-		data: dict = {"timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if nickname is not None: data["nickname"] = nickname
 		if icon is not None: data["icon"] = icon
 		if content is not None: data["content"] = content
@@ -298,7 +299,7 @@ class CommunityUsersModule(SyncBaseClass):
 		data = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
 		return resp.Comment(((self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}", data)).json()).get("comment") or {})
 
-	def like_wall_comment(self, userId: str, commentId: str) -> dict:
+	def like_wall_comment(self, userId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Like a comment on the wall of a profile (tested live).
 
@@ -309,7 +310,7 @@ class CommunityUsersModule(SyncBaseClass):
 		data = {"value": 1, "eventSource": "UserProfileView", "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}/vote", data)).json()
 
-	def unlike_wall_comment(self, userId: str, commentId: str) -> dict:
+	def unlike_wall_comment(self, userId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Remove the like of a comment on the wall of a profile (tested live).
 
@@ -332,7 +333,7 @@ class CommunityUsersModule(SyncBaseClass):
 		url = f"/x{self.comId}/s/user-profile/{userId}/comment/{commentId}/vote?start={start}&size={size}"
 		return [resp.UserProfile(x) for x in ((self.req.make_request("GET", url)).json()).get("userProfileList") or []]
 
-	def get_achievements(self, userId: str) -> dict:
+	def get_achievements(self, userId: str) -> dict[str, Any]:
 		"""
 		The achievements of a profile: ``numberOfPostsCreated``, ``numberOfMembersCount``
 		(followers), ``secondsSpentOfLast24Hours`` and ``secondsSpentOfLast7Days`` (tested live).

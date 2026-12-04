@@ -8,7 +8,7 @@ from zarpa.objects import args, resp
 
 class AltTeamModule(SyncBaseClass):
 
-    def reset_password_by_support(self, email: str) -> dict:
+    def reset_password_by_support(self, email: str) -> dict[str, Any]:
         """
         Reset password by support.
 
@@ -22,7 +22,7 @@ class AltTeamModule(SyncBaseClass):
 
         return result.json()
 
-    def link_telegram(self, telegram_id: int, amino_id: str | None = None) -> dict:
+    def link_telegram(self, telegram_id: int, amino_id: str | None = None) -> dict[str, Any]:
         """
         Link Telegram ID to AltAmino account.
         """
@@ -33,7 +33,7 @@ class AltTeamModule(SyncBaseClass):
         result = self.req.make_request("POST", "/g/s/altteam/telegram/link", payload)
         return result.json()
 
-    def unlink_telegram(self, amino_id: str | None = None) -> dict:
+    def unlink_telegram(self, amino_id: str | None = None) -> dict[str, Any]:
         """
         Unlink Telegram ID from AltAmino account.
         """

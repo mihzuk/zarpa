@@ -12,6 +12,7 @@ from asyncio import create_task, CancelledError
 from asyncio import sleep as asleep
 from orjson import loads
 import asyncio
+from typing import Any
 
 from zarpa.utils import log
 from zarpa.utils.generators import Generator, WSIdGenerator
@@ -38,11 +39,11 @@ class Socket(MessageHandler, SocketActions):
 
 	connection: ClientWebSocketResponse | None = None
 
-	def __init__(self):
-		self.task_receiver = None
-		self.task_pinger = None
-		self.task_supervisor = None
-		self.ws_client_session = None
+	def __init__(self) -> None:
+		self.task_receiver: asyncio.Task[None] | None = None
+		self.task_pinger: asyncio.Task[None] | None = None
+		self.task_supervisor: asyncio.Task[None] | None = None
+		self.ws_client_session: ClientSession | None = None
 
 		self._id_gen = WSIdGenerator()
 
@@ -52,7 +53,7 @@ class Socket(MessageHandler, SocketActions):
 	#  Public entry points
 	# ------------------------------------------------------------------ #
 
-	async def ws_connect(self):
+	async def ws_connect(self) -> None:
 		"""
 		Start the socket. Idempotent: only spins up the supervisor once.
 		The supervisor then owns the connection lifecycle and keeps it alive.
@@ -71,7 +72,7 @@ class Socket(MessageHandler, SocketActions):
 
 		self.task_supervisor = create_task(self._supervisor())
 
-	async def ws_disconnect(self):
+	async def ws_disconnect(self) -> None:
 		"""Fully stop the socket and prevent the supervisor from reopening it."""
 		log.debug("[WS] Closing socket...")
 
@@ -85,7 +86,7 @@ class Socket(MessageHandler, SocketActions):
 
 		log.debug("[WS] Socket closed")
 
-	async def socket_wait(self):
+	async def socket_wait(self) -> None:
 		"""
 		Keep the program alive while the socket runs in the background.
 
@@ -99,12 +100,12 @@ class Socket(MessageHandler, SocketActions):
 			log.debug("[ws][socket_wait] Socket wait cancelled")
 			await self.ws_disconnect()
 
-	async def ws_shutdown(self):
+	async def ws_shutdown(self) -> None:
 		self.socket_enable = False
 		await self.ws_disconnect()
 
 
-	async def _supervisor(self):
+	async def _supervisor(self) -> None:
 		"""Owns the connection lifecycle. Reconnects forever with backoff."""
 		backoff = 1
 		max_backoff = 60
@@ -139,7 +140,7 @@ class Socket(MessageHandler, SocketActions):
 		finally:
 			log.debug("[WS] supervisor stopped")
 
-	async def _open_connection(self):
+	async def _open_connection(self) -> None:
 		"""Single attempt to establish the WS connection. Raises on failure."""
 		await self._teardown_session()
 
@@ -159,10 +160,10 @@ class Socket(MessageHandler, SocketActions):
 		)
 
 		final = f"{self.deviceId}|{Generator.reqtime()}"
-		headers = {
+		headers: dict[str, str] = {
 			"Accept-Encoding": "gzip, deflate, br",
 			"Connection": "Upgrade",
-			"AUID": self.userId,
+			"AUID": self.userId or "",
 			"NDCAUTH": f"sid={self.sid}",
 			"NDCLANG": self.language,
 			"NDCDEVICEID": self.deviceId,
@@ -191,7 +192,7 @@ class Socket(MessageHandler, SocketActions):
 		if not self.task_pinger or self.task_pinger.done():
 			self.task_pinger = create_task(self.__pinger())
 
-	async def ws_resolve(self):
+	async def ws_resolve(self) -> None:
 		"""
 		Read loop
 		"""
@@ -245,7 +246,7 @@ class Socket(MessageHandler, SocketActions):
 			return
 
 
-	async def __pinger(self):
+	async def __pinger(self) -> None:
 		log.debug("[WS] pinger started")
 		try:
 			while self.socket_enable and self.connection is not None:
@@ -265,7 +266,7 @@ class Socket(MessageHandler, SocketActions):
 		log.debug("[WS] pinger stopped")
 
 
-	async def ws_send(self, req_t: int, **kwargs):
+	async def ws_send(self, req_t: int, **kwargs: Any) -> None:
 		"""Send a message to the websocket. On failure marks the connection dead."""
 		if self.connection is None:
 			log.debug("[WS] Socket not running")
@@ -282,14 +283,14 @@ class Socket(MessageHandler, SocketActions):
 			self.connection = None
 
 
-	async def _teardown_tasks(self):
+	async def _teardown_tasks(self) -> None:
 		for attr in ("task_receiver", "task_pinger"):
 			task = getattr(self, attr, None)
 			if task:
 				task.cancel()
 				setattr(self, attr, None)
 
-	async def _teardown_connection(self):
+	async def _teardown_connection(self) -> None:
 		if self.connection:
 			log.debug("[WS] Closing connection...")
 			try:
@@ -298,7 +299,7 @@ class Socket(MessageHandler, SocketActions):
 				log.debug(f"[WS] Error closing connection: {e}")
 			self.connection = None
 
-	async def _teardown_session(self):
+	async def _teardown_session(self) -> None:
 		if self.ws_client_session:
 			log.debug("[WS] Closing session...")
 			try:
@@ -308,7 +309,7 @@ class Socket(MessageHandler, SocketActions):
 			self.ws_client_session = None
 
 
-	async def reconnect(self):
+	async def reconnect(self) -> None:
 		"""
 		Force a reconnect: drop the current connection and let the supervisor
 		bring it back. Safe to call from anywhere.

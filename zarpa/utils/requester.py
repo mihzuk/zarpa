@@ -48,8 +48,8 @@ class HTTPRequest:
 		self,
 		method: str,
 		url: str,
-		body: str | dict | bytes | None,
-		headers: dict | None,
+		body: str | dict[str, Any] | bytes | None,
+		headers: dict[str, Any] | None,
 		proxy: ProxyConfig | None,
 	):
 
@@ -66,7 +66,7 @@ class HTTPResponse:
 		*,
 		status: int,
 		body: bytes,
-		headers: dict,
+		headers: dict[str, Any],
 		url: str,
 		method: str,
 		encoding: str,
@@ -101,7 +101,7 @@ class HTTPResponse:
 		encoding: str | None = None,
 		loads: JSONDecoder = DEFAULT_JSON_DECODER,
 		content_type: str = "application/json",
-	) -> dict | Any:
+	) -> dict[str, Any] | Any:
 		"""Read and decodes JSON response."""
 		if content_type:
 			ctype = self.headers.get("content-type", "").lower()
@@ -124,7 +124,7 @@ class AsyncHTTPResponse:
 		*,
 		status: int,
 		body: bytes,
-		headers: dict,
+		headers: dict[str, Any],
 		url: str,
 		method: str,
 		encoding: str,
@@ -159,7 +159,7 @@ class AsyncHTTPResponse:
 		encoding: str | None = None,
 		loads: JSONDecoder = DEFAULT_JSON_DECODER,
 		content_type: str = "application/json",
-	) -> dict | Any:
+	) -> dict[str, Any] | Any:
 		"""Read and decodes JSON response."""
 
 		if content_type:
@@ -207,7 +207,7 @@ class Requester:
 		self.limiter = RateLimiter()
 
 
-	def build_headers(self, data: dict | str | bytes | None = None, headers: dict | None = None) -> dict:
+	def build_headers(self, data: dict[str, Any] | str | bytes | None = None, headers: dict[str, Any] | None = None) -> dict[str, Any]:
 
 		default_headers = BASIC_HEADERS.copy()
 		default_headers["AUID"] = self.userId or Generator.str_uuid4()
@@ -229,9 +229,9 @@ class Requester:
 		self,
 		method: str,
 		endpoint: str | None = None,
-		body: dict | str | bytes | None = None,
+		body: dict[str, Any] | str | bytes | None = None,
 		allowed_code: int | list[int] = 200,
-		headers: dict | None = None,
+		headers: dict[str, Any] | None = None,
 		api: str | None = None,
 	) -> HTTPResponse:
 		if endpoint: endpoint = global_scope(endpoint)
@@ -277,9 +277,9 @@ class Requester:
 		self,
 		method: str,
 		endpoint: str | None = None,
-		body: dict | bytes | None = None,
+		body: dict[str, Any] | bytes | None = None,
 		allowed_code: int | list[int] = 200,
-		headers: dict | None = None,
+		headers: dict[str, Any] | None = None,
 		api: str | None = None,
 	) -> AsyncHTTPResponse:
 

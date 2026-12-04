@@ -6,7 +6,7 @@ from zarpa.objects import args, resp
 
 class AltTeamModule(AsyncBaseClass):
 
-    async def reset_password_by_support(self, email: str) -> dict:
+    async def reset_password_by_support(self, email: str) -> dict[str, Any]:
         """
         Reset password by support.
 
@@ -20,7 +20,7 @@ class AltTeamModule(AsyncBaseClass):
 
         return await result.json()
 
-    async def link_telegram(self, telegram_id: int, amino_id: str | None = None) -> dict:
+    async def link_telegram(self, telegram_id: int, amino_id: str | None = None) -> dict[str, Any]:
         """
         Link Telegram ID to AltAmino account.
         """
@@ -31,7 +31,7 @@ class AltTeamModule(AsyncBaseClass):
         result = await self.req.make_async_request("POST", "/g/s/altteam/telegram/link", payload)
         return await result.json()
 
-    async def unlink_telegram(self, amino_id: str | None = None) -> dict:
+    async def unlink_telegram(self, amino_id: str | None = None) -> dict[str, Any]:
         """
         Unlink Telegram ID from AltAmino account.
         """

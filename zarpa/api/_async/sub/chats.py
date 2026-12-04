@@ -2,7 +2,7 @@ from __future__ import annotations
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import args, resp
 from zarpa import args
-from zarpa.utils.generators import b64encode
+from base64 import b64encode
 
 
 from typing import Any, BinaryIO
@@ -17,7 +17,7 @@ from zarpa.utils.pagination import Page
 class CommunityChatsModule(AsyncBaseClass):
 	comId: str | int | None
 
-	async def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list | None = None) -> resp.Message:
+	async def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list[Any] | None = None) -> resp.Message:
 		
 		message = message.replace("<@", "‎‏").replace("@>", "‬‭")
 
@@ -103,7 +103,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 
 
-	async def add_co_hosts(self, chatId: str, coHosts: list, comId: str | int | None = None):
+	async def add_co_hosts(self, chatId: str, coHosts: list[Any], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Add assistants to chat
 
@@ -116,7 +116,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host", data)).json()
 
-	async def delete_co_host(self, chatId: str, userId: str, comId: str | int | None = None):
+	async def delete_co_host(self, chatId: str, userId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Remove co-host from chat
 		**Parameters**:
@@ -126,7 +126,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host/{userId}")).json()
 
 
-	async def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None):
+	async def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		transfer host from chat
 
@@ -137,7 +137,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"uidList": userIds }
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/transfer-organizer", data)).json()
 
-	async def accept_host(self, chatId: str, requestId: str, comId: str | int | None = None):
+	async def accept_host(self, chatId: str, requestId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Accepting host in chat.
 
@@ -147,11 +147,11 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/transfer-organizer/{requestId}/accept")).json()
 
-	async def kick(self, userId: str, chatId: str, allowRejoin: bool = True, comId: str | int | None = None):
+	async def kick(self, userId: str, chatId: str, allowRejoin: bool = True, comId: str | int | None = None) -> dict[str, Any]:
 		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/member/{userId}?allowRejoin={int(allowRejoin)}")).json()
 
 
-	async def delete_chat(self, chatId: str):
+	async def delete_chat(self, chatId: str) -> dict[str, Any]:
 		"""
 		Delete a Chat.
 
@@ -244,7 +244,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		if replyId: data["replyMessageId"] = replyId
 		return resp.Message(await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
 
-	async def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list | None = None, contentType: str = "image/jpeg") -> resp.Message:
+	async def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list[Any] | None = None, contentType: str = "image/jpeg") -> resp.Message:
 		"""
 		An image and a text in the same message.
 
@@ -268,7 +268,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		if mentionUserIds: data["extensions"] = {"mentionedArray": [{"uid": uid} for uid in mentionUserIds]}
 		return resp.Message(await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
 
-	async def delete_message(self, chatId: str, messageId: str, asStaff: bool = False, reason: str | None = None) -> dict:
+	async def delete_message(self, chatId: str, messageId: str, asStaff: bool = False, reason: str | None = None) -> dict[str, Any]:
 		"""
 		Delete a message. With asStaff, the message of anyone (curator or leader only),
 		and the reason stays in the moderation log.
@@ -297,7 +297,7 @@ class CommunityChatsModule(AsyncBaseClass):
 				"initialMessageContent": message, "timestamp": int(time() * 1000)}
 		return resp.Chat((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread", data)).json()).get("thread", {}))
 
-	async def set_view_only(self, chatId: str, enabled: bool = True) -> dict:
+	async def set_view_only(self, chatId: str, enabled: bool = True) -> dict[str, Any]:
 		"""
 		Turn read-only mode of a chat on or off (only the host and co-hosts can write).
 		The account has to be the host or a co-host of the chat: being curator or leader
@@ -311,7 +311,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		action = "enable" if enabled else "disable"
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/view-only/{action}", data)).json()
 
-	async def invite_to_chat(self, chatId: str, userIds: list[str]) -> dict:
+	async def invite_to_chat(self, chatId: str, userIds: list[str]) -> dict[str, Any]:
 		"""
 		Invite users to a chat; they get the invitation like from the app (tested live).
 
@@ -361,7 +361,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"media": [100, image, None], "timestamp": int(time() * 1000)}
 		return resp.Chat((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}/background", data)).json()).get("thread", {}))
 
-	async def apply_chat_bubble(self, chatId: str, bubbleId: str) -> dict:
+	async def apply_chat_bubble(self, chatId: str, bubbleId: str) -> dict[str, Any]:
 		"""
 		Use one of the account's chat bubbles in a chat (tested live). The bubbles are in
 		``get_chat_bubbles``.
@@ -394,7 +394,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/live-layer/speed-dial-public?v=2&size={size}")).json()).get("threadList") or []
 		return [resp.Chat(x) for x in result]
 
-	async def get_chat_tips(self, chatId: str) -> dict:
+	async def get_chat_tips(self, chatId: str) -> dict[str, Any]:
 		"""
 		The coins given to a chat: ``tipSummary`` and ``globalTipSummary``, each with
 		``tippersCount`` and ``totalCoins`` (tested live).
@@ -405,7 +405,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users-summary?start=0&size=25")).json()
 		return {k: v for k, v in data.items() if not k.startswith("api:")}
 
-	async def get_chat_reputation(self, chatId: str) -> dict:
+	async def get_chat_reputation(self, chatId: str) -> dict[str, Any]:
 		"""
 		The reputation earned in the voice chats of a chat: ``totalReputation``,
 		``participantCount`` and ``duration`` (tested live).
@@ -439,7 +439,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"content": content, "timestamp": int(time() * 1000)}
 		return resp.Message(await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}", data)).json())
 
-	async def mark_as_read(self, chatId: str, messageId: str, createdTime: str) -> dict:
+	async def mark_as_read(self, chatId: str, messageId: str, createdTime: str) -> dict[str, Any]:
 		"""
 		Mark a chat as read up to a message (tested live).
 
@@ -494,7 +494,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		key = quote(f"{kind}:{value}", safe="")
 		return [resp.Reaction(x) for x in (await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction/{key}")).json()).get("reactionList") or []]
 
-	async def mute_chat(self, chatId: str, muted: bool = True) -> dict:
+	async def mute_chat(self, chatId: str, muted: bool = True) -> dict[str, Any]:
 		"""
 		Silence the notifications of a chat for the account, or turn them back on (tested live).
 
@@ -505,7 +505,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"alertOption": 2 if muted else 1, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}/alert", data)).json()
 
-	async def pin_chat(self, chatId: str, pinned: bool = True) -> dict:
+	async def pin_chat(self, chatId: str, pinned: bool = True) -> dict[str, Any]:
 		"""
 		Pin a chat on top of the account's chat list, or unpin it (tested live).
 
@@ -516,7 +516,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		action = "pin" if pinned else "unpin"
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/{action}", {"timestamp": int(time() * 1000)})).json()
 
-	async def set_members_can_invite(self, chatId: str, enabled: bool = True) -> dict:
+	async def set_members_can_invite(self, chatId: str, enabled: bool = True) -> dict[str, Any]:
 		"""
 		Let the members of a chat invite others, or not (tested live). The account has to be
 		the host or a co-host.
@@ -540,7 +540,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/co-host?start={start}&size={size}")).json()
 		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
 
-	async def tip_chat(self, chatId: str, coins: int) -> dict:
+	async def tip_chat(self, chatId: str, coins: int) -> dict[str, Any]:
 		"""
 		Give coins to a chat; they go to its host and leave the wallet of the account
 		(tested live). Between 1 and 500 coins.

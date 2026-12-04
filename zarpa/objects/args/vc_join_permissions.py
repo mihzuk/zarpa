@@ -1,3 +1,4 @@
+from typing import Any
 class VoiceChatJoinPermissions:
 	"""
 	types of voice chat access
@@ -16,4 +17,4 @@ class VoiceChatJoinPermissions:
 	ApprovalRequired: int = 2
 	InviteOnly: int = 3
 
-	all: tuple = (Open, ApprovalRequired, InviteOnly)
+	all: tuple[Any, ...] = (Open, ApprovalRequired, InviteOnly)

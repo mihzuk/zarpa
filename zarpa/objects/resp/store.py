@@ -1,7 +1,8 @@
+from typing import Any
 from .base_object import BaseObject
 
 class WalletHistoryItem(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.taxCoins = data.get("taxCoins")
         self.bonusCoinsFloat = data.get("bonusCoinsFloat")
@@ -17,7 +18,7 @@ class WalletHistoryItem(BaseObject):
         self.totalCoins = data.get("totalCoins")
         self.originCoinsFloat = data.get("originCoinsFloat")
         self.originCoins = data.get("originCoins")
-        self.extData: dict = data.get("extData", {})
+        self.extData: dict[str, Any] = data.get("extData", {})
         self.title = self.extData.get("description")
         self.description = self.extData.get("subtitle")
         self.icon = self.extData.get("icon")
@@ -27,10 +28,10 @@ class WalletHistoryItem(BaseObject):
 class WalletInfo(BaseObject):
 
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
 
         class Coupon:
-            def __init__(self, data: dict):
+            def __init__(self, data: dict[str, Any]):
                 self.couponId: str | None = data.get("couponId")
                 self.couponType: int | None = data.get("couponType")
                 self.couponValue: int | None = data.get("couponValue")
@@ -46,7 +47,7 @@ class WalletInfo(BaseObject):
         super().__init__(data)
 
         #the server sends "newUserCoupon": null when the account has no coupon
-        wallet: dict = data.get("wallet") or {}
+        wallet: dict[str, Any] = data.get("wallet") or {}
         self.newUserCoupon: Coupon = Coupon(wallet.get("newUserCoupon") or {})
         self.adsEnabled: bool | None = wallet.get("adsEnabled")
         self.adsFlags: int | None = wallet.get("adsFlags")
@@ -62,7 +63,7 @@ class WalletInfo(BaseObject):
 class AminoMembershipInfo(BaseObject):
 
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
         self.accountMembershipEnabled: bool | None = data.get("accountMembershipEnabled")
@@ -76,7 +77,7 @@ class AminoMembershipInfo(BaseObject):
 class AccountSubscription(BaseObject):
 
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
-        self.subscriptionItemList: list = data.get("storeSubscriptionItemList", [])
+        self.subscriptionItemList: list[Any] = data.get("storeSubscriptionItemList", [])

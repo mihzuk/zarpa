@@ -1,3 +1,4 @@
+from typing import Any
 class RepairMethod:
 	"""
 	types of methods for repair
@@ -14,4 +15,4 @@ class RepairMethod:
 	Coins: str = "1"
 	AminoPlus: str = "2"
 
-	all: list = [Coins, AminoPlus]
+	all: list[Any] = [Coins, AminoPlus]

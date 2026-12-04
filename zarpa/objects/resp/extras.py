@@ -3,6 +3,7 @@ reacciones, marcadores, la carpeta compartida, clubs de fans, reportes y avisos.
 
 Todos se leen también como el diccionario de AltAmino del que salen (ver BaseObject)."""
 from __future__ import annotations
+from typing import Any
 
 from .base_object import BaseObject
 from .blogs import Wiki
@@ -12,13 +13,13 @@ from .user import UserProfile
 class StoreItem(BaseObject):
     """Un artículo de la tienda (un marco, una burbuja o una colección de stickers)."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         basic = self.data.get("itemBasicInfo") or {}
         restriction = self.data.get("itemRestrictionInfo") or {}
         self.objectId: str | None = self.data.get("refObjectId")
         self.objectType: int | None = self.data.get("refObjectType")
-        self.object: dict = self.data.get("refObject") or {}
+        self.object: dict[str, Any] = self.data.get("refObject") or {}
         self.name: str | None = basic.get("name")
         self.icon: str | None = basic.get("icon")
         self.restrictType: int | None = restriction.get("restrictType")
@@ -32,7 +33,7 @@ class StoreItem(BaseObject):
 class StoreSection(BaseObject):
     """Una sección de la tienda, con una vista previa de sus artículos."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.sectionId: str | None = self.data.get("storeSectionId")
         self.groupId: str | None = self.data.get("sectionGroupId")
@@ -42,7 +43,7 @@ class StoreSection(BaseObject):
 
 
 class ChatBubble(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.bubbleId: str | None = self.data.get("bubbleId")
         self.name: str | None = self.data.get("name")
@@ -52,7 +53,7 @@ class ChatBubble(BaseObject):
         self.coverImage: str | None = self.data.get("coverImage")
         self.backgroundImage: str | None = self.data.get("backgroundImage")
         self.bannerImage: str | None = self.data.get("bannerImage")
-        self.config: dict = self.data.get("config") or {}
+        self.config: dict[str, Any] = self.data.get("config") or {}
         self.isActivated: bool | None = self.data.get("isActivated")
         self.isNew: bool | None = self.data.get("isNew")
         self.deletable: bool | None = self.data.get("deletable")
@@ -63,7 +64,7 @@ class ChatBubble(BaseObject):
 class ChatBubbleTemplate(BaseObject):
     """Una plantilla para crear burbujas de chat propias."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.templateId: str | None = self.data.get("templateId")
         self.name: str | None = self.data.get("name")
@@ -71,12 +72,12 @@ class ChatBubbleTemplate(BaseObject):
         self.materialUrl: str | None = self.data.get("materialUrl")
         self.color: str | None = self.data.get("color")
         self.backgroundMedia = self.data.get("backgroundMedia")
-        self.config: dict = self.data.get("config") or {}
+        self.config: dict[str, Any] = self.data.get("config") or {}
         self.comId: int | None = self.data.get("ndcId")
 
 
 class AvatarFrame(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.frameId: str | None = self.data.get("frameId")
         self.name: str | None = self.data.get("name")
@@ -93,7 +94,7 @@ class AvatarFrame(BaseObject):
 class Tipper(BaseObject):
     """Quien dio monedas a un blog, una wiki o un chat."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.user = UserProfile(self.data.get("tipper") or {})
         self.userId: str | None = self.user.userId
@@ -105,7 +106,7 @@ class Tipper(BaseObject):
 class Visitor(BaseObject):
     """Una visita al perfil."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.user = UserProfile(self.data.get("profile") or {})
         self.userId: str | None = self.user.userId
@@ -115,7 +116,7 @@ class Visitor(BaseObject):
 class LiveLayer(BaseObject):
     """Cuánta gente está haciendo algo ahora (chateando, viendo blogs...)."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.topic: str | None = self.data.get("topic")
         self.usersCount: int | None = self.data.get("userProfileCount")
@@ -123,7 +124,7 @@ class LiveLayer(BaseObject):
 
 
 class BlogCategory(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.categoryId: str | None = self.data.get("categoryId")
         self.title: str | None = self.data.get("label")
@@ -138,7 +139,7 @@ class BlogCategory(BaseObject):
 class WikiCategory(BaseObject):
     """Una categoría del catálogo."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.categoryId: str | None = self.data.get("categoryId")
         self.title: str | None = self.data.get("label")
@@ -155,7 +156,7 @@ class WikiCategory(BaseObject):
 class CatalogCategory(BaseObject):
     """Una categoría del catálogo con sus subcategorías y sus wikis."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.category = WikiCategory(self.data.get("itemCategory") or {})
         self.subcategories: list[WikiCategory] = [WikiCategory(x) for x in self.data.get("itemCategoryList") or []]
@@ -165,7 +166,7 @@ class CatalogCategory(BaseObject):
 class Reaction(BaseObject):
     """Una reacción de un mensaje o un blog, con cuántos la pusieron."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.key: str | None = self.data.get("key")
         self.kind: int | str | None = self.data.get("kind")
@@ -178,18 +179,18 @@ class Reaction(BaseObject):
 class Bookmark(BaseObject):
     """Algo guardado en marcadores."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.objectId: str | None = self.data.get("refObjectId")
         self.objectType: int | None = self.data.get("refObjectType")
-        self.object: dict = self.data.get("refObject") or {}
+        self.object: dict[str, Any] = self.data.get("refObject") or {}
         self.bookmarkedTime: str | None = self.data.get("bookmarkedTime")
 
 
 class SharedFile(BaseObject):
     """Un archivo de la carpeta compartida."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.fileId: str | None = self.data.get("fileId")
         self.title: str | None = self.data.get("title")
@@ -208,7 +209,7 @@ class SharedFile(BaseObject):
 class SharedFolder(BaseObject):
     """Una carpeta de la carpeta compartida."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.folderId: str | None = self.data.get("folderId")
         self.title: str | None = self.data.get("title")
@@ -225,12 +226,12 @@ class SharedFolder(BaseObject):
 class FanClub(BaseObject):
     """El club de fans de alguien, visto por la cuenta (si es fan, cuándo caduca...)."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.userId: str | None = self.data.get("targetUid")
         self.user = UserProfile(self.data.get("targetUserProfile") or {})
         self.comId: int | None = self.data.get("ndcId")
-        self.community: dict = self.data.get("community") or {}
+        self.community: dict[str, Any] = self.data.get("community") or {}
         self.isFan: bool = self.data.get("fansStatus") == 1
         self.isAutoRenew: bool | None = self.data.get("isAutoRenew")
         self.createdTime: str | None = self.data.get("createdTime")
@@ -241,7 +242,7 @@ class FanClub(BaseObject):
 class Fan(BaseObject):
     """Un fan de un club."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.userId: str | None = self.data.get("uid")
         self.user = UserProfile(self.data.get("fansUserProfile") or {})
@@ -251,7 +252,7 @@ class Fan(BaseObject):
 class ReportLog(BaseObject):
     """Un reporte de algo (para el staff)."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.objectId: str | None = self.data.get("objectId")
         self.flagType: int | None = self.data.get("flagType")
@@ -265,14 +266,14 @@ class ReportLog(BaseObject):
 class Notice(BaseObject):
     """Un aviso de la comunidad (advertencias, sanciones...)."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.noticeId: str | None = self.data.get("noticeId")
         self.notificationId: str | None = self.data.get("notificationId")
         self.title: str | None = self.data.get("title")
         self.comId: int | None = self.data.get("ndcId")
-        self.targetUser: dict = self.data.get("targetUser") or {}
-        self.operator: dict = self.data.get("operator") or {}
+        self.targetUser: dict[str, Any] = self.data.get("targetUser") or {}
+        self.operator: dict[str, Any] = self.data.get("operator") or {}
         self.status: int | None = self.data.get("status")
         self.type: int | None = self.data.get("type")
         self.createdTime: str | None = self.data.get("createdTime")
@@ -281,7 +282,7 @@ class Notice(BaseObject):
 class PushSetting(BaseObject):
     """Si llegan las notificaciones de una comunidad al móvil."""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         self.comId: int | None = self.data.get("ndc_id")
         self.name: str | None = self.data.get("name")

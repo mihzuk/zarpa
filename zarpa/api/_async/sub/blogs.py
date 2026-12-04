@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Any
 
 from time import time
 from urllib.parse import quote
@@ -21,7 +22,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return resp.Blog(await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog/{blogId}")).json())
 
-	async def delete_blog(self, blogId: str):
+	async def delete_blog(self, blogId: str) -> dict[str, Any]:
 		"""
 		Deleting blog.
 
@@ -30,7 +31,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/blog/{blogId}")).json()
 
-	async def delete_wiki(self, wikiId: str):
+	async def delete_wiki(self, wikiId: str) -> dict[str, Any]:
 		"""
 		Deleting wiki.
 
@@ -39,7 +40,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/item/{wikiId}")).json()
 
-	async def post_blog(self, title: str, content: str, images: list[str] | None = None) -> dict:
+	async def post_blog(self, title: str, content: str, images: list[str] | None = None) -> dict[str, Any]:
 		"""
 		Publish a blog in the community.
 
@@ -66,7 +67,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog?type=user&q={userId}&start={start}&size={size}")).json()).get("blogList") or []
 		return [resp.Blog(x) for x in result]
 
-	async def edit_blog(self, blogId: str, title: str, content: str) -> dict:
+	async def edit_blog(self, blogId: str, title: str, content: str) -> dict[str, Any]:
 		"""
 		Change the title and text of a blog.
 
@@ -112,7 +113,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/feed/featured?start=0&size={size}")).json())["featuredList"]
 		return [resp.Blog(x["refObject"]) for x in result if x.get("refObject")]
 
-	async def like_blog(self, blogId: str) -> dict:
+	async def like_blog(self, blogId: str) -> dict[str, Any]:
 		"""
 		Like a post, like the heart in the app.
 
@@ -122,7 +123,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"value": 4, "eventSource": "UserProfileView", "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/vote?cv=1.2", data)).json()
 
-	async def unlike_blog(self, blogId: str) -> dict:
+	async def unlike_blog(self, blogId: str) -> dict[str, Any]:
 		"""
 		Remove the like from a post.
 
@@ -229,7 +230,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		if replyTo: data["respondTo"] = replyTo
 		return resp.Comment((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/comment", data)).json()).get("comment") or {})
 
-	async def delete_blog_comment(self, blogId: str, commentId: str) -> dict:
+	async def delete_blog_comment(self, blogId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Delete a comment of a post: your own, or any if the account is staff (tested live).
 
@@ -239,7 +240,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}")).json()
 
-	async def like_comment(self, blogId: str, commentId: str) -> dict:
+	async def like_comment(self, blogId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Like a comment of a post (tested live).
 
@@ -250,7 +251,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"value": 1, "eventSource": "CommentDetailView", "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/comment/{commentId}/vote?cv=1.2&value=1", data)).json()
 
-	async def unlike_comment(self, blogId: str, commentId: str) -> dict:
+	async def unlike_comment(self, blogId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Remove the like of a comment of a post (tested live).
 
@@ -273,7 +274,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		if replyTo: data["respondTo"] = replyTo
 		return resp.Comment((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/comment", data)).json()).get("comment") or {})
 
-	async def delete_wiki_comment(self, wikiId: str, commentId: str) -> dict:
+	async def delete_wiki_comment(self, wikiId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Delete a comment of a wiki entry (tested live).
 
@@ -283,7 +284,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}")).json()
 
-	async def like_wiki(self, wikiId: str) -> dict:
+	async def like_wiki(self, wikiId: str) -> dict[str, Any]:
 		"""
 		Like a wiki entry (tested live).
 
@@ -293,7 +294,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"value": 4, "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/vote?cv=1.2", data)).json()
 
-	async def unlike_wiki(self, wikiId: str) -> dict:
+	async def unlike_wiki(self, wikiId: str) -> dict[str, Any]:
 		"""
 		Remove the like of a wiki entry (tested live).
 
@@ -317,7 +318,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 			"extensions": {"pollDuration": 86400}, "latitude": 0, "longitude": 0, "address": None, "timestamp": int(time() * 1000)}
 		return resp.Blog((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog", data)).json()).get("blog") or {})
 
-	async def vote_poll(self, blogId: str, optionId: str) -> dict:
+	async def vote_poll(self, blogId: str, optionId: str) -> dict[str, Any]:
 		"""
 		Vote in a poll (tested live).
 
@@ -328,7 +329,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"value": 1, "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/poll/option/{optionId}/vote", data)).json()
 
-	async def tip_blog(self, blogId: str, coins: int) -> dict:
+	async def tip_blog(self, blogId: str, coins: int) -> dict[str, Any]:
 		"""
 		Give coins to a post, like the props in the app; the coins leave the wallet of the
 		account (tested live).
@@ -351,7 +352,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return [resp.Tipper(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog/{blogId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []]
 
-	async def tip_wiki(self, wikiId: str, coins: int) -> dict:
+	async def tip_wiki(self, wikiId: str, coins: int) -> dict[str, Any]:
 		"""
 		Give coins to a wiki entry; the coins leave the wallet of the account.
 
@@ -499,7 +500,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
 		return resp.Comment((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}", data)).json()).get("comment") or {})
 
-	async def like_wiki_comment(self, wikiId: str, commentId: str) -> dict:
+	async def like_wiki_comment(self, wikiId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Like a comment of a wiki entry (tested live).
 
@@ -510,7 +511,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"value": 1, "eventSource": "CommentDetailView", "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/comment/{commentId}/vote", data)).json()
 
-	async def unlike_wiki_comment(self, wikiId: str, commentId: str) -> dict:
+	async def unlike_wiki_comment(self, wikiId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Remove the like of a comment of a wiki entry (tested live).
 
@@ -545,7 +546,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"title": title, "type": 0, "mediaList": [], "timestamp": int(time() * 1000)}
 		return resp.Blog((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/poll/option", data)).json()).get("blog") or {})
 
-	async def get_my_poll_votes(self, blogId: str) -> list[dict]:
+	async def get_my_poll_votes(self, blogId: str) -> list[dict[str, Any]]:
 		"""
 		The answers of a poll the account voted, each with its ``polloptId`` and ``title``
 		(tested live).
@@ -555,7 +556,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/blog/{blogId}/poll/options-joined")).json()).get("polloptList") or []
 
-	async def create_quiz(self, title: str, questions: list[dict], content: str = "") -> resp.Blog:
+	async def create_quiz(self, title: str, questions: list[dict[str, Any]], content: str = "") -> resp.Blog:
 		"""
 		Publish a quiz (tested live). The questions, with their ``quizQuestionId`` and the
 		``optId`` of each answer, are in ``quizQuestionList`` of the data of the result.
@@ -581,7 +582,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"title": title, "content": content, "type": 6, "mediaList": [], "quizQuestionList": lista, "extensions": {}, "timestamp": int(time() * 1000)}
 		return resp.Blog((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog", data)).json()).get("blog") or {})
 
-	async def answer_quiz(self, blogId: str, answers: dict[str, str | list[str]], hell: bool = False) -> dict:
+	async def answer_quiz(self, blogId: str, answers: dict[str, str | list[str]], hell: bool = False) -> dict[str, Any]:
 		"""
 		Send the answers to a quiz and get the result: ``latestScore`` (0 to 100),
 		``highestScore``, ``isFinished`` (all right) and ``beatRate`` (tested live).
@@ -595,7 +596,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"mode": 1 if hell else 0, "quizAnswerList": lista, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/blog/{blogId}/quiz/result", data)).json()).get("quizResult") or {}
 
-	async def get_quiz_ranking(self, blogId: str, start: int = 0, size: int = 25) -> list[dict]:
+	async def get_quiz_ranking(self, blogId: str, start: int = 0, size: int = 25) -> list[dict[str, Any]]:
 		"""
 		The ranking of a quiz: each one with ``author`` and ``highestScore`` (tested live).
 
@@ -629,7 +630,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		url = f"/x{self.comId}/s/feed/quiz-trending?start={start}&size={size}"
 		return [resp.Blog(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("blogList") or []]
 
-	async def add_bookmark(self, objectId: str, wiki: bool = False) -> dict:
+	async def add_bookmark(self, objectId: str, wiki: bool = False) -> dict[str, Any]:
 		"""
 		Save a post or a wiki entry in the bookmarks of the account (tested live).
 
@@ -640,7 +641,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"objectId": objectId, "objectType": 2 if wiki else 1, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/bookmark", data)).json()
 
-	async def remove_bookmark(self, objectId: str) -> dict:
+	async def remove_bookmark(self, objectId: str) -> dict[str, Any]:
 		"""
 		Remove a post or a wiki entry from the bookmarks (tested live).
 
@@ -660,7 +661,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return [resp.Bookmark(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []]
 
-	async def create_wiki(self, title: str, content: str, images: list[str] | None = None, props: dict[str, str] | None = None) -> dict:
+	async def create_wiki(self, title: str, content: str, images: list[str] | None = None, props: dict[str, str] | None = None) -> dict[str, Any]:
 		"""
 		Publish a wiki entry (tested live).
 
@@ -670,13 +671,13 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- images : Links of images already uploaded (``upload_media``); the first is the icon.
 		- props : The small table of the entry, name → value (for example {"Tipo": "Bloque"}).
 		"""
-		extensions: dict = {}
+		extensions: dict[str, Any] = {}
 		if props:
 			extensions["props"] = [{"title": name, "type": "text", "value": value} for name, value in props.items()]
 		data = {"label": title, "content": content, "mediaList": [[100, link, None] for link in images or []], "extensions": extensions, "eventSource": "GlobalComposeMenu", "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item", data)).json()).get("item") or {}
 
-	async def edit_wiki(self, wikiId: str, title: str | None = None, content: str | None = None) -> dict:
+	async def edit_wiki(self, wikiId: str, title: str | None = None, content: str | None = None) -> dict[str, Any]:
 		"""
 		Change the title or the text of a wiki entry of the account (tested live).
 
@@ -685,7 +686,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		- title : New title.
 		- content : New text.
 		"""
-		data: dict = {"timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if title is not None: data["label"] = title
 		if content is not None: data["content"] = content
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}", data)).json()
@@ -700,7 +701,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return [resp.UserProfile(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item/{wikiId}/contributors")).json()).get("contributorList") or []]
 
-	async def set_wiki_contributors(self, wikiId: str, userIds: list[str]) -> dict:
+	async def set_wiki_contributors(self, wikiId: str, userIds: list[str]) -> dict[str, Any]:
 		"""
 		Choose who is credited in a wiki entry, in order; the author (or the staff) can do it
 		(tested live).
@@ -712,7 +713,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"contributorUidList": userIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/contributors", data)).json()
 
-	async def save_wiki(self, wikiId: str) -> dict:
+	async def save_wiki(self, wikiId: str) -> dict[str, Any]:
 		"""
 		Save a wiki entry of the catalog in the wikis of the account's profile (tested live).
 
@@ -722,7 +723,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"destinationUid": self.userId, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/tag", data)).json()
 
-	async def unsave_wiki(self, wikiId: str) -> dict:
+	async def unsave_wiki(self, wikiId: str) -> dict[str, Any]:
 		"""
 		Remove a saved wiki entry from the wikis of the account's profile (tested live).
 
@@ -732,7 +733,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"itemIdList": [wikiId], "sourceUid": self.userId, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiId}/batch-delete", data)).json()
 
-	async def remove_from_catalog(self, wikiIds: list[str]) -> dict:
+	async def remove_from_catalog(self, wikiIds: list[str]) -> dict[str, Any]:
 		"""
 		Take wiki entries out of the catalog; only the staff (tested live). The approved copies
 		are archived and the original entries of their authors stay.
@@ -743,7 +744,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/item/{wikiIds[0]}/batch-delete", data)).json()
 
-	async def fork_wiki(self, wikiId: str) -> dict:
+	async def fork_wiki(self, wikiId: str) -> dict[str, Any]:
 		"""
 		Make a copy of a wiki entry of the catalog, owned by the account (tested live).
 
@@ -776,7 +777,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		return [resp.Wiki(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/item-category/{categoryId}/list?start={start}&size={size}")).json()).get("itemList") or []]
 
-	async def get_catalog_previews(self, categoryIds: list[str]) -> dict[str, list[dict]]:
+	async def get_catalog_previews(self, categoryIds: list[str]) -> dict[str, list[dict[str, Any]]]:
 		"""
 		The first entries of several categories at once, by category ID (tested live).
 

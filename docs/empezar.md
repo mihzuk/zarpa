@@ -32,10 +32,12 @@ Con correo y contraseña:
 await client.login("correo@ejemplo.com", "contraseña")
 ```
 
-O con el SID de una sesión que ya tengas (no gasta un inicio de sesión nuevo):
+O con una sesión que ya tengas (no gasta un inicio de sesión nuevo). AltAmino pide el SID junto
+con el ID de su cuenta, así que guarda los dos tras el `login` (la sesión dura un día):
 
 ```python
-await client.login_sid("SID")
+sid, uid = client.sid, client.userId          #tras client.login(...)
+await otro_cliente.login_sid(sid, uid)        #más tarde
 ```
 
 Tras iniciar sesión, `client.me` tiene los datos de la cuenta (`client.me.auid` es su ID) y,

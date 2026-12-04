@@ -14,7 +14,7 @@ from zarpa import args, respObject
 from zarpa.api._sync import *
 
 
-from typing import IO
+from typing import Any, IO
 from _io import BufferedReader
 from zarpa.utils.media import read_media
 
@@ -39,7 +39,7 @@ class Client(
 		self.req.proxy = proxy
 
 
-	def set_proxy(self, proxy: ProxyConfig | ProxyPool | None):
+	def set_proxy(self, proxy: ProxyConfig | ProxyPool | None) -> None:
 		self.req.proxy = proxy
 
 	def __init__(self,
@@ -106,7 +106,7 @@ class Client(
 
 
 
-	def upload_media(self, file: bytes | IO | BufferedReader, fileType: str | None = None) -> respObject.MediaObject:
+	def upload_media(self, file: bytes | IO[Any] | BufferedReader, fileType: str | None = None) -> respObject.MediaObject:
 		"""
 		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``.
 

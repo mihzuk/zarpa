@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import ItemsView, Iterator, KeysView, Mapping, ValuesView
 from typing import Any
 
 
@@ -15,9 +15,9 @@ class BaseObject:
     api_statuscode: str | None
     api_duration: str | None
     api_timestamp: str | None
-    data: dict
+    data: dict[str, Any]
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         self.data = data or {}
         self.api_message = self.data.get("api:message")
         self.api_statuscode = self.data.get("api:statuscode")
@@ -40,13 +40,13 @@ class BaseObject:
     def __len__(self) -> int:
         return len(self.data)
 
-    def keys(self):
+    def keys(self) -> KeysView[str]:
         return self.data.keys()
 
-    def values(self):
+    def values(self) -> ValuesView[Any]:
         return self.data.values()
 
-    def items(self):
+    def items(self) -> ItemsView[str, Any]:
         return self.data.items()
 
     def __eq__(self, other: object) -> bool:

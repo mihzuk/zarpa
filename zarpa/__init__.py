@@ -21,7 +21,7 @@ from zarpa.clients._async.sub_client import SubClient as AsyncSubClient
 
 
 
-def set_log_level(level: int | str = loglevel.INFO):
+def set_log_level(level: int | str = loglevel.INFO) -> None:
 	"""
 	Sets the logging level.
 
@@ -30,7 +30,7 @@ def set_log_level(level: int | str = loglevel.INFO):
 	log.set_level(level)
 
 
-def enable_file_logging(log_file: str = 'zarpa.log'):
+def enable_file_logging(log_file: str = 'zarpa.log') -> None:
 	"""
 	Enables logging to a file.
 
@@ -39,7 +39,7 @@ def enable_file_logging(log_file: str = 'zarpa.log'):
 	log.enable_file_logging(log_file)
 
 
-def disable_file_logging():
+def disable_file_logging() -> None:
 	"""
 	Disables logging to a file.
 	"""
@@ -57,3 +57,8 @@ __title__ = "zarpa"
 __license__ = "MIT"
 __copyright__ = "Copyright 2025 alx0rr; Copyright 2026 mihzuk"
 __project_link__ = "https://github.com/mihzuk/zarpa"
+
+__all__ = [
+	"AsyncClient", "AsyncSubClient", "Client", "Generator", "Page", "SubClient", "args", "disable_file_logging",
+	"enable_file_logging", "exceptions", "log", "loglevel", "paginate", "paginate_sync", "respObject", "set_log_level",
+]

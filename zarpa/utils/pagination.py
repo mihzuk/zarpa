@@ -33,7 +33,7 @@ class Page(Generic[T]):
 	items: list[T] = field(default_factory=list)
 	next_page_token: str | None = None
 
-	def __iter__(self):
+	def __iter__(self) -> Iterator[T]:
 		return iter(self.items)
 
 	def __len__(self) -> int:

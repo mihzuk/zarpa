@@ -1,9 +1,9 @@
 
-from typing import Optional
+from typing import Any, Optional
 from .base_object import BaseObject
 
 class UserProfile(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         data = data or {}
         if data.get("userProfile") is not None: data=data.get("userProfile", {})

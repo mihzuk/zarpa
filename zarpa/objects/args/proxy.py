@@ -2,7 +2,8 @@ from __future__ import annotations
 from enum import Enum, Flag, auto
 from dataclasses import dataclass, field
 from aiohttp_socks import ProxyConnector, ProxyType as SocksProxyType
-from typing import Optional
+from collections.abc import Iterator
+from typing import Any, Optional
 from random import choice
 
 
@@ -62,7 +63,7 @@ class ProxyConfig:
 			return self.url
 		return None
 
-	def for_aiohttp_connector(self, usage: ProxyUsage = ProxyUsage.ALL):
+	def for_aiohttp_connector(self, usage: ProxyUsage = ProxyUsage.ALL) -> ProxyConnector | None:
 		if not self.allows(usage):
 			return None
 		_map = {
@@ -83,7 +84,7 @@ class ProxyConfig:
 			return None
 		return self.url
 
-	def for_websocket(self) -> dict | None:
+	def for_websocket(self) -> dict[str, Any] | None:
 		if not self.allows(ProxyUsage.WS):
 			return None
 		base = {
@@ -95,7 +96,7 @@ class ProxyConfig:
 			base["http_proxy_auth"] = (self.username, self.password)
 		return base
 
-	def __repr__(self):
+	def __repr__(self) -> str:
 		auth = f"{self.username}:***@" if self.username else ""
 		return f"<ProxyConfig {self.proxy_type.value}://{auth}{self.host}:{self.port} usage={self.usage}>"
 
@@ -112,8 +113,8 @@ class ProxyPool:
 		filtered = [p for p in self.proxies if p.allows(usage)]
 		return choice(filtered) if filtered else None
 
-	def __iter__(self):
+	def __iter__(self) -> Iterator[ProxyConfig]:
 		return iter(self.proxies)
 
-	def __len__(self):
+	def __len__(self) -> int:
 		return len(self.proxies)

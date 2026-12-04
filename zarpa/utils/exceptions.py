@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from orjson import JSONDecodeError
 
-from typing import TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from zarpa.utils.requester import AsyncHTTPResponse, HTTPResponse, HTTPRequest
@@ -45,14 +45,14 @@ class DeprecatedFunction(LibraryError):
 	"""
 	Features that have stopped working and/or need fixing.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UnknownError(LibraryError):
 	"""
 	Raised when the error code does not match anyone in the list.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 
@@ -60,7 +60,7 @@ class InvalidProxyFormat(LibraryError):
 	"""
 	Raised when proxy type does not match the client type.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 
@@ -75,56 +75,56 @@ class IncorrectType(LibraryError):
 	"""
 	Raised when the type of data passed to the function is incorrect.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class SpecifyType(LibraryError):
 	"""
 	Raised when you need to specify the output of the command.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class WrongType(LibraryError):
 	"""
 	Raised when you attribute the function the wrong type.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class NoCommunity(LibraryError):
 	"""
 	Raised when you try to make an action but no community was selected.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AgeTooLow(LibraryError):
 	"""
 	Raised when you try to configure an account but the age is too low. Minimum is 13.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UnsupportedLanguage(LibraryError):
 	"""
 	Raised when you try to use a language that isn't supported or exists.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class RequiredAuthorization(LibraryError):
 	"""
 	Raised when you are trying to perform an action that requires an account.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UnsupportedArgumentType(LibraryError):
 	"""
 	Raised when you pass an unsupported argument type.
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 #-----
 
@@ -136,7 +136,7 @@ class ServiceUnavailable(AminoError):
 	- **API String** : ``Unknown String``
 	"""
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 
@@ -147,7 +147,7 @@ class BadGateway(AminoError):
 	- **API String** : ``Unknown String``
 	"""
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 
@@ -157,7 +157,7 @@ class UnsupportedService(AminoError):
 	- **API Message** : Unsupported service. Your client may be out of date. Please update it to the latest version.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class FileTooLarge(AminoError):
@@ -166,7 +166,7 @@ class FileTooLarge(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_STD_ERR_ENTITY_TOO_LARGE_RAW
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidRequest(AminoError):
@@ -175,7 +175,7 @@ class InvalidRequest(AminoError):
 	- **API Message** : Invalid Request. Please update to the latest version. If the problem continues, please contact us.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidSession(AminoError):
@@ -184,7 +184,7 @@ class InvalidSession(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AccessDenied(AminoError):
@@ -193,7 +193,7 @@ class AccessDenied(AminoError):
 	- **API Message** : Access denied.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UnexistentData(AminoError):
@@ -202,7 +202,7 @@ class UnexistentData(AminoError):
 	- **API Message** : The requested data does not exist.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ActionNotAllowed(AminoError):
@@ -211,7 +211,7 @@ class ActionNotAllowed(AminoError):
 	- **API Message** : Action not allowed.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ServiceUnderMaintenance(AminoError):
@@ -220,7 +220,7 @@ class ServiceUnderMaintenance(AminoError):
 	- **API Message** : Sorry, this service is under maintenance. Please check back later.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class MessageNeeded(AminoError):
@@ -229,7 +229,7 @@ class MessageNeeded(AminoError):
 	- **API Message** : Be more specific, please.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidAccountOrPassword(AminoError):
@@ -238,7 +238,7 @@ class InvalidAccountOrPassword(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AccountDisabled(AminoError):
@@ -247,7 +247,7 @@ class AccountDisabled(AminoError):
 	- **API Message** : This account is disabled.
 	- **API String** : AUTH_DISABLED_ACCOUNT
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidEmail(AminoError):
@@ -256,7 +256,7 @@ class InvalidEmail(AminoError):
 	- **API Message** : Invalid email address.
 	- **API String** : API_ERR_EMAIL
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidPassword(AminoError):
@@ -265,7 +265,7 @@ class InvalidPassword(AminoError):
 	- **API Message** : Invalid password. Password must be 6 characters or more and contain no spaces.
 	- **API String** : API_ERR_PASSWORD
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class EmailAlreadyTaken(AminoError):
@@ -274,7 +274,7 @@ class EmailAlreadyTaken(AminoError):
 	- **API Message** : Hey this email ``X`` has been registered already. You can try to log in with the email or edit the email.
 	- **API String** : API_ERR_EMAIL_TAKEN
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UnsupportedEmail(AminoError):
@@ -283,7 +283,7 @@ class UnsupportedEmail(AminoError):
 	- **API Message** : This email address is not supported.
 	- **API String** : API_ERR_EMAIL_TAKEN
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AccountDoesntExist(AminoError):
@@ -292,7 +292,7 @@ class AccountDoesntExist(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : AUTH_ACCOUNT_NOT_EXISTS
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidDevice(AminoError):
@@ -301,7 +301,7 @@ class InvalidDevice(AminoError):
 	- **API Message** : Error! Your device is currently not supported, or the app is out of date. Please update to the latest version.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class TooManyRequests(AminoError):
@@ -311,7 +311,7 @@ class TooManyRequests(AminoError):
 	- **API Message** 2) : A maximum of 3 accounts can be created from this device. If you forget your password, please reset it.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CantFollowYourself(AminoError):
@@ -320,7 +320,7 @@ class CantFollowYourself(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UserUnavailable(AminoError):
@@ -329,7 +329,7 @@ class UserUnavailable(AminoError):
 	- **API Message** : This user is unavailable.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class YouAreBanned(AminoError):
@@ -338,7 +338,7 @@ class YouAreBanned(AminoError):
 	- **API Message** : You are banned.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UserNotMemberOfCommunity(AminoError):
@@ -347,7 +347,7 @@ class UserNotMemberOfCommunity(AminoError):
 	- **API Message** : You have to join this Community first.
 	- **API String** : API_ERR_USER_NOT_IN_COMMUNITY
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class RequestRejected(AminoError):
@@ -356,7 +356,7 @@ class RequestRejected(AminoError):
 	- **API Message** : Request rejected. You have been temporarily muted (read only mode) because you have received a strike. To learn more, please check the Help Center.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ActivateAccount(AminoError):
@@ -365,7 +365,7 @@ class ActivateAccount(AminoError):
 	- **API Message** : Please activate your account first. Check your email, including your spam folder.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CantLeaveCommunity(AminoError):
@@ -374,7 +374,7 @@ class CantLeaveCommunity(AminoError):
 	- **API Message** : Sorry, you can not do this before transferring your Agent status to another member.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ReachedTitleLength(AminoError):
@@ -383,7 +383,7 @@ class ReachedTitleLength(AminoError):
 	- **API Message** : Sorry, the max length of member's title is limited to 20.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AccountDeleted(AminoError):
@@ -392,7 +392,7 @@ class AccountDeleted(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : AUTH_RECOVERABLE_DELETED_ACCOUNT
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_EMAIL_NO_PASSWORD(AminoError):
@@ -401,7 +401,7 @@ class API_ERR_EMAIL_NO_PASSWORD(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_EMAIL_NO_PASSWORD
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_COMMUNITY_USER_CREATED_COMMUNITIES_VERIFY(AminoError):
@@ -410,7 +410,7 @@ class API_ERR_COMMUNITY_USER_CREATED_COMMUNITIES_VERIFY(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_COMMUNITY_USER_CREATED_COMMUNITIES_VERIFY
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ReachedMaxTitles(AminoError):
@@ -419,7 +419,7 @@ class ReachedMaxTitles(AminoError):
 	- **API Message** : You can only add up to 20 Titles. Please choose the most relevant ones.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class VerificationRequired(AminoError):
@@ -428,7 +428,7 @@ class VerificationRequired(AminoError):
 	- **API Message** : Verification Required.
 	- **API String** : API_ERR_NEED_TWO_FACTOR_AUTHENTICATION
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_INVALID_AUTH_NEW_DEVICE_LINK(AminoError):
@@ -437,7 +437,7 @@ class API_ERR_INVALID_AUTH_NEW_DEVICE_LINK(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_INVALID_AUTH_NEW_DEVICE_LINK
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CommandCooldown(AminoError):
@@ -446,7 +446,7 @@ class CommandCooldown(AminoError):
 	- **API Message** : Whoa there! You've done too much too quickly. Take a break and try again later.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UserBannedByTeamAmino(AminoError):
@@ -455,7 +455,7 @@ class UserBannedByTeamAmino(AminoError):
 	- **API Message** : Sorry, this user has been banned by Team Amino.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class BadImage(AminoError):
@@ -464,7 +464,7 @@ class BadImage(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidThemepack(AminoError):
@@ -473,7 +473,7 @@ class InvalidThemepack(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidVoiceNote(AminoError):
@@ -482,7 +482,7 @@ class InvalidVoiceNote(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class RequestedNoLongerExists(AminoError):
@@ -491,7 +491,7 @@ class RequestedNoLongerExists(AminoError):
 	- **API Message** : Sorry, the requested data no longer exists. Try refreshing the view.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class PageRepostedTooRecently(AminoError):
@@ -500,7 +500,7 @@ class PageRepostedTooRecently(AminoError):
 	- **API Message** : Sorry, you have reported this page too recently.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InsufficientLevel(AminoError):
@@ -509,7 +509,7 @@ class InsufficientLevel(AminoError):
 	- **API Message** : This post type is restricted to members with a level ``X`` ranking and above.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class WallCommentingDisabled(AminoError):
@@ -518,7 +518,7 @@ class WallCommentingDisabled(AminoError):
 	- **API Message** : This member has disabled commenting on their wall.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CommunityNoLongerExists(AminoError):
@@ -527,7 +527,7 @@ class CommunityNoLongerExists(AminoError):
 	- **API Message** : This Community no longer exists.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidCodeOrLink(AminoError):
@@ -536,7 +536,7 @@ class InvalidCodeOrLink(AminoError):
 	- **API Message** : Sorry, this code or link is invalid.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CommunityNameAlreadyTaken(AminoError):
@@ -545,7 +545,7 @@ class CommunityNameAlreadyTaken(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CommunityCreateLimitReached(AminoError):
@@ -554,7 +554,7 @@ class CommunityCreateLimitReached(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_COMMUNITY_USER_CREATED_COMMUNITIES_EXCEED_QUOTA
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CommunityDisabled(AminoError):
@@ -563,7 +563,7 @@ class CommunityDisabled(AminoError):
 	- **API Message** : This Community is disabled.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CommunityDeleted(AminoError):
@@ -572,7 +572,7 @@ class CommunityDeleted(AminoError):
 	- **API Message** : This Community has been deleted.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class DuplicatePollOption(AminoError):
@@ -581,7 +581,7 @@ class DuplicatePollOption(AminoError):
 	- **API Message** : Sorry, you have duplicate poll options.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ReachedMaxPollOptions(AminoError):
@@ -590,7 +590,7 @@ class ReachedMaxPollOptions(AminoError):
 	- **API Message** : Sorry, you can only join or add up to 5 of your items per poll.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class TooManyChats(AminoError):
@@ -600,7 +600,7 @@ class TooManyChats(AminoError):
 	- **API String** : ``Unknown String``
 	"""
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ChatFull(AminoError):
@@ -609,7 +609,7 @@ class ChatFull(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class TooManyInviteUsers(AminoError):
@@ -618,7 +618,7 @@ class TooManyInviteUsers(AminoError):
 	- **API Message** : Sorry, you can only invite up to 999 people.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ChatInvitesDisabled(AminoError):
@@ -627,7 +627,7 @@ class ChatInvitesDisabled(AminoError):
 	- **API Message** : This user has disabled chat invite requests.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class RemovedFromChat(AminoError):
@@ -636,7 +636,7 @@ class RemovedFromChat(AminoError):
 	- **API Message** : You've been removed from this chatroom.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UserNotJoined(AminoError):
@@ -645,7 +645,7 @@ class UserNotJoined(AminoError):
 	- **API Message** : Sorry, this user has not joined.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_CHAT_VVCHAT_NO_MORE_REPUTATIONS(AminoError):
@@ -654,7 +654,7 @@ class API_ERR_CHAT_VVCHAT_NO_MORE_REPUTATIONS(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_CHAT_VVCHAT_NO_MORE_REPUTATIONS
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class MemberKickedByOrganizer(AminoError):
@@ -663,7 +663,7 @@ class MemberKickedByOrganizer(AminoError):
 	- **API Message** : This member was previously kicked by the organizer and cannot be reinvited.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class LevelFiveRequiredToEnableProps(AminoError):
@@ -672,7 +672,7 @@ class LevelFiveRequiredToEnableProps(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ChatViewOnly(AminoError):
@@ -681,7 +681,7 @@ class ChatViewOnly(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class ChatMessageTooBig(AminoError):
@@ -690,7 +690,7 @@ class ChatMessageTooBig(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_CHAT_MESSAGE_CONTENT_TOO_LONG
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InviteCodeNotFound(AminoError):
@@ -699,7 +699,7 @@ class InviteCodeNotFound(AminoError):
 	- **API Message** : Sorry, the requested data no longer exists. Try refreshing the view.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AlreadyRequestedJoinCommunity(AminoError):
@@ -708,7 +708,7 @@ class AlreadyRequestedJoinCommunity(AminoError):
 	- **API Message** : Sorry, you have already submitted a membership request.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_PUSH_SERVER_LIMITATION_APART(AminoError):
@@ -717,7 +717,7 @@ class API_ERR_PUSH_SERVER_LIMITATION_APART(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_PUSH_SERVER_LIMITATION_APART
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_PUSH_SERVER_LIMITATION_COUNT(AminoError):
@@ -726,7 +726,7 @@ class API_ERR_PUSH_SERVER_LIMITATION_COUNT(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_PUSH_SERVER_LIMITATION_COUNT
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_PUSH_SERVER_LINK_NOT_IN_COMMUNITY(AminoError):
@@ -735,7 +735,7 @@ class API_ERR_PUSH_SERVER_LINK_NOT_IN_COMMUNITY(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_PUSH_SERVER_LINK_NOT_IN_COMMUNITY
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class API_ERR_PUSH_SERVER_LIMITATION_TIME(AminoError):
@@ -744,7 +744,7 @@ class API_ERR_PUSH_SERVER_LIMITATION_TIME(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : API_ERR_PUSH_SERVER_LIMITATION_TIME
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AlreadyCheckedIn(AminoError):
@@ -753,7 +753,7 @@ class AlreadyCheckedIn(AminoError):
 	- **API Message** : Sorry, you can't check in any more.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AlreadyUsedMonthlyRepair(AminoError):
@@ -762,7 +762,7 @@ class AlreadyUsedMonthlyRepair(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AccountAlreadyRestored(AminoError):
@@ -771,7 +771,7 @@ class AccountAlreadyRestored(AminoError):
 	- **API Message** : Account already restored.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class IncorrectVerificationCode(AminoError):
@@ -780,7 +780,7 @@ class IncorrectVerificationCode(AminoError):
 	- **API Message** : Incorrect verification code.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class NotOwnerOfChatBubble(AminoError):
@@ -789,7 +789,7 @@ class NotOwnerOfChatBubble(AminoError):
 	- **API Message** : You are not the owner of this chat bubble.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class NotEnoughCoins(AminoError):
@@ -798,7 +798,7 @@ class NotEnoughCoins(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AlreadyPlayedLottery(AminoError):
@@ -807,7 +807,7 @@ class AlreadyPlayedLottery(AminoError):
 	- **API Message** : You have played the maximum number of lucky draws.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class CannotSendCoins(AminoError):
@@ -816,7 +816,7 @@ class CannotSendCoins(AminoError):
 	- **API Message** : ``Unknown Message``
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class AminoIDAlreadyChanged(AminoError):
@@ -825,7 +825,7 @@ class AminoIDAlreadyChanged(AminoError):
 	- **API Message** : Amino ID cannot be changed after you set it.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidAminoID(AminoError):
@@ -834,7 +834,7 @@ class InvalidAminoID(AminoError):
 	- **API Message** : Invalid Amino ID
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class InvalidName(AminoError):
@@ -843,7 +843,7 @@ class InvalidName(AminoError):
 	- **API Message** : Sorry, the name is invalid.
 	- **API String** : ``Unknown String``
 	"""
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class UserHasBeenDeleted(AminoError):
@@ -853,7 +853,7 @@ class UserHasBeenDeleted(AminoError):
 	- **API String** : ``Unknown String``
 	"""
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class IpTemporaryBan(AminoError):
@@ -863,7 +863,7 @@ class IpTemporaryBan(AminoError):
 	- **API String** : ``Unknown String``
 	"""
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 class FailedSubscribeFanClub(AminoError):
@@ -873,7 +873,7 @@ class FailedSubscribeFanClub(AminoError):
 	- **API String** : ``Unknown String``
 	"""
 
-	def __init__(self, *args, **kwargs):
+	def __init__(self, *args: Any, **kwargs: Any) -> None:
 		super().__init__(*args, **kwargs)
 
 
@@ -1065,7 +1065,7 @@ exceptions_list = {
 
 
 
-def _error(data: dict, response) -> Exception:
+def _error(data: dict[str, Any], response: Any) -> Exception:
 	"""La excepción de una respuesta de error de AltAmino, con su código en ``code``."""
 	apiCode = data.get("api:statuscode")
 	message = data.get("api:message")
@@ -1081,7 +1081,7 @@ def _error(data: dict, response) -> Exception:
 	return error
 
 
-async def checkAsyncException(response: AsyncHTTPResponse):
+async def checkAsyncException(response: AsyncHTTPResponse) -> None:
 	try:
 		data = await response.json()
 	except JSONDecodeError:
@@ -1090,7 +1090,7 @@ async def checkAsyncException(response: AsyncHTTPResponse):
 
 
 
-def checkException(response: HTTPResponse):
+def checkException(response: HTTPResponse) -> None:
 	try:
 		data = response.json()
 	except JSONDecodeError:
