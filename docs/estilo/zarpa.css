@@ -387,7 +387,7 @@
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--zarpa-tinta);
-  background: none;
+  background-color: var(--zarpa-papel);
   box-shadow: none;
 }
 
