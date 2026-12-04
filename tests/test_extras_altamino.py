@@ -198,3 +198,26 @@ class PruebasRutasDeLaApp(unittest.TestCase):
         patrones = cobertura.rutas_de_zarpa()
         faltan = sorted(r for m, r in de_la_app if not cobertura.cubierta(r, patrones))
         self.assertEqual(faltan, [])
+
+
+class PruebasRolesCosmeticosSincrono(unittest.TestCase):
+    def test_las_mismas_rutas(self):
+        from zarpa.api._sync.sub.extras import AltAminoExtrasModule as Sincrono
+
+        class Peticiones:
+            llamadas = []
+
+            def make_request(self, metodo, ruta, datos=None, **opciones):
+                self.llamadas.append((metodo, ruta, datos))
+                return type("R", (), {"json": lambda self: {"roleList": [{"roleId": "r1"}]}})()
+        m = object.__new__(Sincrono)
+        m.comId, m.req = 123, Peticiones()
+        self.assertEqual(m.get_cosmetic_roles(), [{"roleId": "r1"}])
+        m.create_cosmetic_role("Vino", ["#722F37"])
+        m.edit_cosmetic_role("r1", "Vino", ["#722F37"], 5)
+        m.delete_cosmetic_role("r1")
+        m.set_member_cosmetic_roles("u1", ["r1"])
+        with self.assertRaises(exceptions.WrongType):
+            m.set_member_cosmetic_roles("u1", ["r"] * 6)
+        self.assertEqual([r for _, r, _ in m.req.llamadas], ["/x123/s/cosmetic-role", "/x123/s/cosmetic-role", "/x123/s/cosmetic-role/r1",
+                                                             "/x123/s/cosmetic-role/r1", "/x123/s/user-profile/u1/cosmetic-role"])
