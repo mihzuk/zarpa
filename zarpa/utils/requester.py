@@ -13,6 +13,8 @@ from zarpa.utils.generators import Generator
 from zarpa.utils.constants import BASIC_HEADERS, api_url
 from zarpa.utils.exceptions import checkAsyncException, checkException
 from zarpa.utils.limiter import RateLimiter
+from zarpa.utils.network import NETWORK_ERRORS, connection_failed
+from zarpa.utils.redact import redact_body, redact_headers, redact_url
 
 class ContentTypeError(Exception):
 	"""
@@ -247,7 +249,10 @@ class Requester:
 		proxies = _proxy.for_httpx() if _proxy else None
 
 		with Client(proxy=proxies) as session:
-			resp = session.request(method, url, content=data, headers=req_headers)
+			try:
+				resp = session.request(method, url, content=data, headers=req_headers)
+			except NETWORK_ERRORS as e:
+				raise connection_failed(e, url) from e
 			response = HTTPResponse(
 				status=resp.status_code,
 				body=resp.content,
@@ -259,9 +264,9 @@ class Requester:
 			)
 			log.debug(
 				f"[https][{method}][{api or api_url}{endpoint or ''}][{resp.status_code}]: "
-				f"{len(body) if isinstance(body, bytes) else body or '{}'}\n"
-				f"Headers: {req_headers}\n"
-				f"Proxy: {_proxy.url if _proxy else 'No proxy'}"
+				f"{redact_body(body) or '{}'}\n"
+				f"Headers: {redact_headers(req_headers)}\n"
+				f"Proxy: {redact_url(_proxy.url if _proxy else None)}"
 			)
 			if isinstance(allowed_code, int):
 				allowed_code = [allowed_code]
@@ -302,27 +307,30 @@ class Requester:
 			else:
 				connector = _proxy.for_aiohttp_connector()  # SOCKS4/5
 
-		async with ClientSession(connector=connector) as session:
-			async with session.request(
-				method, url, data=data, headers=req_headers, proxy=proxy_url
-			) as resp:
-				response = AsyncHTTPResponse(
-					status=resp.status,
-					body=await resp.read(),
-					headers=dict(resp.headers),
-					url=str(resp.url),
-					method=method,
-					encoding=resp.get_encoding(),
-					request=HTTPRequest(method, url, data, req_headers, _proxy)
-				)
-				log.debug(
-					f"[https][{method}][{api or api_url}{endpoint or ''}][{response.status}]: "
-					f"{len(body) if isinstance(body, bytes) else body or '{}'}\n"
-					f"Headers: {req_headers}\n"
-					f"Proxy: {_proxy.url if _proxy else 'No proxy'}"
-				)
-				if isinstance(allowed_code, int):
-					allowed_code = [allowed_code]
-				if response.status not in allowed_code:
-					await checkAsyncException(response)
-				return response
+		try:
+			async with ClientSession(connector=connector) as session:
+				async with session.request(
+					method, url, data=data, headers=req_headers, proxy=proxy_url
+				) as resp:
+					response = AsyncHTTPResponse(
+						status=resp.status,
+						body=await resp.read(),
+						headers=dict(resp.headers),
+						url=str(resp.url),
+						method=method,
+						encoding=resp.get_encoding(),
+						request=HTTPRequest(method, url, data, req_headers, _proxy)
+					)
+					log.debug(
+						f"[https][{method}][{api or api_url}{endpoint or ''}][{response.status}]: "
+						f"{redact_body(body) or '{}'}\n"
+						f"Headers: {redact_headers(req_headers)}\n"
+						f"Proxy: {redact_url(_proxy.url if _proxy else None)}"
+					)
+					if isinstance(allowed_code, int):
+						allowed_code = [allowed_code]
+					if response.status not in allowed_code:
+						await checkAsyncException(response)
+					return response
+		except NETWORK_ERRORS as e:
+			raise connection_failed(e, url) from e
