@@ -227,11 +227,11 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return [Blog(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/feed/blog-all?pagingType=t&size={size}")).json()).get("blogList") or []]
 
-	async def get_global_community_info(self) -> dict[str, Any]:
+	async def get_global_community_info(self) -> Community:
 		"""
 		The information of the global space of AltAmino (community 0) (tested live).
 		"""
-		return (await (await self.req.make_async_request("GET", "/g/s/community/info")).json()).get("community") or {}
+		return Community((await (await self.req.make_async_request("GET", "/g/s/community/info")).json()).get("community") or {})
 
 	async def get_global_configuration(self) -> dict[str, Any]:
 		"""
@@ -355,7 +355,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		url = f"/g/s/blog/{blogId}/g-comment?sort={sorting}&start={start}&size={size}"
 		return [Comment(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("commentList") or []]
 
-	async def comment_on_global_blog(self, blogId: str, message: str, replyTo: str | None = None) -> dict[str, Any]:
+	async def comment_on_global_blog(self, blogId: str, message: str, replyTo: str | None = None) -> Comment:
 		"""
 		Comment on a post of the global space, or answer a comment (tested live).
 
@@ -366,7 +366,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		data = {"content": message, "mediaList": [], "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
 		if replyTo: data["respondTo"] = replyTo
-		return (await (await self.req.make_async_request("POST", f"/g/s/blog/{blogId}/g-comment", data)).json()).get("comment") or {}
+		return Comment((await (await self.req.make_async_request("POST", f"/g/s/blog/{blogId}/g-comment", data)).json()).get("comment") or {})
 
 	async def delete_global_blog_comment(self, blogId: str, commentId: str) -> dict[str, Any]:
 		"""
@@ -470,7 +470,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		data = {"ndcIdList": comIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", "/g/s/community/joined/reorder", data)).json()
 
-	async def buy_global_store_item(self, objectId: str, objectType: int) -> dict[str, Any]:
+	async def buy_global_store_item(self, objectId: str, objectType: int) -> resp.StoreItem:
 		"""
 		Buy something of the global store; it costs its price in coins (free ones too).
 
@@ -479,7 +479,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		- objectType : 114 a sticker collection, 116 a chat bubble, 122 an avatar frame.
 		"""
 		data = {"objectId": objectId, "objectType": objectType, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", "/g/s/store/purchase", data)).json()).get("storeItem") or {}
+		return resp.StoreItem((await (await self.req.make_async_request("POST", "/g/s/store/purchase", data)).json()).get("storeItem") or {})
 
 	async def get_membership_products(self) -> list[dict[str, Any]]:
 		"""

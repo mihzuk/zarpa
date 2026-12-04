@@ -22,24 +22,24 @@ class AltTeamModule(SyncBaseClass):
 
         return result.json()
 
-    def link_telegram(self, telegram_id: int, amino_id: str | None = None) -> dict[str, Any]:
+    def link_telegram(self, telegramId: int, aminoId: str | None = None) -> dict[str, Any]:
         """
         Link Telegram ID to AltAmino account.
         """
-        payload: dict[str, Any] = {"telegramId": telegram_id}
-        if amino_id:
-            payload["aminoId"] = amino_id
+        payload: dict[str, Any] = {"telegramId": telegramId}
+        if aminoId:
+            payload["aminoId"] = aminoId
 
         result = self.req.make_request("POST", "/g/s/altteam/telegram/link", payload)
         return result.json()
 
-    def unlink_telegram(self, amino_id: str | None = None) -> dict[str, Any]:
+    def unlink_telegram(self, aminoId: str | None = None) -> dict[str, Any]:
         """
         Unlink Telegram ID from AltAmino account.
         """
         payload = {}
-        if amino_id:
-            payload["aminoId"] = amino_id
+        if aminoId:
+            payload["aminoId"] = aminoId
 
         result = self.req.make_request("POST", "/g/s/altteam/telegram/unlink", payload)
         return result.json()

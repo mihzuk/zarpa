@@ -12,7 +12,7 @@ from zarpa.utils import exceptions
 class AuthModule(SyncBaseClass):
 
 
-	def login(self, email: str, password: str | None = None, secret: str | None = None, client_type: int = args.ClientTypes.User) -> respObject.AuthData:
+	def login(self, email: str, password: str | None = None, secret: str | None = None, clientType: int = args.ClientTypes.User) -> respObject.AuthData:
 		"""
 		Login into an account.
 
@@ -20,7 +20,7 @@ class AuthModule(SyncBaseClass):
 		- email : Email of the account.
 		- password : Password of the account.
 		- secret : secret of the account
-		- client_type: Type of Client.
+		- clientType: Type of Client.
 		"""
 		if password is None and secret is None: raise exceptions.SpecifyType("Either password or secret must be provided.")
 		result = self.req.make_request("POST", "/g/s/auth/login", {
@@ -28,7 +28,7 @@ class AuthModule(SyncBaseClass):
 			"v": 2,
 			"secret": secret if secret else f"0 {password}",
 			"deviceID": self.deviceId,
-			"clientType": client_type,
+			"clientType": clientType,
 			"action": "normal",
 		})
 
@@ -73,13 +73,13 @@ class AuthModule(SyncBaseClass):
 		return self.me
 
 
-	def logout(self, client_type: int = args.ClientTypes.User) -> respObject.BaseObject:
+	def logout(self, clientType: int = args.ClientTypes.User) -> respObject.BaseObject:
 		"""
 		Logout from an account.
 		"""
 		result = (self.req.make_request("POST", "/g/s/auth/logout", {
 			"deviceID": self.deviceId,
-			"clientType": client_type#Generator.sid_to_client_type(self.sid),
+			"clientType": clientType,
 		})).json()
 		self.set_sid(None)
 		self.set_userId(None)

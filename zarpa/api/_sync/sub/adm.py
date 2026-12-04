@@ -410,7 +410,7 @@ class CommunityAdminModule(SyncBaseClass):
 		}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/notice", data)).json()
 
-	def get_reports_page(self, status: str = "pending", size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict[str, Any]]:
+	def get_reports_page(self, status: str = "pending", size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[resp.ReportLog]:
 		"""
 		The reports (flags) of the community, for the staff, with the token of the next page (tested live).
 
@@ -422,7 +422,7 @@ class CommunityAdminModule(SyncBaseClass):
 		url = f"/x{comId or self.comId}/s/flag?size={size}&status={status}&type=all&pagingType=t"
 		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
 		data = (self.req.make_request("GET", url)).json()
-		return Page(list(data.get("flagList") or []), (data.get("paging") or {}).get("nextPageToken"))
+		return Page([resp.ReportLog(x) for x in data.get("flagList") or []], (data.get("paging") or {}).get("nextPageToken"))
 
 	def get_join_requests(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
@@ -464,7 +464,7 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/g/s-x{comId or self.comId}/community/invitation/{invitationId}")).json()
 
-	def create_blog_category(self, title: str, content: str = "", icon: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
+	def create_blog_category(self, title: str, content: str = "", icon: str | None = None, comId: str | int | None = None) -> resp.BlogCategory:
 		"""
 		Create a category for the posts of the community; only leaders (tested live).
 
@@ -474,9 +474,9 @@ class CommunityAdminModule(SyncBaseClass):
 		- icon : Link of an image already uploaded.
 		"""
 		data = {"label": title, "content": content, "icon": icon, "timestamp": int(time() * 1000)}
-		return ((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category", data)).json()).get("blogCategory") or {}
+		return resp.BlogCategory(((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category", data)).json()).get("blogCategory") or {})
 
-	def edit_blog_category(self, categoryId: str, title: str | None = None, content: str | None = None, icon: str | None = None, hidden: bool | None = None, comId: str | int | None = None) -> dict[str, Any]:
+	def edit_blog_category(self, categoryId: str, title: str | None = None, content: str | None = None, icon: str | None = None, hidden: bool | None = None, comId: str | int | None = None) -> resp.BlogCategory:
 		"""
 		Change a category of posts; only leaders (tested live).
 
@@ -492,7 +492,7 @@ class CommunityAdminModule(SyncBaseClass):
 		if content is not None: data["content"] = content
 		if icon is not None: data["icon"] = icon
 		if hidden is not None: data["status"] = 9 if hidden else 0
-		return ((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category/{categoryId}", data)).json()).get("blogCategory") or {}
+		return resp.BlogCategory(((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category/{categoryId}", data)).json()).get("blogCategory") or {})
 
 	def delete_blog_category(self, categoryId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""

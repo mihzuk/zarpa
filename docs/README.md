@@ -14,6 +14,7 @@ websocket) para que tu bot solo tenga que decir qué hacer.
 5. [Errores](errores.md): qué excepciones lanza y cómo capturarlas.
 6. [Proxys](proxys.md): HTTP y SOCKS, uno o varios.
 7. [Registro](registro.md): ver qué hace zarpa por dentro (logging).
+8. [Estabilidad y versiones](estabilidad.md): qué puede cambiar entre versiones y cómo se avisa.
 
 ## Ejemplos
 

@@ -434,7 +434,7 @@ class CommunityModule(AsyncBaseClass):
 		url = f"/x{self.comId}/s/shared-folder/files?type=my-uploads&start={start}&size={size}" if not userId else f"/x{self.comId}/s/shared-folder/files?uid={userId}&start={start}&size={size}"
 		return [resp.SharedFile(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("fileList") or []]
 
-	async def upload_shared_files(self, images: list[str], title: str = "", folderId: str | None = None) -> list[dict[str, Any]]:
+	async def upload_shared_files(self, images: list[str], title: str = "", folderId: str | None = None) -> list[resp.SharedFile]:
 		"""
 		Put images in the shared folder (up to 50, links of ``upload_media``), and in one of its
 		folders if you want (tested live). Returns the new files.
@@ -446,9 +446,9 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		data: dict[str, Any] = {"mediaList": [[100, link, None] for link in images], "title": title, "timestamp": int(time() * 1000)}
 		if folderId: data["folderId"] = folderId
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files", data)).json()).get("fileList") or []
+		return [resp.SharedFile(x) for x in (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files", data)).json()).get("fileList") or []]
 
-	async def rename_shared_file(self, fileId: str, title: str) -> dict[str, Any]:
+	async def rename_shared_file(self, fileId: str, title: str) -> resp.SharedFile:
 		"""
 		Change the title of a file of the shared folder; its author or the staff (tested live).
 
@@ -457,7 +457,7 @@ class CommunityModule(AsyncBaseClass):
 		- title : The new title.
 		"""
 		data = {"title": title, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/title", data)).json()).get("file") or {}
+		return resp.SharedFile((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/title", data)).json()).get("file") or {})
 
 	async def delete_shared_files(self, fileIds: list[str]) -> dict[str, Any]:
 		"""
@@ -597,7 +597,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/sticker-collection?type=my-collection&includeStickers=true&start={start}&size={size}")).json()
 		return [resp.StickerCollection(x) for x in data.get("stickerCollectionList") or []]
 
-	async def create_sticker_collection(self, name: str, stickers: list[dict[str, Any]], description: str = "", iconIndex: int = 0) -> dict[str, Any]:
+	async def create_sticker_collection(self, name: str, stickers: list[dict[str, Any]], description: str = "", iconIndex: int = 0) -> resp.StickerCollection:
 		"""
 		Make a sticker collection for the community (tested live). Returns the collection.
 
@@ -608,9 +608,9 @@ class CommunityModule(AsyncBaseClass):
 		- iconIndex : Which sticker is the icon of the collection.
 		"""
 		data = {"name": name, "description": description, "stickerList": stickers, "iconSourceStickerIndex": iconIndex, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection", data)).json()).get("stickerCollection") or {}
+		return resp.StickerCollection((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection", data)).json()).get("stickerCollection") or {})
 
-	async def edit_sticker_collection(self, collectionId: str, name: str | None = None, description: str | None = None) -> dict[str, Any]:
+	async def edit_sticker_collection(self, collectionId: str, name: str | None = None, description: str | None = None) -> resp.StickerCollection:
 		"""
 		Change the name or the description of a sticker collection of the account (tested live).
 		Returns the collection.
@@ -623,7 +623,7 @@ class CommunityModule(AsyncBaseClass):
 		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if name is not None: data["name"] = name
 		if description is not None: data["description"] = description
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}", data)).json()).get("stickerCollection") or {}
+		return resp.StickerCollection((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}", data)).json()).get("stickerCollection") or {})
 
 	async def delete_sticker_collection(self, collectionId: str) -> dict[str, Any]:
 		"""
@@ -645,7 +645,7 @@ class CommunityModule(AsyncBaseClass):
 		accion = "activate" if active else "deactivate"
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/{accion}", {"timestamp": int(time() * 1000)})).json()
 
-	async def add_sticker(self, collectionId: str, icon: str, name: str = "Sticker") -> dict[str, Any]:
+	async def add_sticker(self, collectionId: str, icon: str, name: str = "Sticker") -> resp.Sticker:
 		"""
 		Add a sticker to a collection of the account (tested live). Returns the sticker.
 
@@ -655,7 +655,7 @@ class CommunityModule(AsyncBaseClass):
 		- name : Name of the sticker.
 		"""
 		data = {"icon": icon, "name": name, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/stickers", data)).json()).get("sticker") or {}
+		return resp.Sticker((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/stickers", data)).json()).get("sticker") or {})
 
 	async def delete_stickers(self, collectionId: str, stickerIds: list[str]) -> dict[str, Any]:
 		"""
@@ -668,7 +668,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"stickerIdList": stickerIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/stickers/batch-delete", data)).json()
 
-	async def save_sticker(self, icon: str, name: str = "Sticker") -> dict[str, Any]:
+	async def save_sticker(self, icon: str, name: str = "Sticker") -> resp.Sticker:
 		"""
 		Save a sticker seen in a chat in the personal collection of the account
 		(``personal-<userId>``); only with Amino+ (tested live).
@@ -678,7 +678,7 @@ class CommunityModule(AsyncBaseClass):
 		- name : Name of the sticker.
 		"""
 		data = {"icon": icon, "name": name, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker/save-as", data)).json()).get("sticker") or {}
+		return resp.Sticker((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker/save-as", data)).json()).get("sticker") or {})
 
 	async def get_fan_club(self, userId: str) -> resp.FanClub:
 		"""
@@ -711,7 +711,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return [resp.FanClub(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/fans?start={start}&size={size}")).json()).get("fanClubList") or []]
 
-	async def subscribe_fan_club(self, userId: str, autoRenew: bool = False) -> list[dict[str, Any]]:
+	async def subscribe_fan_club(self, userId: str, autoRenew: bool = False) -> list[resp.FanClub]:
 		"""
 		Join the fan club of a member for 30 days; it costs the monthly fee of the club, in coins.
 
@@ -720,9 +720,9 @@ class CommunityModule(AsyncBaseClass):
 		- autoRenew : Keep it on after the 30 days (a saved wish: AltAmino does not renew yet).
 		"""
 		data = {"paymentContext": {"transactionId": str(uuid4()), "isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/subscribe", data)).json()).get("fanClubList") or []
+		return [resp.FanClub(x) for x in (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/subscribe", data)).json()).get("fanClubList") or []]
 
-	async def set_fan_club_auto_renew(self, userId: str, autoRenew: bool) -> dict[str, Any]:
+	async def set_fan_club_auto_renew(self, userId: str, autoRenew: bool) -> resp.FanClub:
 		"""
 		Change the renewal of a fan club the account is subscribed to.
 
@@ -731,7 +731,7 @@ class CommunityModule(AsyncBaseClass):
 		- autoRenew : True to renew it.
 		"""
 		data = {"paymentContext": {"isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/config", data)).json()).get("fanClub") or {}
+		return resp.FanClub((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/config", data)).json()).get("fanClub") or {})
 
 	async def unsubscribe_fan_club(self, userId: str) -> dict[str, Any]:
 		"""
@@ -754,7 +754,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"enabled": enabled, "monthlyFee": monthlyFee, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/creator-config", data)).json()).get("influencerInfo") or {}
 
-	async def buy_store_item(self, objectId: str, objectType: int) -> dict[str, Any]:
+	async def buy_store_item(self, objectId: str, objectType: int) -> resp.StoreItem:
 		"""
 		Buy something of the store of the community; it costs its price in coins (free ones too).
 
@@ -763,7 +763,7 @@ class CommunityModule(AsyncBaseClass):
 		- objectType : 114 a sticker collection, 116 a chat bubble, 122 an avatar frame.
 		"""
 		data = {"objectId": objectId, "objectType": objectType, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/store/purchase", data)).json()).get("storeItem") or {}
+		return resp.StoreItem((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/store/purchase", data)).json()).get("storeItem") or {})
 
 	async def get_recommended_store_items(self, section: str = "avatar-frame", objectId: str | None = None, size: int = 25) -> list[resp.StoreItem]:
 		"""

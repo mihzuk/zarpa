@@ -408,7 +408,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/notice", data)).json()
 
-	async def get_reports_page(self, status: str = "pending", size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict[str, Any]]:
+	async def get_reports_page(self, status: str = "pending", size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[resp.ReportLog]:
 		"""
 		The reports (flags) of the community, for the staff, with the token of the next page (tested live).
 
@@ -420,7 +420,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		url = f"/x{comId or self.comId}/s/flag?size={size}&status={status}&type=all&pagingType=t"
 		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
 		data = await (await self.req.make_async_request("GET", url)).json()
-		return Page(list(data.get("flagList") or []), (data.get("paging") or {}).get("nextPageToken"))
+		return Page([resp.ReportLog(x) for x in data.get("flagList") or []], (data.get("paging") or {}).get("nextPageToken"))
 
 	async def get_join_requests(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
@@ -462,7 +462,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/g/s-x{comId or self.comId}/community/invitation/{invitationId}")).json()
 
-	async def create_blog_category(self, title: str, content: str = "", icon: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
+	async def create_blog_category(self, title: str, content: str = "", icon: str | None = None, comId: str | int | None = None) -> resp.BlogCategory:
 		"""
 		Create a category for the posts of the community; only leaders (tested live).
 
@@ -472,9 +472,9 @@ class CommunityAdminModule(AsyncBaseClass):
 		- icon : Link of an image already uploaded.
 		"""
 		data = {"label": title, "content": content, "icon": icon, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/blog-category", data)).json()).get("blogCategory") or {}
+		return resp.BlogCategory((await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/blog-category", data)).json()).get("blogCategory") or {})
 
-	async def edit_blog_category(self, categoryId: str, title: str | None = None, content: str | None = None, icon: str | None = None, hidden: bool | None = None, comId: str | int | None = None) -> dict[str, Any]:
+	async def edit_blog_category(self, categoryId: str, title: str | None = None, content: str | None = None, icon: str | None = None, hidden: bool | None = None, comId: str | int | None = None) -> resp.BlogCategory:
 		"""
 		Change a category of posts; only leaders (tested live).
 
@@ -490,7 +490,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		if content is not None: data["content"] = content
 		if icon is not None: data["icon"] = icon
 		if hidden is not None: data["status"] = 9 if hidden else 0
-		return (await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/blog-category/{categoryId}", data)).json()).get("blogCategory") or {}
+		return resp.BlogCategory((await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/blog-category/{categoryId}", data)).json()).get("blogCategory") or {})
 
 	async def delete_blog_category(self, categoryId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""

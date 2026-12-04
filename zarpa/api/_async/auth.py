@@ -10,7 +10,7 @@ from zarpa.utils import exceptions
 class AuthModule(AsyncBaseClass):
 
 
-	async def login(self, email: str, password: str | None = None, secret: str | None = None, client_type: int = args.ClientTypes.User) -> respObject.AuthData:
+	async def login(self, email: str, password: str | None = None, secret: str | None = None, clientType: int = args.ClientTypes.User) -> respObject.AuthData:
 		"""
 		Login into an account.
 
@@ -18,7 +18,7 @@ class AuthModule(AsyncBaseClass):
 		- email : Email of the account.
 		- password : Password of the account.
 		- secret : secret of the account
-		- client_type: Type of Client.
+		- clientType: Type of Client.
 		"""
 		if password is None and secret is None: raise exceptions.SpecifyType("Either password or secret must be provided.")
 		result = await self.req.make_async_request("POST", "/g/s/auth/login", {
@@ -26,7 +26,7 @@ class AuthModule(AsyncBaseClass):
 			"v": 2,
 			"secret": secret if secret else f"0 {password}",
 			"deviceID": self.deviceId,
-			"clientType": client_type,
+			"clientType": clientType,
 			"action": "normal",
 		})
 
@@ -71,13 +71,13 @@ class AuthModule(AsyncBaseClass):
 		return self.me
 
 
-	async def logout(self, client_type: int = args.ClientTypes.User) -> respObject.BaseObject:
+	async def logout(self, clientType: int = args.ClientTypes.User) -> respObject.BaseObject:
 		"""
 		Logout from an account.
 		"""
 		result = await (await self.req.make_async_request("POST", "/g/s/auth/logout", {
 			"deviceID": self.deviceId,
-			"clientType": client_type#Generator.sid_to_client_type(self.sid),
+			"clientType": clientType,
 		})).json()
 		self.set_sid(None)
 		self.set_userId(None)

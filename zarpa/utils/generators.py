@@ -12,7 +12,6 @@ from uuid import uuid4
 from hmac import new
 import re
 
-from zarpa.utils.exceptions import DeprecatedFunction
 from zarpa.utils.constants import (
     SIG_KEY,
     DEVICE_KEY,
@@ -77,37 +76,6 @@ class Generator:
     @staticmethod
     def update_deviceId(device: str) -> str:
         return Generator.gen_deviceId(bytes.fromhex(device[2:42]))
-
-
-
-    @staticmethod
-    def decode_sid(SID: str) -> dict[str, Any]:
-        """
-        Not available in AltAmino: its sids are random tokens with nothing inside (in Amino they
-        carried the account, the IP and the time). Save ``client.userId`` together with
-        ``client.sid`` to use ``login_sid`` later.
-        """
-        raise DeprecatedFunction("AltAmino sids are random tokens and cannot be decoded; save client.userId with the sid")
-
-    @staticmethod
-    def sid_to_uid(SID: str) -> str:
-        """Not available in AltAmino (see ``decode_sid``)."""
-        return str(Generator.decode_sid(SID)["2"])
-
-    @staticmethod
-    def sid_to_ip_address(SID: str) -> str:
-        """Not available in AltAmino (see ``decode_sid``)."""
-        return str(Generator.decode_sid(SID)["4"])
-
-    @staticmethod
-    def sid_to_created_time(SID: str) -> int:
-        """Not available in AltAmino (see ``decode_sid``)."""
-        return int(Generator.decode_sid(SID)["5"])
-
-    @staticmethod
-    def sid_to_client_type(SID: str) -> int:
-        """Not available in AltAmino (see ``decode_sid``)."""
-        return int(Generator.decode_sid(SID)["6"])
 
 
 

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import ItemsView, Iterator, KeysView, Mapping, ValuesView
-from typing import Any
+import warnings
+from typing import TYPE_CHECKING, Any, ClassVar
 
 
 class BaseObject:
@@ -23,6 +24,20 @@ class BaseObject:
         self.api_statuscode = self.data.get("api:statuscode")
         self.api_duration = self.data.get("api:duration")
         self.api_timestamp = self.data.get("api:timestamp")
+
+    #los nombres de antes de cada atributo (viejo -> nuevo): aún valen, con un aviso
+    _ALIAS: ClassVar[dict[str, str]] = {}
+
+    #fuera de mypy: así un nombre mal escrito sigue siendo un error de tipos
+    if not TYPE_CHECKING:
+        def __getattr__(self, name: str) -> Any:
+            #solo llega aquí lo que no es un atributo del objeto
+            nuevo = type(self)._ALIAS.get(name)
+            if nuevo is None:
+                raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+            warnings.warn(f"{type(self).__name__}.{name} is deprecated and will be removed in zarpa 2.0; use .{nuevo}",
+                          DeprecationWarning, stacklevel=2)
+            return getattr(self, nuevo)
 
     #leerlo como el diccionario de la respuesta
     def __getitem__(self, key: str) -> Any:
