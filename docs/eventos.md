@@ -118,6 +118,11 @@ await client.online(com_id)                 #aparecer en línea en la comunidad
 Y las salas de proyección: `start_screening_room`, `set_screening_playlist`, `join_live_chat`,
 `leave_live_chat`.
 
+> [!NOTE]
+> Estas acciones manejan la sala (quién está, la cola, la lista de vídeos), no el audio ni el
+> vídeo: esos van por Agora desde el móvil de quien presenta, y hoy no llegan a nadie por un fallo
+> del lado de AltAmino. Lo explica el [README](https://github.com/mihzuk/zarpa#salas-de-voz-vídeo-y-proyección).
+
 ### Salas en directo y chats abiertos
 
 | Acción | Qué hace | El servidor responde |
