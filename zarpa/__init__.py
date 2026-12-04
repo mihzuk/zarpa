@@ -52,7 +52,7 @@ try:
 	__version__ = _version("zarpa")
 except PackageNotFoundError:
 	#sin instalar (por ejemplo, ejecutando desde el código fuente)
-	__version__ = "0.10.0"
+	__version__ = "0.11.0"
 __title__ = "zarpa"
 __license__ = "MIT"
 __copyright__ = "Copyright 2025 alx0rr; Copyright 2026 mihzuk"

@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.11.0](https://github.com/mihzuk/zarpa/compare/v0.10.0...v0.11.0) (2026-12-04)
+
+
+### Novedades
+
+* carpeta compartida completa, stickers propios, clubs de fans, compras en la tienda, Amino+ y ordenar las comunidades de la cuenta ([a0ac085](https://github.com/mihzuk/zarpa/commit/a0ac085f8f69b85cf530c9e6c812422742d3deda))
+* cliente global con todas las funciones de comunidad y las rutas que faltaban del servidor (cobertura del 100 %) ([abadf86](https://github.com/mihzuk/zarpa/commit/abadf863422b82d94c434abc4a1a7b43e0de408e))
+* guía «tu primer bot en 5 minutos», ejemplos de moderación, juego, encuestas y música, prueba de reconexión y comprobación en vivo ([905fb5d](https://github.com/mihzuk/zarpa/commit/905fb5d589f6ff5adafe93b0ee33b9228be76207))
+* límite de peticiones como el de AltAmino, errores con su código y los propios de AltAmino, y cobertura automática de las rutas del servidor ([cc0574a](https://github.com/mihzuk/zarpa/commit/cc0574a524ca0babe8f2f4d3c46861aebd96f78e))
+* los objetos de respuesta se leen también como diccionario, y wikis, blogs globales, comentarios globales y el historial de monedas salen con su objeto ([bf95076](https://github.com/mihzuk/zarpa/commit/bf950768b6ee034ea1da21c978ef8d9671783afd))
+* pedir la palabra y gestionar la cola en las salas, quitar la presentación, chats abiertos, quién está en la sala y marcar como leído por el websocket; las respuestas de las salas llegan con nombre ([ccde18e](https://github.com/mihzuk/zarpa/commit/ccde18e8eed3da8b35ee04ccc72493a72e9bb4a7))
+
+
+### Arreglos
+
+* el cliente síncrono llama a los manejadores de errores, ignora los mensajes sin datos e is_command no falla con manejadores que guardan listas ([74a7959](https://github.com/mihzuk/zarpa/commit/74a7959dd6aaeb057f8ef30a19a9eb24c49cdcc1))
+
 ## [0.10.0](https://github.com/mihzuk/zarpa/compare/v0.9.0...v0.10.0) (2026-12-04)
 
 
