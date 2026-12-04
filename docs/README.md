@@ -8,6 +8,10 @@
   <sub>Todo lo que necesitas para que tu bot de AltAmino hable, escuche y modere.</sub>
 </p>
 
+<p align="center">
+  <sub>🌐 Español · <a href="en/README.md">English</a></sub>
+</p>
+
 zarpa es una **librería de Python para crear bots de AltAmino**. Se instala con `pip install zarpa`
 y se encarga de hablar con la API de AltAmino (iniciar sesión, firmar las peticiones, el
 websocket) para que tu bot solo tenga que decir qué hacer.

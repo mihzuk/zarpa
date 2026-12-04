@@ -139,7 +139,7 @@ await client.approve_speaker(chat_id, com_id, user_id)
 
 ## Documentación
 
-También en la web, con buscador y la referencia de todas las funciones: **[mihzuk.github.io/zarpa](https://mihzuk.github.io/zarpa/)**.
+También en la web, con buscador y la referencia de todas las funciones: **[mihzuk.github.io/zarpa](https://mihzuk.github.io/zarpa/)** (y en inglés: [/en](https://mihzuk.github.io/zarpa/en/)).
 
 | Página | Para qué |
 |---|---|

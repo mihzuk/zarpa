@@ -1,7 +1,8 @@
 #la web de la documentación (https://mihzuk.github.io/zarpa/), hecha con MkDocs y Material.
 #Usa las mismas páginas de docs/ que se leen en GitHub: herramientas/web.py les quita lo que solo
 #sirve allí y genera la referencia de funciones desde el código.
-#En local: pip install -e ".[web]" y mkdocs serve
+#mkdocs.en.yml hace la versión en inglés (docs/en/), que se publica en /en/.
+#En local: pip install -e ".[web]" y mkdocs serve (o mkdocs serve -f mkdocs.en.yml)
 site_name: zarpa
 site_description: La librería de Python para crear bots de AltAmino.
 site_url: https://mihzuk.github.io/zarpa/
@@ -10,10 +11,16 @@ repo_name: mihzuk/zarpa
 edit_uri: edit/main/docs/
 copyright: MIT · zarpa no es un proyecto oficial de AltAmino.
 strict: true
+#la versión en inglés va aparte (mkdocs.en.yml)
+exclude_docs: |
+  en/
 
 theme:
   name: material
   language: es
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   logo: imagenes/zarpa.svg
   favicon: imagenes/zarpa.png
   palette:
@@ -38,11 +45,22 @@ theme:
     - navigation.top
     - navigation.footer
     - navigation.indexes
+    - navigation.path
     - search.suggest
     - search.highlight
     - content.code.copy
     - content.action.edit
     - toc.follow
+
+#el selector de idioma, arriba
+extra:
+  alternate:
+    - name: Español
+      link: /zarpa/
+      lang: [es, en]
+    - name: English
+      link: /zarpa/en/
+      lang: en
 
 extra_css:
   - estilo/zarpa.css
@@ -74,7 +92,7 @@ nav:
 
 plugins:
   - search:
-      lang: es
+      lang: [es, en]
   - mkdocstrings:
       handlers:
         python:

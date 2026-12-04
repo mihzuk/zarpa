@@ -60,6 +60,10 @@
         {
           "type": "generic",
           "path": "docs/empezar.md"
+        },
+        {
+          "type": "generic",
+          "path": "docs/en/empezar.md"
         }
       ]
     }

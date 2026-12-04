@@ -25,7 +25,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[web]"
+      #primero la española (limpia site/) y luego la inglesa, en site/en/
       - run: mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - run: mkdocs build --strict -f mkdocs.en.yml
         env:
           NO_MKDOCS_2_WARNING: "1"
       - if: github.event_name != 'pull_request'
