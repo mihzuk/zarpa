@@ -56,6 +56,19 @@ jobs:
       - run: pip install -e .
       - run: python -m unittest discover -s tests -t . -v
 
+  cobertura:
+    name: Cobertura de las pruebas (mínimo 90 %)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e . coverage
+      - run: coverage run -m unittest discover -s tests -t .
+      #falla si baja del mínimo de pyproject.toml ([tool.coverage.report] fail_under)
+      - run: coverage report
+
   paquete:
     name: Construir el paquete
     runs-on: ubuntu-latest

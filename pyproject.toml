@@ -39,7 +39,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["ruff", "mypy", "types-aiofiles", "types-colorama", "build", "twine", "pip-audit"]
+dev = ["ruff", "mypy", "types-aiofiles", "types-colorama", "build", "twine", "pip-audit", "coverage"]
 
 [project.urls]
 Homepage = "https://github.com/mihzuk/zarpa"
@@ -55,6 +55,14 @@ include = ["zarpa*"]
 zarpa = ["py.typed"]
 
 #revisa los tipos de la librería (GitHub Actions lo pasa en cada push)
+[tool.coverage.run]
+source = ["zarpa"]
+
+[tool.coverage.report]
+fail_under = 90
+skip_covered = true
+show_missing = true
+
 [tool.mypy]
 files = ["zarpa"]
 python_version = "3.11"
