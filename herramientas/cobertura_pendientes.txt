@@ -1,1 +1,5 @@
 #Rutas del servidor que zarpa aún no usa (las escribe herramientas/cobertura.py --actualizar)
+DELETE /x{}/s/cosmetic-role/{}
+GET /x{}/s/cosmetic-role
+POST /x{}/s/cosmetic-role
+POST /x{}/s/cosmetic-role/{}

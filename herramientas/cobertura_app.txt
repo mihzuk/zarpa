@@ -1,0 +1,38 @@
+#Rutas que usa la app de AltAmino (paquete com.altamino.compat del APK) y que no están en el código
+#publicado del servidor. Cuentan como las del servidor: comprobadas en vivo el 04/12/2026.
+#cosméticos: color del nombre y efecto de perfil
+GET /x{}/s/cosmetics/me
+POST /x{}/s/cosmetics/me
+GET /g/s/cosmetics/me
+POST /g/s/cosmetics/me
+POST /g/s/cosmetics/effects/{}/purchase
+#color de los títulos
+GET /x{}/s/title-name-color
+POST /x{}/s/title-name-color
+#insignias
+GET /g/s/profile-badge/me
+POST /g/s/profile-badge/select
+#personajes de chat
+GET /x{}/s/chat-persona
+POST /x{}/s/chat-persona
+GET /x{}/s/chat-persona/{}
+POST /x{}/s/chat-persona/{}
+DELETE /x{}/s/chat-persona/{}
+#modo RPG
+POST /x{}/s/chat/thread/{}/rpg-mode
+#nota y música del perfil
+GET /x{}/s/profile-note
+POST /x{}/s/profile-note
+GET /x{}/s/user-profile/{}/music
+#check-in de todas las comunidades
+POST /g/s/check-in/all
+#ver una vez
+POST /x{}/s/chat/thread/{}/view-once
+POST /x{}/s/chat/view-once/{}/open
+GET /x{}/s/chat/view-once/{}/preview
+#roles cosméticos: la app los tiene, el servidor contesta «It will be implemented later»
+GET /x{}/s/cosmetic-role
+POST /x{}/s/cosmetic-role
+POST /x{}/s/cosmetic-role/{}
+DELETE /x{}/s/cosmetic-role/{}
+POST /x{}/s/user-profile/{}/cosmetic-role
