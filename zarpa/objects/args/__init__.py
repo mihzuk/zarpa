@@ -35,8 +35,10 @@ from aiohttp_socks import ProxyConnector
 from .proxy import ProxyConfig, ProxyPool, ProxyType, ProxyUsage
 
 from .object_types import ObjectType
+from .live_types import LiveChannelTypes, LiveJoinRoles, PlaylistItemTypes, PlaylistStatus
 
 __all__ = [
+    "LiveChannelTypes", "LiveJoinRoles", "PlaylistItemTypes", "PlaylistStatus",
     "AdministratorsRank", "AttachedObjectTypes", "ChatTypes", "ClientTypes", "CommunityJoinTypes",
     "CommunityModules", "EmbedTypes", "FeatureDays", "Gender", "LeaderboardTypes", "MessageTypes",
     "notification_types", "ObjectType", "PromotionTypes", "ProxyConfig", "ProxyConnector", "ProxyPool",

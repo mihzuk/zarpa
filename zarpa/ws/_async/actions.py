@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import Any
+from zarpa.objects.args.live_types import PlaylistItemTypes, PlaylistStatus
 from zarpa import exceptions
 from zarpa.utils.generators import WSIdGenerator
 
@@ -151,6 +152,15 @@ class SocketActions:
 			start a screening room in a chat and become its presenter
 			(the one who controls the playlist with set_screening_playlist)
 
+			How the screening room works (read in the code of the AltAmino app): the presenter's app
+			plays the video and sends its picture and sound through Agora (the channel of
+			fetch_live_channel), plus its progress every moment; the others only watch that. The
+			playlist that zarpa sends is what everyone sees in the list, but the video only reaches
+			the others if the presenter streams it through Agora: a bot that only sends the
+			playlist leaves the others "loading". Today, besides, AltAmino signs the Agora channel
+			with an App ID different from the one of its app, so nobody receives the video of any
+			presenter (zarpa#54).
+
 			**parameters**
 			- chatId : id of the chat
 			- comId : id of the community
@@ -173,28 +183,37 @@ class SocketActions:
 	async def set_screening_playlist(self, chatId: str, comId: int, videos: list[Any], index: int = 0, playing: bool = True) -> None:
 		"""
 			set the playlist of the screening room (only its presenter can).
-			Every member's app plays the YouTube video by itself.
-			The server answers t=121 and sends the new playlist to the others as t=119
+			The server answers t=121 and sends the new playlist to the others as t=119.
+			See start_screening_room: the others only see the video if the presenter streams it.
 
 			**parameters**
 			- chatId : id of the chat
 			- comId : id of the community
-			- videos : list of (youtubeId, title)
+			- videos : list of (youtubeId, title), or (youtubeId, title, duration in seconds,
+			  thumbnail url) with the last two optional, as the app sends them
 			- index : the video that is playing
 			- playing : False to pause it
 		"""
 		items = []
-		for videoId, title in videos:
+		for video in videos:
+			videoId, title = video[0], video[1]
+			duration = float(video[2]) if len(video) > 2 and video[2] is not None else 0.0
+			thumbnail = video[3] if len(video) > 3 else None
 			url = f"ytv://{videoId}"
-			items.append({
-				"duration": 0.0,
+			item: dict[str, Any] = {
+				"duration": duration,
 				"isDone": False,
 				"mediaList": [[103, url, title, None, None, {"fileName": title}]],
 				"title": title,
-				"type": 2,
+				"type": PlaylistItemTypes.YOUTUBE,
 				"url": url,
-			})
-		playlist = {"currentItemIndex": index, "currentItemStatus": 2 if playing else 1, "items": items}
+			}
+			if thumbnail:
+				item["thumbnailUrl"] = thumbnail
+			items.append(item)
+		#los valores de la app: 2 suena, 3 en pausa (el 1 es «preparado», no pausa)
+		status = PlaylistStatus.PLAYING if playing else PlaylistStatus.PAUSED
+		playlist = {"currentItemIndex": index, "currentItemStatus": status, "items": items}
 		await self.ws_send(req_t=120, o={"ndcId": int(comId), "threadId": chatId, "playlist": playlist, "id": self._id_gen.next()})
 
 
@@ -217,7 +236,8 @@ class SocketActions:
 			- chatId : id of the chat
 			- comId : id of the community
 		"""
-		await self.ws_send(req_t=112, o={"ndcId": int(comId), "threadId": chatId, "joinRole": 2, "id": self._id_gen.next()})
+		#como la app: t=103 deja el canal (y lo cierra si no queda presentador); con joinRole 2 se quedaba de público
+		await self.ws_send(req_t=103, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
 
 	async def open_chat(self, chatId: str, comId: int) -> None:
 		"""
