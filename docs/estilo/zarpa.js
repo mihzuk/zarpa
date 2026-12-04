@@ -4,8 +4,8 @@
 (function () {
   "use strict";
 
-  //el centro del ojo visible en el perfil (viewBox 0 0 120 78)
-  var OJOS = [[80, 38]];
+  //el centro de cada ojo en el dibujo (viewBox 0 0 120 66)
+  var OJOS = [[46, 42], [74, 42]];
   var cursor = null;
   var pendiente = false;
 
