@@ -66,6 +66,14 @@ class Client(
 	def get_community_client(self, comId: str | None = None, aminoId: str | None = None) -> SubClient:
 		return SubClient(self, comId, aminoId)
 
+	def get_global_client(self) -> SubClient:
+		"""
+		A client with every function of the community client, but on the global scope of AltAmino
+		(the chats and posts outside any community): ``client.get_global_client().get_chat_messages(chatId)``.
+		The functions that only exist in a community (staff, check-in, leaderboards...) answer with an error.
+		"""
+		return SubClient(self, 0)
+
 
 	async def get_from_id(self, objectId: str, objectType: int, comId: int | None = None) -> respObject.FromCode:
 		"""

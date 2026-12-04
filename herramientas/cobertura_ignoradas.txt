@@ -47,7 +47,8 @@ GET /x{}/s/community/user-titles  #da los títulos de un miembro cualquiera
 GET /g/s/user-profile/{}/compose-eligible-check  #no comprueba nada
 GET /x{}/s/user-profile/{}/compose-eligible-check  #no comprueba nada
 GET /x{}/s/feed/blog-recommended  #siempre vacío
-GET /x{}/s/blog/{}/poll/options-active-voterssummary  #nunca guarda los votantes
+* /x{}/s/blog/{}/poll/options-active-voterssummary  #nunca guarda los votantes
+* /g/s/blog/{}/poll/options-active-voterssummary  #nunca guarda los votantes
 GET /x{}/s/item/{}/tag-related  #siempre vacío
 * /g/s/chat/thread/{}/vvchat-permission  #solo da permiso al equipo de AltAmino
 * /x{}/s/chat/thread/{}/vvchat-permission  #solo da permiso al equipo de AltAmino
@@ -71,3 +72,50 @@ POST /x{}/s/sticker-collection/creatable-check  #no comprueba nada
 #pagar con dinero real o con monedas por Amino+: no lo hace un bot
 * /g/s/membership/product/subscribe  #comprar Amino+
 * /x{}/s/membership/product/subscribe  #comprar Amino+
+GET /g/s/altteam  #lista del equipo de AltAmino (solo para el equipo)
+
+#otro nombre de una ruta que zarpa ya usa: el servidor responde con el mismo código
+* /g/s/blog/{}/g-comment/{}/g-vote  #= comment/{}/vote
+* /g/s/item/{}/g-comment*  #= item/{}/comment (comentarios de wikis globales)
+* /g/s/user-profile/{}/g-comment/{}/g-vote  #= comment/{}/vote
+GET /g/s/blog/{}/comment/{}/response  #= blog/{}/comment/{} (get_comment_replies)
+GET /g/s/blog/{}/g-comment/{}/response  #= blog/{}/comment/{}
+GET /g/s/item/{}/comment/{}/response  #= item/{}/comment/{}
+GET /x{}/s/blog/{}/comment/{}/response  #= blog/{}/comment/{}
+GET /x{}/s/item/{}/comment/{}/response  #= item/{}/comment/{}
+GET /g/s/user-profile/{}/g-comment/{}/response  #= user-profile/{}/comment/{}
+GET /x{}/s/user-profile/{}/comment/{}/response  #= user-profile/{}/comment/{}
+GET /g/s/blog/{}/tipping/tipped-users  #= tipped-users-summary
+GET /x{}/s/blog/{}/tipping/tipped-users  #= tipped-users-summary
+GET /g/s/item/{}/tipping/tipped-users*  #= blog/{}/tipping/tipped-users-summary
+GET /x{}/s/item/{}/tipping/tipped-users  #= tipped-users-summary
+GET /g/s/announcement/{}/g-vote  #= blog/{}/vote (get_blog_likes)
+GET /g/s/link-identify  #= link-resolution (get_from_link)
+GET /x{}/s/link-identify  #= link-resolution
+GET /g/s/link-translation  #= link-resolution
+GET /x{}/s/link-translation  #= link-resolution
+POST /g/s/link-translation  #= link-resolution (get_from_id)
+POST /x{}/s/link-translation  #= link-resolution
+POST /g/s-x{}/link-translation  #= link-resolution
+POST /g/s-x{}/link-resolution  #la usa get_from_id con comId (la ruta se arma en dos partes)
+GET /g/s-x{}/community/guideline  #= x{}/s/community/guideline
+GET /g/s-x{}/community/leaderboard  #= x{}/s/community/leaderboard
+GET /x{}/s/community/info  #= g/s-x{}/community/info (get_community_info)
+GET /x{}/s/account  #= g/s/account (get_account_info)
+GET /x{}/s/wallet  #= g/s/wallet (get_wallet_info): las monedas son de la cuenta
+GET /x{}/s/membership*  #= g/s/membership: Amino+ es de la cuenta
+POST /x{}/s/membership/config  #= g/s/membership/config (set_membership_auto_renew)
+GET /x{}/s/reminder/check  #= g/s/reminder/check (get_reminders)
+POST /x{}/s/media/upload*  #= g/s/media/upload (upload_media)
+POST /g/s/media/upload/target/{}  #= g/s/media/upload
+POST /x{}/s/shared-folder/upload  #= shared-folder/files (upload_shared_files)
+POST /x{}/s/shared-folder/folders/{}/delete  #= DELETE shared-folder/folders/{} (delete_shared_folder)
+GET /g/s/topic/0/feed/community  #= community/trending y community/suggested
+
+#más simulacros (vistos en su código)
+* /g/s/reminder/full-check  #siempre «sin recordatorios»
+* /x{}/s/reminder/full-check  #siempre «sin recordatorios»
+GET /g/s/chat/thread-check/human-readable  #siempre vacío
+* /g/s/home/discover/content-modules  #pantalla de descubrir fija; editarla no hace nada
+GET /g/s/topic/0/feed/story  #siempre vacío
+GET /g/s/account/{}/mission-set  #misiones de ejemplo, no reales
