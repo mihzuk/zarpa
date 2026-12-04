@@ -1,6 +1,7 @@
 """Tanda 3 del plan (#37): staff y comunidad. Probado en vivo en la 302 con blogs, quizzes,
 categorías y wikis de prueba borrados al terminar; aquí, qué ruta y qué datos manda cada función."""
 
+import io
 import unittest
 
 from tests.ayudantes import modulo
@@ -162,6 +163,15 @@ class PruebasACM(unittest.IsolatedAsyncioTestCase):
             ("POST", "/altacm/s/community/x123/theme-pack"),
             ("GET", "/altacm/s/community/x123/modules/schema"),
         ])
+
+    async def test_subir_tema(self):
+        acm = modulo(AltACMModule, {"mediaValue": "https://media/x123-rev2.ndthemepack"})
+        zip_tema = b"PK\x03\x04tema"
+        self.assertEqual((await acm.upload_theme_pack(zip_tema)).mediaValue, "https://media/x123-rev2.ndthemepack")
+        self.assertEqual(acm.req.llamadas, [("POST", "/x123/s/media/upload/target/theme", zip_tema)])
+        #también con el zip abierto como archivo
+        await acm.upload_theme_pack(io.BytesIO(zip_tema))
+        self.assertEqual(datos(acm, 1), zip_tema)
 
     async def test_modulos_y_menu(self):
         acm = modulo(AltACMModule, {"community": {"ndcId": 123}})
