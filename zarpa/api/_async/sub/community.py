@@ -4,6 +4,7 @@ from zarpa.objects import args, resp
 from zarpa import exceptions
 
 from time import time
+from uuid import uuid4
 from typing import IO
 
 from zarpa.utils.media import read_media
@@ -408,3 +409,368 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		data = {"uidList": userIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-group/quick-access/position", data)).json()
+
+	async def get_shared_file(self, fileId: str) -> dict:
+		"""
+		One file of the shared folder: ``title``, ``media``, ``author``, likes and comments (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}")).json()).get("file") or {}
+
+	async def get_user_shared_files(self, userId: str | None = None, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The files someone uploaded to the shared folder; by default, the account (tested live).
+
+		**Parameters**
+		- userId : ID of the User.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/shared-folder/files?type=my-uploads&start={start}&size={size}" if not userId else f"/x{self.comId}/s/shared-folder/files?uid={userId}&start={start}&size={size}"
+		return (await (await self.req.make_async_request("GET", url)).json()).get("fileList") or []
+
+	async def upload_shared_files(self, images: list[str], title: str = "", folderId: str | None = None) -> list[dict]:
+		"""
+		Put images in the shared folder (up to 50, links of ``upload_media``), and in one of its
+		folders if you want (tested live). Returns the new files.
+
+		**Parameters**
+		- images : Links of the images.
+		- title : Title of the files.
+		- folderId : ID of a folder to put them in.
+		"""
+		data: dict = {"mediaList": [[100, link, None] for link in images], "title": title, "timestamp": int(time() * 1000)}
+		if folderId: data["folderId"] = folderId
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files", data)).json()).get("fileList") or []
+
+	async def rename_shared_file(self, fileId: str, title: str) -> dict:
+		"""
+		Change the title of a file of the shared folder; its author or the staff (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		- title : The new title.
+		"""
+		data = {"title": title, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/title", data)).json()).get("file") or {}
+
+	async def delete_shared_files(self, fileIds: list[str]) -> dict:
+		"""
+		Delete files of the shared folder: your own ones, or any for the staff (tested live).
+
+		**Parameters**
+		- fileIds : IDs of the files (up to 100).
+		"""
+		data = {"fileIdList": fileIds, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/batch-delete", data)).json()
+
+	async def like_shared_file(self, fileId: str) -> dict:
+		"""
+		Like a file of the shared folder (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		"""
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/vote", {"timestamp": int(time() * 1000)})).json()
+
+	async def unlike_shared_file(self, fileId: str) -> dict:
+		"""
+		Take the like off a file of the shared folder (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/shared-folder/files/{fileId}/vote")).json()
+
+	async def get_shared_file_likes(self, fileId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
+		"""
+		Who liked a file of the shared folder (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}/voters?start={start}&size={size}")).json()
+		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
+
+	async def get_shared_file_comments(self, fileId: str, start: int = 0, size: int = 25) -> list[resp.Comment]:
+		"""
+		The comments of a file of the shared folder (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}/comment?start={start}&size={size}")).json()
+		return [resp.Comment(x) for x in data.get("commentList") or []]
+
+	async def comment_on_shared_file(self, fileId: str, message: str, replyTo: str | None = None) -> resp.Comment:
+		"""
+		Comment on a file of the shared folder, or answer a comment (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		- message : Text of the comment.
+		- replyTo : ID of the comment to answer.
+		"""
+		data: dict = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
+		if replyTo: data["respondTo"] = replyTo
+		return resp.Comment((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/comment", data)).json()).get("comment") or {})
+
+	async def delete_shared_file_comment(self, fileId: str, commentId: str) -> dict:
+		"""
+		Delete a comment of a file of the shared folder (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		- commentId : ID of the comment.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/shared-folder/files/{fileId}/comment/{commentId}")).json()
+
+	async def get_shared_folder(self, folderId: str) -> dict:
+		"""
+		One folder of the shared folder: ``title``, ``description``, how many files and its covers (tested live).
+
+		**Parameters**
+		- folderId : ID of the folder.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/folders/{folderId}")).json()).get("folder") or {}
+
+	async def get_folder_files(self, folderId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The files of one folder of the shared folder (tested live).
+
+		**Parameters**
+		- folderId : ID of the folder.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/folders/{folderId}/files?start={start}&size={size}")).json()
+		return data.get("fileList") or []
+
+	async def add_files_to_folder(self, folderId: str, fileIds: list[str], remove: bool = False) -> dict:
+		"""
+		Put files of the shared folder in one of its folders, or take them out; for who can
+		manage the folders (by default, everyone) (tested live).
+
+		**Parameters**
+		- folderId : ID of the folder.
+		- fileIds : IDs of the files.
+		- remove : True to take them out of the folder (the files stay in the shared folder).
+		"""
+		data = {"action": "remove" if remove else "add", "fileIdList": fileIds, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/folders/{folderId}/files", data)).json()
+
+	async def get_file_folders(self, fileId: str) -> list[dict]:
+		"""
+		The folders a file of the shared folder is in (tested live).
+
+		**Parameters**
+		- fileId : ID of the file.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/files/{fileId}/joined-folders")).json()).get("folderList") or []
+
+	async def get_sticker_collection(self, collectionId: str) -> dict:
+		"""
+		A sticker collection, with its stickers in ``stickerList`` (tested live).
+
+		**Parameters**
+		- collectionId : ID of the collection.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/sticker-collection/{collectionId}?includeStickers=true")).json()).get("stickerCollection") or {}
+
+	async def get_my_sticker_collections(self, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The sticker collections the account made, active or not (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/sticker-collection?type=my-collection&includeStickers=true&start={start}&size={size}")).json()
+		return data.get("stickerCollectionList") or []
+
+	async def create_sticker_collection(self, name: str, stickers: list[dict], description: str = "", iconIndex: int = 0) -> dict:
+		"""
+		Make a sticker collection for the community (tested live). Returns the collection.
+
+		**Parameters**
+		- name : Name of the collection.
+		- stickers : The stickers: ``{"name": ..., "icon": link of upload_media}``.
+		- description : Description of the collection.
+		- iconIndex : Which sticker is the icon of the collection.
+		"""
+		data = {"name": name, "description": description, "stickerList": stickers, "iconSourceStickerIndex": iconIndex, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection", data)).json()).get("stickerCollection") or {}
+
+	async def edit_sticker_collection(self, collectionId: str, name: str | None = None, description: str | None = None) -> dict:
+		"""
+		Change the name or the description of a sticker collection of the account (tested live).
+		Returns the collection.
+
+		**Parameters**
+		- collectionId : ID of the collection.
+		- name : New name.
+		- description : New description.
+		"""
+		data: dict = {"timestamp": int(time() * 1000)}
+		if name is not None: data["name"] = name
+		if description is not None: data["description"] = description
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}", data)).json()).get("stickerCollection") or {}
+
+	async def delete_sticker_collection(self, collectionId: str) -> dict:
+		"""
+		Delete a sticker collection of the account (tested live).
+
+		**Parameters**
+		- collectionId : ID of the collection.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/sticker-collection/{collectionId}")).json()
+
+	async def activate_sticker_collection(self, collectionId: str, active: bool = True) -> dict:
+		"""
+		Put a sticker collection among the ones the account uses in chats, or take it out (tested live).
+
+		**Parameters**
+		- collectionId : ID of the collection.
+		- active : False to take it out.
+		"""
+		accion = "activate" if active else "deactivate"
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/{accion}", {"timestamp": int(time() * 1000)})).json()
+
+	async def add_sticker(self, collectionId: str, icon: str, name: str = "Sticker") -> dict:
+		"""
+		Add a sticker to a collection of the account (tested live). Returns the sticker.
+
+		**Parameters**
+		- collectionId : ID of the collection.
+		- icon : Link of the image (``upload_media``).
+		- name : Name of the sticker.
+		"""
+		data = {"icon": icon, "name": name, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/stickers", data)).json()).get("sticker") or {}
+
+	async def delete_stickers(self, collectionId: str, stickerIds: list[str]) -> dict:
+		"""
+		Delete stickers of a collection of the account (tested live).
+
+		**Parameters**
+		- collectionId : ID of the collection.
+		- stickerIds : IDs of the stickers.
+		"""
+		data = {"stickerIdList": stickerIds, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/stickers/batch-delete", data)).json()
+
+	async def save_sticker(self, icon: str, name: str = "Sticker") -> dict:
+		"""
+		Save a sticker seen in a chat in the personal collection of the account
+		(``personal-<userId>``); only with Amino+ (tested live).
+
+		**Parameters**
+		- icon : Link of the image of the sticker.
+		- name : Name of the sticker.
+		"""
+		data = {"icon": icon, "name": name, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker/save-as", data)).json()).get("sticker") or {}
+
+	async def get_fan_club(self, userId: str) -> dict:
+		"""
+		The fan club of a member, as the account sees it: ``fansStatus`` (1 if it is a fan),
+		``isAutoRenew``, ``expiredTime`` and ``targetUserProfile`` (tested live).
+
+		**Parameters**
+		- userId : ID of the creator of the club.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/{userId}")).json()).get("fanClub") or {}
+
+	async def get_fan_club_fans(self, userId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The fans of the club of a member, each one with ``fansUserProfile`` and ``expiredTime`` (tested live).
+
+		**Parameters**
+		- userId : ID of the creator of the club.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/{userId}/fans?start={start}&size={size}")).json()).get("fanClubList") or []
+
+	async def get_my_fan_clubs(self, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		The fan clubs the account is subscribed to in the community (tested live).
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/fans?start={start}&size={size}")).json()).get("fanClubList") or []
+
+	async def subscribe_fan_club(self, userId: str, autoRenew: bool = False) -> list[dict]:
+		"""
+		Join the fan club of a member for 30 days; it costs the monthly fee of the club, in coins.
+
+		**Parameters**
+		- userId : ID of the creator of the club.
+		- autoRenew : Keep it on after the 30 days (a saved wish: AltAmino does not renew yet).
+		"""
+		data = {"paymentContext": {"transactionId": str(uuid4()), "isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/subscribe", data)).json()).get("fanClubList") or []
+
+	async def set_fan_club_auto_renew(self, userId: str, autoRenew: bool) -> dict:
+		"""
+		Change the renewal of a fan club the account is subscribed to.
+
+		**Parameters**
+		- userId : ID of the creator of the club.
+		- autoRenew : True to renew it.
+		"""
+		data = {"paymentContext": {"isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/config", data)).json()).get("fanClub") or {}
+
+	async def unsubscribe_fan_club(self, userId: str) -> dict:
+		"""
+		Leave a fan club; it can be done only after the paid month ends.
+
+		**Parameters**
+		- userId : ID of the creator of the club.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/influencer/{userId}/subscribe")).json()
+
+	async def configure_my_fan_club(self, enabled: bool, monthlyFee: int) -> dict:
+		"""
+		Turn on or off the fan club of the account and change its fee, if a leader gave it one
+		(tested live).
+
+		**Parameters**
+		- enabled : False to close it to new fans.
+		- monthlyFee : Coins a month, from 1 to 500.
+		"""
+		data = {"enabled": enabled, "monthlyFee": monthlyFee, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/creator-config", data)).json()).get("influencerInfo") or {}
+
+	async def buy_store_item(self, objectId: str, objectType: int) -> dict:
+		"""
+		Buy something of the store of the community; it costs its price in coins (free ones too).
+
+		**Parameters**
+		- objectId : ID of the item (``refObjectId`` in ``get_community_store_items``).
+		- objectType : 114 a sticker collection, 116 a chat bubble, 122 an avatar frame.
+		"""
+		data = {"objectId": objectId, "objectType": objectType, "timestamp": int(time() * 1000)}
+		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/store/purchase", data)).json()).get("storeItem") or {}
+
+	async def get_recommended_store_items(self, section: str = "avatar-frame", objectId: str | None = None, size: int = 25) -> list[dict]:
+		"""
+		Items of the store like another one, as the app shows under an item (tested live).
+
+		**Parameters**
+		- section : "avatar-frame", "chat-bubble" or "sticker".
+		- objectId : ID of the item to compare with.
+		- size : Size of the list.
+		"""
+		url = f"/x{self.comId}/s/store/recommend-items?sectionGroupId={section}&size={size}"
+		if objectId: url += f"&objectId={objectId}"
+		return (await (await self.req.make_async_request("GET", url)).json()).get("storeItemList") or []
