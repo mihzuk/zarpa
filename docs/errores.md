@@ -6,6 +6,8 @@ Todas las excepciones están en `zarpa.exceptions`. Hay dos familias:
   Se elige por el código que manda el servidor (`api:statuscode`).
 - **`LibraryError`**: el error es de cómo se usó zarpa (un tipo de archivo sin indicar, un
   argumento de otro tipo...).
+- **`ConnectionFailed`**: no se pudo llegar a AltAmino (sin internet, el DNS no encuentra el
+  servidor, la conexión segura falló o tardó demasiado). Ver [Sin conexión](#sin-conexión).
 
 ```python
 from zarpa import exceptions
@@ -74,3 +76,32 @@ client.req.limiter.enabled = False
 
 Un error dentro de un manejador no para el bot: zarpa lo registra y sigue. Para tratarlo tú,
 usa `@client.error_handler()` ([Eventos y comandos](eventos.md#errores)).
+
+## Sin conexión
+
+Si zarpa no llega al servidor de AltAmino lanza `ConnectionFailed` (también es un `ConnectionError`)
+con un mensaje que dice qué falló y qué hacer. `error.host` es el servidor y `error.reason` el motivo:
+
+| `reason` | Qué pasó | Qué hacer |
+|---|---|---|
+| `"dns"` | El DNS de tu red no encuentra el servidor. | Cambia el DNS a 1.1.1.1 u 8.8.8.8 (en Android: DNS privado `one.one.one.one`). Algunas redes bloquean los dominios `.top`. |
+| `"tls"` | Falló la conexión segura. | Revisa la fecha y hora del equipo, el proxy o la VPN. |
+| `"proxy"` | El proxy no deja pasar. | Revisa su dirección, usuario y contraseña. |
+| `"timeout"` | Tardó demasiado. | Conexión lenta o AltAmino ocupado: vuelve a intentarlo. |
+| `"connection"` | No hay conexión. | Revisa internet o el firewall. |
+
+```python
+try:
+    await client.login(email, password)
+except exceptions.ConnectionFailed as error:
+    print(f"No llego a {error.host} ({error.reason}): {error}")
+```
+
+Para saber en qué paso falla, ejecuta en la terminal:
+
+```console
+python -m zarpa diagnostico
+```
+
+Comprueba el DNS (y, si falla, prueba con 1.1.1.1 y 8.8.8.8), la conexión segura, la API y el
+websocket, sin iniciar sesión ni mandar datos de ninguna cuenta. Termina con 0 si todo va bien.

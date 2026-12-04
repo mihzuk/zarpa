@@ -12,6 +12,12 @@ Necesita Python 3.11 o más nuevo. Para fijar una versión (recomendado en un bo
 pip install zarpa==0.2.0
 ```
 
+Para comprobar que el equipo llega a AltAmino (DNS, conexión segura, API y websocket):
+
+```bash
+python -m zarpa diagnostico
+```
+
 ## El Device ID
 
 AltAmino identifica cada dispositivo con un Device ID. Si creas el cliente sin él, zarpa genera

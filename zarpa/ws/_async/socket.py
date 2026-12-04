@@ -14,6 +14,8 @@ from orjson import loads
 import asyncio
 from typing import Any
 
+from zarpa.utils.network import NETWORK_ERRORS, connection_failed
+from zarpa.utils.redact import redact_url
 from zarpa.utils import log
 from zarpa.utils.generators import Generator, WSIdGenerator
 from zarpa.utils.constants import ws_url, ws_ping_time
@@ -124,7 +126,9 @@ class Socket(MessageHandler, SocketActions):
 				except CancelledError:
 					raise
 				except Exception as e:
-					log.error(f"[WS] connect failed: {e}; retry in {backoff}s")
+					#un error de red dice qué falló (DNS, TLS...) y cómo seguir
+					motivo = connection_failed(e, ws_url) if isinstance(e, NETWORK_ERRORS) else e
+					log.error(f"[WS] connect failed: {motivo}; retry in {backoff}s")
 					await self._teardown_session()
 					await asleep(backoff)
 					backoff = min(backoff * 2, max_backoff)
@@ -156,7 +160,7 @@ class Socket(MessageHandler, SocketActions):
 
 		log.debug(
 			f"[WS] connecting to {ws_url} "
-			f"(proxy: {_proxy.url if _proxy else 'No proxy'})..."
+			f"(proxy: {redact_url(_proxy.url if _proxy else None)})..."
 		)
 
 		final = f"{self.deviceId}|{Generator.reqtime()}"

@@ -64,6 +64,22 @@ class InvalidProxyFormat(LibraryError):
 		super().__init__(*args, **kwargs)
 
 
+class ConnectionFailed(LibraryError, ConnectionError):
+	"""
+	AltAmino could not be reached: no internet, the DNS does not know its server, the TLS
+	connection failed or it took too long. It is also a ``ConnectionError`` (an ``OSError``).
+
+	- ``host`` : the server that failed (``dev-service.altamino.top``...).
+	- ``reason`` : ``"dns"``, ``"tls"``, ``"timeout"``, ``"proxy"`` or ``"connection"``.
+
+	``python -m zarpa diagnostico`` checks the connection step by step.
+	"""
+	def __init__(self, message: str, host: str | None = None, reason: str = "connection") -> None:
+		super().__init__(message)
+		self.host: str | None = host
+		self.reason: str = reason
+
+
 
 
 class SocketNotStarted(LibraryError):

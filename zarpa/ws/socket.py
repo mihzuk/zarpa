@@ -8,6 +8,7 @@ from orjson import loads, dumps
 from threading import Thread
 from typing import Any
 
+from zarpa.utils.network import NETWORK_ERRORS, connection_failed
 from zarpa.utils.generators import Generator, WSIdGenerator
 from zarpa.utils.constants import ws_url, ws_ping_time, ws_reconnect_time
 from zarpa.utils import log
@@ -103,6 +104,9 @@ class Socket(MessageHandler, SocketActions):
 
 
 	def handle_error(self, ws: Any, err: Any) -> None:
+		#un error de red dice qué falló (DNS, TLS...) y cómo seguir
+		if isinstance(err, NETWORK_ERRORS):
+			err = connection_failed(err, ws_url)
 		log.critical(
 			"[WS] Critical error in socket/lib/your code: {}".format(
 				str(err).replace("\n", "")
