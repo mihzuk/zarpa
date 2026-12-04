@@ -57,7 +57,7 @@ jobs:
       - run: python -m unittest discover -s tests -t . -v
 
   cobertura:
-    name: Cobertura de las pruebas (mínimo 90 %)
+    name: Cobertura de las pruebas (100 %)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -12,6 +12,7 @@ from collections.abc import Iterator
 from urllib.parse import urlsplit
 
 import aiohttp
+import aiohttp_socks
 import httpx
 
 from zarpa.utils.exceptions import ConnectionFailed
@@ -24,10 +25,14 @@ _DNS_TEXTS = (
 )
 DIAGNOSE = "Run `python -m zarpa diagnostico` to check the connection step by step."
 
+#los proxys SOCKS (aiohttp-socks) tienen sus propios errores, que no son de aiohttp
+_SOCKS_ERRORS: tuple[type[BaseException], ...] = (
+	aiohttp_socks.ProxyError, aiohttp_socks.ProxyConnectionError, aiohttp_socks.ProxyTimeoutError,
+)
 #errores de red de las dos librerías (lo demás no se toca)
 NETWORK_ERRORS: tuple[type[BaseException], ...] = (
 	httpx.TransportError, aiohttp.ClientConnectionError, asyncio.TimeoutError, TimeoutError,
-	socket.gaierror, ssl.SSLError, ConnectionError,
+	socket.gaierror, ssl.SSLError, ConnectionError, *_SOCKS_ERRORS,
 )
 
 
@@ -56,7 +61,7 @@ def reason_of(exc: BaseException) -> str:
 	for e in cadena:
 		if isinstance(e, (ssl.SSLError, aiohttp.ClientSSLError)):
 			return "tls"
-		if isinstance(e, (httpx.ProxyError, aiohttp.ClientProxyConnectionError)):
+		if isinstance(e, (httpx.ProxyError, aiohttp.ClientProxyConnectionError, *_SOCKS_ERRORS)):
 			return "proxy"
 		if isinstance(e, (httpx.TimeoutException, asyncio.TimeoutError, TimeoutError)):
 			return "timeout"

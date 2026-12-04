@@ -43,9 +43,7 @@ def disable_file_logging() -> None:
 	"""
 	Disables logging to a file.
 	"""
-	if log.log_to_file:
-		log.log_to_file = False
-		log.logger.removeHandler(log.logger.handlers[-1])
+	log.disable_file_logging()
 
 
 try:
