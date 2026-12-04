@@ -26,6 +26,7 @@ enseña al escribir la función.
 | `get_global_notifications_page` | Las notificaciones del perfil global, por páginas. |
 | `get_account_basic_info` | Los datos básicos de la propia cuenta (edad, fecha de nacimiento, país). |
 | `get_push_settings` / `get_affiliations` | Los avisos al móvil de la cuenta y los IDs de sus comunidades. |
+| `change_amino_id` | Cambiar el Amino ID de la cuenta (el nombre de su enlace). |
 | `get_membership` | Si la cuenta tiene la suscripción de pago. |
 | `follow` / `unfollow` | Seguir o dejar de seguir a alguien (global). |
 | `link_telegram` / `unlink_telegram` | Vincular o desvincular una cuenta de Telegram (AltAmino). |
@@ -56,6 +57,10 @@ enseña al escribir la función.
 | `report_global` | Reportar algo del espacio global al equipo de AltAmino. |
 | `delete_global_notification` / `clear_global_notifications` | Borrar una notificación global o todas. |
 | `add_global_bookmark` / `remove_global_bookmark` / `get_global_bookmarks` | Los marcadores globales de la cuenta. |
+| `reorder_communities` | Ordenar las comunidades de la cuenta, como en la lista lateral de la app. |
+| `buy_global_store_item` | Comprar algo de la tienda global (gasta monedas). |
+| `get_membership_products` / `set_membership_auto_renew` | Lo que cuesta Amino+ y su renovación (solo con Amino+). |
+| `get_global_sticker_collection` | Una colección de stickers, con sus stickers. |
 | `join_community` / `leave_community` | Entrar o salir de una comunidad. |
 | `request_join_community` | Pedir entrar a una comunidad privada. |
 | `get_from_link` | Qué hay detrás de un enlace de AltAmino (comunidad, usuario, blog...) y sus IDs. |
@@ -206,6 +211,21 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_community_stickers` | Los stickers compartidos por la comunidad. |
 | `get_community_store_items` / `get_community_store_sections` | La tienda dentro de la comunidad. |
 | `upload_media` | Igual que en el cliente: subir una imagen o un audio. |
+| `upload_shared_files` / `get_shared_file` / `get_user_shared_files` | Subir imágenes a la carpeta compartida y ver un archivo o los de alguien. |
+| `rename_shared_file` / `delete_shared_files` | Renombrar o borrar archivos propios (o cualquiera, el staff). |
+| `like_shared_file` / `unlike_shared_file` / `get_shared_file_likes` | Me gusta en los archivos y quién los dio. |
+| `get_shared_file_comments` / `comment_on_shared_file` / `delete_shared_file_comment` | Los comentarios de un archivo. |
+| `get_shared_folder` / `get_folder_files` / `get_file_folders` | Una carpeta, sus archivos y en qué carpetas está un archivo. |
+| `add_files_to_folder` | Meter o sacar archivos de una carpeta. |
+| `get_sticker_collection` / `get_my_sticker_collections` | Una colección de stickers y las que hizo la cuenta. |
+| `create_sticker_collection` / `edit_sticker_collection` / `delete_sticker_collection` | Crear, cambiar y borrar colecciones de stickers propias. |
+| `activate_sticker_collection` | Usar una colección en los chats, o dejar de usarla. |
+| `add_sticker` / `delete_stickers` | Añadir y borrar stickers de una colección propia. |
+| `save_sticker` | Guardar un sticker ajeno en la colección personal (solo con Amino+). |
+| `get_fan_club` / `get_fan_club_fans` / `get_my_fan_clubs` | El club de fans de alguien, sus fans y los clubs de la cuenta. |
+| `subscribe_fan_club` / `set_fan_club_auto_renew` / `unsubscribe_fan_club` | Hacerse fan (cuesta monedas), la renovación y darse de baja. |
+| `configure_my_fan_club` | Abrir o cerrar el club propio y cambiar su precio. |
+| `buy_store_item` / `get_recommended_store_items` | Comprar en la tienda de la comunidad (gasta monedas) y cosas parecidas a una. |
 
 ## Moderación (Comunidad, staff)
 
@@ -236,6 +256,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `reorder_featured_blogs` / `reorder_featured_users` | Ordenar los blogs y los miembros destacados. |
 | `reorder_catalog_categories` / `reorder_catalog_wikis` | Ordenar las categorías del catálogo y las entradas de una categoría. |
 | `move_catalog_wikis` / `remove_from_category` | Mover entradas del catálogo a otra categoría o sacarlas de una. |
+| `edit_shared_folder` / `delete_shared_folder` / `reorder_shared_folders` | Cambiar, borrar y ordenar las carpetas de la carpeta compartida. |
+| `grant_fan_club` / `revoke_fan_club` | Dar o quitar un club de fans a un miembro (solo líderes). |
 
 ## Gestión de la comunidad (Comunidad, ACM)
 

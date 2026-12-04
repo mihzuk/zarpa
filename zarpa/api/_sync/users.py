@@ -175,3 +175,14 @@ class GlobalUsersModule(SyncBaseClass):
 		- commentId : ID of the comment.
 		"""
 		return (self.req.make_request("DELETE", f"/g/s/user-profile/{userId}/g-comment/{commentId}")).json()
+
+	def change_amino_id(self, aminoId: str) -> dict:
+		"""
+		Change the Amino ID of the account (the name of its link); once a minute at most, and it
+		fails if another account has an Amino ID that contains it.
+
+		**Parameters**
+		- aminoId : The new Amino ID.
+		"""
+		data = {"aminoId": aminoId, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", "/g/s/account/change-amino-id", data)).json()
