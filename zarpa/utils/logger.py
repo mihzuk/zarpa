@@ -90,3 +90,5 @@ class Logger:
         if self.log_to_file:
             self.log_to_file = False
             self.logger.removeHandler(self.file_handler)
+            #cerrarlo suelta el archivo (en Windows, si no, no se puede borrar ni mover)
+            self.file_handler.close()

@@ -28,3 +28,34 @@ def modulo(clase, respuesta=None, com_id=123):
     instancia.comId = com_id
     instancia.req = PeticionesFalsas(respuesta)
     return instancia
+
+
+class PeticionesSincronas(PeticionesFalsas):
+    """Lo mismo para la API síncrona (make_request en vez de make_async_request)."""
+
+    def make_request(self, metodo, ruta, datos=None, **opciones):
+        self.llamadas.append((metodo, ruta, datos))
+        respuesta = self.respuesta
+
+        class Respuesta:
+            def json(self):
+                return respuesta
+        return Respuesta()
+
+
+def ambos(clase_async, respuesta=None, com_id=123):
+    """El mismo módulo en asíncrono y en síncrono (zarpa.api._sync, con el mismo nombre), con peticiones falsas."""
+    import importlib
+    sincrona = getattr(importlib.import_module(clase_async.__module__.replace("._async", "._sync")), clase_async.__name__)
+    asincrono = modulo(clase_async, respuesta, com_id)
+    sincrono = object.__new__(sincrona)
+    sincrono.comId = com_id
+    sincrono.req = PeticionesSincronas(respuesta)
+    return asincrono, sincrono
+
+
+def hacer(resultado):
+    """El valor de una llamada, venga de la API asíncrona (corrutina) o de la síncrona."""
+    import asyncio
+    import inspect
+    return asyncio.run(resultado) if inspect.isawaitable(resultado) else resultado
