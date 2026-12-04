@@ -3,40 +3,65 @@ from typing import Any, Optional
 from .base_object import BaseObject
 
 class UserProfile(BaseObject):
+    #los nombres de antes (avisan y se quitan en la 2.0)
+    _ALIAS = {
+        "account_membership_status": "accountMembershipStatus",
+        "amino_id": "aminoId",
+        "blogs_count": "blogsCount",
+        "comments_count": "commentsCount",
+        "consecutive_check_in_days": "consecutiveCheckInDays",
+        "created_time": "createdTime",
+        "following_status": "followingStatus",
+        "is_global": "isGlobal",
+        "is_nickname_verified": "isNicknameVerified",
+        "items_count": "itemsCount",
+        "joined_count": "joinedCount",
+        "media_list": "mediaList",
+        "members_count": "membersCount",
+        "membership_status": "membershipStatus",
+        "modified_time": "modifiedTime",
+        "mood_sticker": "moodSticker",
+        "notification_subscription_status": "notificationSubscriptionStatus",
+        "online_status": "onlineStatus",
+        "posts_count": "postsCount",
+        "push_enabled": "pushEnabled",
+        "stories_count": "storiesCount",
+    }
+
     def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         data = data or {}
         if data.get("userProfile") is not None: data=data.get("userProfile", {})
 
         self.status = data.get("status")
-        self.mood_sticker = data.get("moodSticker")
-        self.items_count = data.get("itemsCount")
-        self.consecutive_check_in_days = data.get("consecutiveCheckInDays")
+        self.moodSticker = data.get("moodSticker")
+        self.itemsCount = data.get("itemsCount")
+        self.consecutiveCheckInDays = data.get("consecutiveCheckInDays")
         self.userId = data.get("uid")
-        self.modified_time = data.get("modifiedTime")
-        self.following_status = data.get("followingStatus")
-        self.online_status = data.get("onlineStatus")
-        self.account_membership_status = data.get("accountMembershipStatus")
-        self.is_global = data.get("isGlobal")
+        self.modifiedTime = data.get("modifiedTime")
+        self.followingStatus = data.get("followingStatus")
+        self.onlineStatus = data.get("onlineStatus")
+        self.accountMembershipStatus = data.get("accountMembershipStatus")
+        self.isGlobal = data.get("isGlobal")
         self.reputation = data.get("reputation")
-        self.posts_count = data.get("postsCount")
-        self.members_count = data.get("membersCount")
+        self.postsCount = data.get("postsCount")
+        self.membersCount = data.get("membersCount")
         self.nickname  = data.get("nickname")
-        self.media_list = data.get("mediaList")
+        self.mediaList = data.get("mediaList")
         self.icon = data.get("icon")
-        self.is_nickname_verified = data.get("isNicknameVerified")
+        self.isNicknameVerified = data.get("isNicknameVerified")
         self.mood = data.get("mood")
         self.level = data.get("level")
-        self.notification_subscription_status = data.get("notificationSubscriptionStatus")
-        self.push_enabled = data.get("pushEnabled")
-        self.membership_status = data.get("membershipStatus")
+        self.notificationSubscriptionStatus = data.get("notificationSubscriptionStatus")
+        self.pushEnabled = data.get("pushEnabled")
+        self.membershipStatus = data.get("membershipStatus")
         self.content = data.get("content")
-        self.joined_count = data.get("joinedCount")
+        self.joinedCount = data.get("joinedCount")
         self.role = data.get("role")
-        self.comments_count = data.get("commentsCount")
-        self.amino_id = data.get("aminoId", "")
+        self.commentsCount = data.get("commentsCount")
+        self.aminoId = data.get("aminoId", "")
         self.comId = data.get("ndcId")
-        self.created_time = data.get("createdTime")
+        self.createdTime = data.get("createdTime")
         self.extensions = data.get("extensions")
-        self.stories_count = data.get("storiesCount")
-        self.blogs_count = data.get("blogsCount")
+        self.storiesCount = data.get("storiesCount")
+        self.blogsCount = data.get("blogsCount")

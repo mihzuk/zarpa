@@ -131,7 +131,7 @@ class AltACMModule(SyncBaseClass):
 		"""
 		return ((self.req.make_request("GET", f"/altacm/s/community/x{self.comId}/modules/schema")).json()).get("schema") or {}
 
-	def edit_modules(self, modules: dict[str, Any]) -> dict[str, Any]:
+	def edit_modules(self, modules: dict[str, Any]) -> resp.Community:
 		"""
 		Turn on or off modules of the community, or change their fields; for leaders (tested live).
 		Returns the community.
@@ -141,9 +141,9 @@ class AltACMModule(SyncBaseClass):
 		  ``{"chat": {"enabled": True}}`` (the fields are in ``get_modules_schema``).
 		"""
 		data = {"modules": modules, "timestamp": int(time() * 1000)}
-		return ((self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/modules", data)).json()).get("community") or {}
+		return resp.Community(((self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/modules", data)).json()).get("community") or {})
 
-	def edit_navigation(self, top: list[dict[str, Any]] | None = None, bottom: list[dict[str, Any]] | None = None, home: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+	def edit_navigation(self, top: list[dict[str, Any]] | None = None, bottom: list[dict[str, Any]] | None = None, home: list[dict[str, Any]] | None = None) -> resp.Community:
 		"""
 		The menu of the community: the side panel (top and bottom) and the tabs of the home
 		page; for leaders (tested live). Returns the community. The menu now is in
@@ -159,7 +159,7 @@ class AltACMModule(SyncBaseClass):
 		if top is not None: data["sidepanelTopNav"] = top
 		if bottom is not None: data["sidepanelBottomNav"] = bottom
 		if home is not None: data["homepageNav"] = home
-		return ((self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/navigation", data)).json()).get("community") or {}
+		return resp.Community(((self.req.make_request("POST", f"/altacm/s/community/x{self.comId}/navigation", data)).json()).get("community") or {})
 
 	def add_page(self, url: str, title: str | None = None, alias: str | None = None, parentId: str | None = None) -> dict[str, Any]:
 		"""

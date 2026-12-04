@@ -663,7 +663,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return [resp.Bookmark(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []]
 
-	def create_wiki(self, title: str, content: str, images: list[str] | None = None, props: dict[str, str] | None = None) -> dict[str, Any]:
+	def create_wiki(self, title: str, content: str, images: list[str] | None = None, props: dict[str, str] | None = None) -> resp.Wiki:
 		"""
 		Publish a wiki entry (tested live).
 
@@ -677,7 +677,7 @@ class CommunityBlogsModule(SyncBaseClass):
 		if props:
 			extensions["props"] = [{"title": name, "type": "text", "value": value} for name, value in props.items()]
 		data = {"label": title, "content": content, "mediaList": [[100, link, None] for link in images or []], "extensions": extensions, "eventSource": "GlobalComposeMenu", "timestamp": int(time() * 1000)}
-		return ((self.req.make_request("POST", f"/x{self.comId}/s/item", data)).json()).get("item") or {}
+		return resp.Wiki(((self.req.make_request("POST", f"/x{self.comId}/s/item", data)).json()).get("item") or {})
 
 	def edit_wiki(self, wikiId: str, title: str | None = None, content: str | None = None) -> dict[str, Any]:
 		"""
@@ -746,14 +746,14 @@ class CommunityBlogsModule(SyncBaseClass):
 		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiIds[0]}/batch-delete", data)).json()
 
-	def fork_wiki(self, wikiId: str) -> dict[str, Any]:
+	def fork_wiki(self, wikiId: str) -> resp.Wiki:
 		"""
 		Make a copy of a wiki entry of the catalog, owned by the account (tested live).
 
 		**Parameters**
 		- wikiId : ID of the wiki entry.
 		"""
-		return ((self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/fork", {"timestamp": int(time() * 1000)})).json()).get("item") or {}
+		return resp.Wiki(((self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/fork", {"timestamp": int(time() * 1000)})).json()).get("item") or {})
 
 	def get_catalog_category(self, categoryId: str, start: int = 0, size: int = 25) -> resp.CatalogCategory:
 		"""

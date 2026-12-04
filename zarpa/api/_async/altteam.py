@@ -20,24 +20,24 @@ class AltTeamModule(AsyncBaseClass):
 
         return await result.json()
 
-    async def link_telegram(self, telegram_id: int, amino_id: str | None = None) -> dict[str, Any]:
+    async def link_telegram(self, telegramId: int, aminoId: str | None = None) -> dict[str, Any]:
         """
         Link Telegram ID to AltAmino account.
         """
-        payload: dict[str, Any] = {"telegramId": telegram_id}
-        if amino_id:
-            payload["aminoId"] = amino_id
+        payload: dict[str, Any] = {"telegramId": telegramId}
+        if aminoId:
+            payload["aminoId"] = aminoId
 
         result = await self.req.make_async_request("POST", "/g/s/altteam/telegram/link", payload)
         return await result.json()
 
-    async def unlink_telegram(self, amino_id: str | None = None) -> dict[str, Any]:
+    async def unlink_telegram(self, aminoId: str | None = None) -> dict[str, Any]:
         """
         Unlink Telegram ID from AltAmino account.
         """
         payload = {}
-        if amino_id:
-            payload["aminoId"] = amino_id
+        if aminoId:
+            payload["aminoId"] = aminoId
 
         result = await self.req.make_async_request("POST", "/g/s/altteam/telegram/unlink", payload)
         return await result.json()

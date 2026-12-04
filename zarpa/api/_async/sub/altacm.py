@@ -129,7 +129,7 @@ class AltACMModule(AsyncBaseClass):
 		"""
 		return (await (await self.req.make_async_request("GET", f"/altacm/s/community/x{self.comId}/modules/schema")).json()).get("schema") or {}
 
-	async def edit_modules(self, modules: dict[str, Any]) -> dict[str, Any]:
+	async def edit_modules(self, modules: dict[str, Any]) -> resp.Community:
 		"""
 		Turn on or off modules of the community, or change their fields; for leaders (tested live).
 		Returns the community.
@@ -139,9 +139,9 @@ class AltACMModule(AsyncBaseClass):
 		  ``{"chat": {"enabled": True}}`` (the fields are in ``get_modules_schema``).
 		"""
 		data = {"modules": modules, "timestamp": int(time() * 1000)}
-		return (await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/modules", data)).json()).get("community") or {}
+		return resp.Community((await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/modules", data)).json()).get("community") or {})
 
-	async def edit_navigation(self, top: list[dict[str, Any]] | None = None, bottom: list[dict[str, Any]] | None = None, home: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+	async def edit_navigation(self, top: list[dict[str, Any]] | None = None, bottom: list[dict[str, Any]] | None = None, home: list[dict[str, Any]] | None = None) -> resp.Community:
 		"""
 		The menu of the community: the side panel (top and bottom) and the tabs of the home
 		page; for leaders (tested live). Returns the community. The menu now is in
@@ -157,7 +157,7 @@ class AltACMModule(AsyncBaseClass):
 		if top is not None: data["sidepanelTopNav"] = top
 		if bottom is not None: data["sidepanelBottomNav"] = bottom
 		if home is not None: data["homepageNav"] = home
-		return (await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/navigation", data)).json()).get("community") or {}
+		return resp.Community((await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/navigation", data)).json()).get("community") or {})
 
 	async def add_page(self, url: str, title: str | None = None, alias: str | None = None, parentId: str | None = None) -> dict[str, Any]:
 		"""

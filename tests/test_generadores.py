@@ -2,17 +2,14 @@
 
 import unittest
 
-from zarpa.utils.exceptions import DeprecatedFunction
 from zarpa.utils.generators import Generator, WSIdGenerator
 
 
 class PruebasGenerador(unittest.TestCase):
-    def test_los_sid_de_altamino_no_se_descifran(self):
-        #en AltAmino el sid es un token al azar: no lleva la cuenta dentro como en Amino
-        for funcion in (Generator.decode_sid, Generator.sid_to_uid, Generator.sid_to_ip_address,
-                        Generator.sid_to_created_time, Generator.sid_to_client_type):
-            with self.subTest(funcion.__name__), self.assertRaises(DeprecatedFunction):
-                funcion("token-al-azar")
+    def test_ya_no_estan_las_funciones_de_los_sid(self):
+        #en AltAmino el sid es un token al azar: se quitaron en la 1.0
+        for nombre in ("decode_sid", "sid_to_uid", "sid_to_ip_address", "sid_to_created_time", "sid_to_client_type"):
+            self.assertFalse(hasattr(Generator, nombre), nombre)
 
     def test_device_id_es_estable_con_los_mismos_datos(self):
         uno = Generator.gen_deviceId(b"x" * 20)
