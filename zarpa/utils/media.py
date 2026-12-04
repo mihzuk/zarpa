@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from mimetypes import guess_type
-from typing import IO
+from typing import Any, IO
 
 from zarpa.objects.args import UploadType
 from zarpa.utils import exceptions
 
 
-def read_media(file: bytes | IO, fileType: str | None = None) -> tuple[bytes, str]:
+def read_media(file: bytes | IO[Any], fileType: str | None = None) -> tuple[bytes, str]:
 	"""
 	The content and the type of a file to upload.
 

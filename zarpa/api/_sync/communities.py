@@ -1,6 +1,7 @@
 #GENERADO por herramientas/sincrono.py desde zarpa/api/_async/communities.py: no lo edites a mano;
 #cambia el asíncrono y vuelve a generar.
 from __future__ import annotations
+from typing import Any
 from time import time
 from uuid import uuid4
 from zarpa.api.base import SyncBaseClass
@@ -68,7 +69,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		"""
 		return BaseObject((self.req.make_request("POST", f"/x{comId}/s/community/leave")).json())
 
-	def resolve_link(self, link: str) -> dict:
+	def resolve_link(self, link: str) -> dict[str, Any]:
 		"""
 		What an AltAmino link points to (tested live with https://altamino.top/p/... links):
 		``path`` like "x302/blog/ID" and ``extensions.linkInfo`` with ``objectId``,
@@ -175,7 +176,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		url = f"/g/s/announcement?language={language}&start={start}&size={size}"
 		return [Blog(x) for x in ((self.req.make_request("GET", url)).json()).get("blogList") or []]
 
-	def get_reminders(self, comIds: list[int | str]) -> dict:
+	def get_reminders(self, comIds: list[int | str]) -> dict[str, Any]:
 		"""
 		What is pending in each community, by its ID: ``unreadChatThreadsCount``,
 		``notificationsCount``, ``noticesCount``, ``hasCheckInToday`` and
@@ -199,7 +200,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		url = f"/g/s/store/items?sectionGroupId={section}&start={start}&size={size}"
 		return [resp.StoreItem(x) for x in ((self.req.make_request("GET", url)).json()).get("storeItemList") or []]
 
-	def get_global_notifications_page(self, size: int = 25, pageToken: str | None = None) -> Page[dict]:
+	def get_global_notifications_page(self, size: int = 25, pageToken: str | None = None) -> Page[dict[str, Any]]:
 		"""
 		The notifications of the global profile, with the token of the next page (tested live).
 
@@ -228,19 +229,19 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		"""
 		return [Blog(x) for x in ((self.req.make_request("GET", f"/g/s/feed/blog-all?pagingType=t&size={size}")).json()).get("blogList") or []]
 
-	def get_global_community_info(self) -> dict:
+	def get_global_community_info(self) -> dict[str, Any]:
 		"""
 		The information of the global space of AltAmino (community 0) (tested live).
 		"""
 		return ((self.req.make_request("GET", "/g/s/community/info")).json()).get("community") or {}
 
-	def get_global_configuration(self) -> dict:
+	def get_global_configuration(self) -> dict[str, Any]:
 		"""
 		The configuration of the global space of AltAmino (community 0) (tested live).
 		"""
 		return ((self.req.make_request("GET", "/g/s/community/configuration")).json()).get("configuration") or {}
 
-	def get_membership(self) -> dict:
+	def get_membership(self) -> dict[str, Any]:
 		"""
 		Whether the account has the paid membership: ``accountMembershipEnabled``,
 		``premiumFeatureEnabled`` and ``membership`` (tested live).
@@ -313,7 +314,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		"""
 		return Blog(((self.req.make_request("GET", f"/g/s/blog/{blogId}")).json()).get("blog") or {})
 
-	def like_global_blog(self, blogId: str) -> dict:
+	def like_global_blog(self, blogId: str) -> dict[str, Any]:
 		"""
 		Like a post of the global space (tested live).
 
@@ -323,7 +324,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		data = {"value": 4, "eventSource": "PostDetailView", "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/g/s/blog/{blogId}/g-vote", data)).json()
 
-	def unlike_global_blog(self, blogId: str) -> dict:
+	def unlike_global_blog(self, blogId: str) -> dict[str, Any]:
 		"""
 		Remove the like from a post of the global space (tested live).
 
@@ -356,7 +357,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		url = f"/g/s/blog/{blogId}/g-comment?sort={sorting}&start={start}&size={size}"
 		return [Comment(x) for x in ((self.req.make_request("GET", url)).json()).get("commentList") or []]
 
-	def comment_on_global_blog(self, blogId: str, message: str, replyTo: str | None = None) -> dict:
+	def comment_on_global_blog(self, blogId: str, message: str, replyTo: str | None = None) -> dict[str, Any]:
 		"""
 		Comment on a post of the global space, or answer a comment (tested live).
 
@@ -369,7 +370,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		if replyTo: data["respondTo"] = replyTo
 		return ((self.req.make_request("POST", f"/g/s/blog/{blogId}/g-comment", data)).json()).get("comment") or {}
 
-	def delete_global_blog_comment(self, blogId: str, commentId: str) -> dict:
+	def delete_global_blog_comment(self, blogId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Delete a comment of a post of the global space (tested live).
 
@@ -379,7 +380,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/g/s/blog/{blogId}/g-comment/{commentId}")).json()
 
-	def tip_global_blog(self, blogId: str, coins: int) -> dict:
+	def tip_global_blog(self, blogId: str, coins: int) -> dict[str, Any]:
 		"""
 		Give coins to a post of the global space; they leave the wallet of the account
 		(tested live).
@@ -391,7 +392,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		data = {"coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/g/s/blog/{blogId}/tipping", data)).json()
 
-	def identify_community(self, link: str) -> dict:
+	def identify_community(self, link: str) -> dict[str, Any]:
 		"""
 		The community of a link like https://.../c/<aminoId>, or of its Amino ID:
 		``community``, ``isCurrentUserJoined`` and ``path`` (tested live).
@@ -402,7 +403,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		data = (self.req.make_request("GET", f"/g/s/community/link-identify?q={quote(link, safe='')}")).json()
 		return {key: data.get(key) for key in ("community", "isCurrentUserJoined", "path")}
 
-	def report_global(self, objectId: str, objectType: int, reason: int = 200, message: str = "") -> dict:
+	def report_global(self, objectId: str, objectType: int, reason: int = 200, message: str = "") -> dict[str, Any]:
 		"""
 		Report something of the global space (a global post, a profile...) to the team of
 		AltAmino.
@@ -417,7 +418,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		data = {"objectId": objectId, "objectType": objectType, "flagType": reason, "message": message, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", "/g/s/g-flag", data)).json()
 
-	def delete_global_notification(self, notificationId: str) -> dict:
+	def delete_global_notification(self, notificationId: str) -> dict[str, Any]:
 		"""
 		Delete one global notification of the account (tested live).
 
@@ -426,13 +427,13 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/g/s/notification/{notificationId}")).json()
 
-	def clear_global_notifications(self) -> dict:
+	def clear_global_notifications(self) -> dict[str, Any]:
 		"""
 		Delete every global notification of the account (tested live).
 		"""
 		return (self.req.make_request("DELETE", "/g/s/notification")).json()
 
-	def add_global_bookmark(self, blogId: str) -> dict:
+	def add_global_bookmark(self, blogId: str) -> dict[str, Any]:
 		"""
 		Save a global post in the global bookmarks of the account (tested live).
 
@@ -442,7 +443,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		data = {"objectId": blogId, "objectType": 1, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", "/g/s/bookmark", data)).json()
 
-	def remove_global_bookmark(self, blogId: str) -> dict:
+	def remove_global_bookmark(self, blogId: str) -> dict[str, Any]:
 		"""
 		Remove a global post from the global bookmarks (tested live).
 
@@ -461,7 +462,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		"""
 		return [resp.Bookmark(x) for x in ((self.req.make_request("GET", f"/g/s/bookmark?start={start}&size={size}")).json()).get("bookmarkList") or []]
 
-	def reorder_communities(self, comIds: list[int]) -> dict:
+	def reorder_communities(self, comIds: list[int]) -> dict[str, Any]:
 		"""
 		Order the communities of the account, as in the side list of the app (tested live).
 
@@ -471,7 +472,7 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		data = {"ndcIdList": comIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", "/g/s/community/joined/reorder", data)).json()
 
-	def buy_global_store_item(self, objectId: str, objectType: int) -> dict:
+	def buy_global_store_item(self, objectId: str, objectType: int) -> dict[str, Any]:
 		"""
 		Buy something of the global store; it costs its price in coins (free ones too).
 
@@ -482,13 +483,13 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		data = {"objectId": objectId, "objectType": objectType, "timestamp": int(time() * 1000)}
 		return ((self.req.make_request("POST", "/g/s/store/purchase", data)).json()).get("storeItem") or {}
 
-	def get_membership_products(self) -> list[dict]:
+	def get_membership_products(self) -> list[dict[str, Any]]:
 		"""
 		What Amino+ costs, in coins (tested live; empty while AltAmino does not sell it for coins).
 		"""
 		return ((self.req.make_request("GET", "/g/s/membership/product/v2")).json()).get("productList") or []
 
-	def set_membership_auto_renew(self, autoRenew: bool) -> dict:
+	def set_membership_auto_renew(self, autoRenew: bool) -> dict[str, Any]:
 		"""
 		Turn on or off the renewal of Amino+; only for accounts with Amino+.
 

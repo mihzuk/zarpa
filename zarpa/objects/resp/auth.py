@@ -1,8 +1,9 @@
+from typing import Any
 from . import UserProfile, Account
 from .base_object import BaseObject
 
 class AuthData(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
         self.auid: str | None = data.get("auid")

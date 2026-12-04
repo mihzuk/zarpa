@@ -1,6 +1,6 @@
 from . import Message, UserProfile
 from zarpa.utils.state import AsyncSafeState, ThreadSafeState
-from typing import TYPE_CHECKING
+from typing import Any, TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from zarpa import AsyncClient, Client
@@ -8,7 +8,7 @@ if TYPE_CHECKING:
 class Event:
     """class with data about a new event"""
 
-    def __init__(self, data: dict, client):
+    def __init__(self, data: dict[str, Any], client: Any) -> None:  #el cliente (el manejador es parte de él)
         self.client: AsyncClient | Client = client
         self.state = AsyncSafeState() if client.is_async else ThreadSafeState()
 
@@ -41,7 +41,7 @@ class Event:
 class Notification:
     """push notification payload (topic 10)"""
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         self.data = data or {}
 
         self.type = data.get("notifType")

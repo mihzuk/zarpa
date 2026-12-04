@@ -4,3 +4,5 @@ from .adm import CommunityAdminModule
 from .blogs import CommunityBlogsModule
 from .users import CommunityUsersModule
 from .community import CommunityModule
+
+__all__ = ["CommunityChatsModule", "AltACMModule", "CommunityAdminModule", "CommunityBlogsModule", "CommunityUsersModule", "CommunityModule"]

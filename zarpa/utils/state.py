@@ -41,7 +41,7 @@ class ThreadSafeState:
         print(state.to_dict())
     """
 
-    def __init__(self, initial: dict | None = None) -> None:
+    def __init__(self, initial: dict[Hashable, Any] | None = None) -> None:
         self._data: dict[Hashable, Any] = dict(initial or {})
         self._ttl: dict[Hashable, float] = {}
         self._lock = RLock()
@@ -137,7 +137,7 @@ class ThreadSafeState:
                     self._ttl[key] = time() + ttl
             return self._data[key]
 
-    def update(self, mapping: dict | None = None, ttl: float | None = None, **kwargs: Any) -> None:
+    def update(self, mapping: dict[Hashable, Any] | None = None, ttl: float | None = None, **kwargs: Any) -> None:
         """
         Merge *mapping* and/or keyword arguments into the state atomically.
 
@@ -185,7 +185,7 @@ class ThreadSafeState:
             self._cleanup_all()
             return list(self._data.items())
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[Hashable, Any]:
         """Return a plain-dict snapshot of the current live state."""
         with self._lock:
             self._cleanup_all()
@@ -329,7 +329,7 @@ class AsyncSafeState:
         print(await state.to_dict())
     """
 
-    def __init__(self, initial: dict | None = None) -> None:
+    def __init__(self, initial: dict[Hashable, Any] | None = None) -> None:
         self._data: dict[Hashable, Any] = dict(initial or {})
         self._ttl: dict[Hashable, float] = {}
         self._lock = ALock()
@@ -426,7 +426,7 @@ class AsyncSafeState:
                     self._ttl[key] = time() + ttl
             return self._data[key]
 
-    async def update(self, mapping: dict | None = None, ttl: float | None = None, **kwargs: Any) -> None:
+    async def update(self, mapping: dict[Hashable, Any] | None = None, ttl: float | None = None, **kwargs: Any) -> None:
         """
         Merge *mapping* and/or keyword arguments into the state atomically.
 
@@ -482,7 +482,7 @@ class AsyncSafeState:
             self._cleanup_all()
             return list(self._data.items())
 
-    async def to_dict(self) -> dict:
+    async def to_dict(self) -> dict[Hashable, Any]:
         """Return a plain-dict snapshot of the current live state."""
         async with self._lock:
             self._cleanup_all()

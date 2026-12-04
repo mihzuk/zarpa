@@ -30,6 +30,17 @@ from .ws_event_types import (
 )
 
 from .chat_types import ChatTypes
-from .proxy import ProxyConfig, ProxyPool, ProxyType, ProxyConnector, ProxyUsage
+from aiohttp_socks import ProxyConnector
+
+from .proxy import ProxyConfig, ProxyPool, ProxyType, ProxyUsage
 
 from .object_types import ObjectType
+
+__all__ = [
+    "AdministratorsRank", "AttachedObjectTypes", "ChatTypes", "ClientTypes", "CommunityJoinTypes",
+    "CommunityModules", "EmbedTypes", "FeatureDays", "Gender", "LeaderboardTypes", "MessageTypes",
+    "notification_types", "ObjectType", "PromotionTypes", "ProxyConfig", "ProxyConnector", "ProxyPool",
+    "ProxyType", "ProxyUsage", "PurchaseTypes", "QuizMode", "RepairMethod", "Sorting", "Sorting2",
+    "StrikeTime", "UploadType", "UsersTypes", "VoiceChatJoinPermissions", "ws_chat_action_end",
+    "ws_chat_action_start", "ws_message_methods", "ws_message_types", "wsEvent",
+]

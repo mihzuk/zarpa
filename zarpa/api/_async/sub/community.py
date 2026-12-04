@@ -5,7 +5,7 @@ from zarpa import exceptions
 
 from time import time
 from uuid import uuid4
-from typing import IO
+from typing import Any, IO
 
 from zarpa.utils.media import read_media
 from zarpa.utils.pagination import Page
@@ -15,7 +15,7 @@ from urllib.parse import quote
 class CommunityModule(AsyncBaseClass):
 	comId: str | int | None
 
-	async def upload_media(self, file: bytes | IO, fileType: str | None = None) -> resp.MediaObject:
+	async def upload_media(self, file: bytes | IO[Any], fileType: str | None = None) -> resp.MediaObject:
 		"""
 		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``
 		(for example, for ``post_blog(images=[...])``).
@@ -27,7 +27,7 @@ class CommunityModule(AsyncBaseClass):
 		content, fileType = read_media(file, fileType)
 		return resp.MediaObject(await (await self.req.make_async_request("POST", "/g/s/media/upload", content, headers={"Content-Type": fileType})).json())
 
-	async def check_in(self, timezone: int = 0, comId: str | int | None = None) -> dict:
+	async def check_in(self, timezone: int = 0, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Daily check-in in the community, like the button in the app.
 
@@ -40,7 +40,7 @@ class CommunityModule(AsyncBaseClass):
 		route = "/g/s/wallet/daily-reward" if str(comId) == "0" else f"/x{comId}/s/check-in"
 		return await (await self.req.make_async_request("POST", route, data)).json()
 
-	async def play_lottery(self, timezone: int = 0, comId: str | int | None = None) -> dict:
+	async def play_lottery(self, timezone: int = 0, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Play the check-in lottery (once a day). The prize is in ``lotteryLog.awardValue``.
 
@@ -75,7 +75,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return [resp.Notice(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/notice?type={type}&status={status}&start={start}&size={size}")).json()).get("noticeList") or []]
 
-	async def accept_notice(self, noticeId: str, comId: str | int | None = None) -> dict:
+	async def accept_notice(self, noticeId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Accept a notice, like the "Accept" button (for example a curator invitation).
 		The server only accepts it with an empty form body.
@@ -85,7 +85,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/notice/{noticeId}/accept", headers={"Content-Type": "application/x-www-form-urlencoded"})).json()
 
-	async def get_notifications_page(self, size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict]:
+	async def get_notifications_page(self, size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict[str, Any]]:
 		"""
 		The notifications of the account in the community (likes, comments, follows...), from
 		newest to oldest, with the token of the next page (tested live).
@@ -99,14 +99,14 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", url)).json()
 		return Page(list(data.get("notificationList") or []), (data.get("paging") or {}).get("nextPageToken"))
 
-	async def mark_notifications_read(self, comId: str | int | None = None) -> dict:
+	async def mark_notifications_read(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Mark all the notifications of the account in the community as read (tested live).
 		"""
 		data = {"timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/notification/checked", data)).json()
 
-	async def get_community_stats(self, comId: str | int | None = None) -> dict:
+	async def get_community_stats(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		The numbers of the community: totalMembers, dailyActiveMembers, monthlyActiveMembers,
 		newMembersToday, totalPostsCreated, totalTimeSpent (tested live).
@@ -131,20 +131,20 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/stats/moderation")).json()
 		return [resp.UserProfile(x) for x in data.get("userProfileList") or data.get("userList") or []]
 
-	async def get_guidelines(self, comId: str | int | None = None) -> dict:
+	async def get_guidelines(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		The rules of the community, the ones in the app: ``content`` and ``mediaList`` (tested live).
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/guideline")).json()).get("communityGuideline") or {}
 
-	async def get_community_configuration(self, comId: str | int | None = None) -> dict:
+	async def get_community_configuration(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		The configuration of the community: ``appearance``, ``general``, ``module`` and ``page``
 		(tested live).
 		"""
 		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/community/configuration")).json()).get("configuration") or {}
 
-	async def get_block_list(self, comId: str | int | None = None) -> dict:
+	async def get_block_list(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Who the account has blocked (``blockedUidList``) and who has blocked the account
 		(``blockerUidList``), in the community (tested live).
@@ -169,7 +169,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return [resp.SharedFolder(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/shared-folder/folders?start={start}&size={size}")).json()).get("folderList") or []]
 
-	async def get_shared_folder_stats(self, comId: str | int | None = None) -> dict:
+	async def get_shared_folder_stats(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		How many files and folders the shared folder of the community has (tested live).
 		"""
@@ -242,7 +242,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return [resp.AvatarFrame(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/avatar-frame?start={start}&size={size}")).json()).get("avatarFrameList") or []]
 
-	async def apply_avatar_frame(self, frameId: str, comId: str | int | None = None) -> dict:
+	async def apply_avatar_frame(self, frameId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Put on one of the account's avatar frames in the community; the profile shows it in
 		``iconFrameId`` (tested live). The frames are in ``get_avatar_frames``.
@@ -282,7 +282,7 @@ class CommunityModule(AsyncBaseClass):
 		info = (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/link-resolution", data)).json()).get("linkInfoV2") or {}
 		return ((info.get("extensions") or {}).get("linkInfo") or {}).get("shareURLShortCode") or ""
 
-	async def report(self, objectId: str, objectType: int, reason: int = 200, message: str = "", parentId: str | None = None, parentType: int | None = None) -> dict:
+	async def report(self, objectId: str, objectType: int, reason: int = 200, message: str = "", parentId: str | None = None, parentType: int | None = None) -> dict[str, Any]:
 		"""
 		Report something to the staff of the community, like the "report" button of the app.
 		A second report of the same thing changes the first one (tested live).
@@ -297,12 +297,12 @@ class CommunityModule(AsyncBaseClass):
 		- parentId : For a message, the ID of its chat; for a comment, the ID of where it is.
 		- parentType : The type of the parent, with the codes of objectType.
 		"""
-		data: dict = {"objectId": objectId, "objectType": objectType, "flagType": reason, "message": message, "timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"objectId": objectId, "objectType": objectType, "flagType": reason, "message": message, "timestamp": int(time() * 1000)}
 		if parentId: data["parentId"] = parentId
 		if parentType is not None: data["parentType"] = parentType
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/flag", data)).json()
 
-	async def get_official_guidelines(self, language: str = "es") -> dict:
+	async def get_official_guidelines(self, language: str = "es") -> dict[str, Any]:
 		"""
 		The rules of AltAmino for every community: ``content`` and ``mediaList`` (tested live).
 
@@ -312,7 +312,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/community/official-guideline?language={language}")).json()
 		return data.get("officialGuideline") or {}
 
-	async def get_my_status(self) -> dict:
+	async def get_my_status(self) -> dict[str, Any]:
 		"""
 		How the account is in the community: ``hasCheckInToday``, ``consecutiveCheckInDays``,
 		``canPlayLottery``, ``userProfile`` and, for the staff, the pending work in
@@ -321,7 +321,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/community/general-check")).json()
 		return {key: value for key, value in data.items() if not key.startswith("api:")}
 
-	async def get_check_in_stats(self, userId: str | None = None, timezone: int = 0) -> dict:
+	async def get_check_in_stats(self, userId: str | None = None, timezone: int = 0) -> dict[str, Any]:
 		"""
 		The check-in streak of a member: ``consecutiveCheckInDays`` and ``brokenStreaks`` (tested live).
 
@@ -332,7 +332,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/check-in/stats/{userId or self.userId}?timezone={timezone}")).json()
 		return {key: data.get(key) for key in ("consecutiveCheckInDays", "brokenStreaks")}
 
-	async def get_check_in_history(self, startTime: int, stopTime: int | None = None, timezone: int = 0) -> dict:
+	async def get_check_in_history(self, startTime: int, stopTime: int | None = None, timezone: int = 0) -> dict[str, Any]:
 		"""
 		The check-ins of the account between two moments: ``consecutiveCheckInDays``,
 		``hasCheckInToday``, ``history`` (one bit per day, in base64) and what a repair costs
@@ -348,7 +348,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", url)).json()
 		return data.get("checkInHistory") or {}
 
-	async def repair_check_in(self, method: int = 1) -> dict:
+	async def repair_check_in(self, method: int = 1) -> dict[str, Any]:
 		"""
 		Fill the last day without check-in, to keep the streak. It costs coins (30, see
 		``get_check_in_history``) or, with Amino+, is free once a month.
@@ -359,7 +359,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"repairMethod": method, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/check-in/repair", data)).json()
 
-	async def delete_notification(self, notificationId: str) -> dict:
+	async def delete_notification(self, notificationId: str) -> dict[str, Any]:
 		"""
 		Delete one notification of the account in the community (tested live).
 
@@ -368,7 +368,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/notification/{notificationId}")).json()
 
-	async def clear_notifications(self) -> dict:
+	async def clear_notifications(self) -> dict[str, Any]:
 		"""
 		Delete every notification of the account in the community (tested live).
 		"""
@@ -385,7 +385,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-group/quick-access?start={start}&size={size}")).json()
 		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
 
-	async def add_to_quick_access(self, userId: str) -> dict:
+	async def add_to_quick_access(self, userId: str) -> dict[str, Any]:
 		"""
 		Put a member in the quick access of the account (tested live).
 
@@ -394,7 +394,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/user-group/quick-access/{userId}", {"timestamp": int(time() * 1000)})).json()
 
-	async def remove_from_quick_access(self, userId: str) -> dict:
+	async def remove_from_quick_access(self, userId: str) -> dict[str, Any]:
 		"""
 		Take a member out of the quick access of the account (tested live).
 
@@ -403,7 +403,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/user-group/quick-access/{userId}")).json()
 
-	async def reorder_quick_access(self, userIds: list[str]) -> dict:
+	async def reorder_quick_access(self, userIds: list[str]) -> dict[str, Any]:
 		"""
 		Order the quick access of the account: the members of the list go first, in that order (tested live).
 
@@ -434,7 +434,7 @@ class CommunityModule(AsyncBaseClass):
 		url = f"/x{self.comId}/s/shared-folder/files?type=my-uploads&start={start}&size={size}" if not userId else f"/x{self.comId}/s/shared-folder/files?uid={userId}&start={start}&size={size}"
 		return [resp.SharedFile(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("fileList") or []]
 
-	async def upload_shared_files(self, images: list[str], title: str = "", folderId: str | None = None) -> list[dict]:
+	async def upload_shared_files(self, images: list[str], title: str = "", folderId: str | None = None) -> list[dict[str, Any]]:
 		"""
 		Put images in the shared folder (up to 50, links of ``upload_media``), and in one of its
 		folders if you want (tested live). Returns the new files.
@@ -444,11 +444,11 @@ class CommunityModule(AsyncBaseClass):
 		- title : Title of the files.
 		- folderId : ID of a folder to put them in.
 		"""
-		data: dict = {"mediaList": [[100, link, None] for link in images], "title": title, "timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"mediaList": [[100, link, None] for link in images], "title": title, "timestamp": int(time() * 1000)}
 		if folderId: data["folderId"] = folderId
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files", data)).json()).get("fileList") or []
 
-	async def rename_shared_file(self, fileId: str, title: str) -> dict:
+	async def rename_shared_file(self, fileId: str, title: str) -> dict[str, Any]:
 		"""
 		Change the title of a file of the shared folder; its author or the staff (tested live).
 
@@ -459,7 +459,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"title": title, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/title", data)).json()).get("file") or {}
 
-	async def delete_shared_files(self, fileIds: list[str]) -> dict:
+	async def delete_shared_files(self, fileIds: list[str]) -> dict[str, Any]:
 		"""
 		Delete files of the shared folder: your own ones, or any for the staff (tested live).
 
@@ -469,7 +469,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"fileIdList": fileIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/batch-delete", data)).json()
 
-	async def like_shared_file(self, fileId: str) -> dict:
+	async def like_shared_file(self, fileId: str) -> dict[str, Any]:
 		"""
 		Like a file of the shared folder (tested live).
 
@@ -478,7 +478,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/vote", {"timestamp": int(time() * 1000)})).json()
 
-	async def unlike_shared_file(self, fileId: str) -> dict:
+	async def unlike_shared_file(self, fileId: str) -> dict[str, Any]:
 		"""
 		Take the like off a file of the shared folder (tested live).
 
@@ -520,11 +520,11 @@ class CommunityModule(AsyncBaseClass):
 		- message : Text of the comment.
 		- replyTo : ID of the comment to answer.
 		"""
-		data: dict = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"content": message, "mediaList": [], "timestamp": int(time() * 1000)}
 		if replyTo: data["respondTo"] = replyTo
 		return resp.Comment((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/shared-folder/files/{fileId}/comment", data)).json()).get("comment") or {})
 
-	async def delete_shared_file_comment(self, fileId: str, commentId: str) -> dict:
+	async def delete_shared_file_comment(self, fileId: str, commentId: str) -> dict[str, Any]:
 		"""
 		Delete a comment of a file of the shared folder (tested live).
 
@@ -555,7 +555,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/shared-folder/folders/{folderId}/files?start={start}&size={size}")).json()
 		return [resp.SharedFile(x) for x in data.get("fileList") or []]
 
-	async def add_files_to_folder(self, folderId: str, fileIds: list[str], remove: bool = False) -> dict:
+	async def add_files_to_folder(self, folderId: str, fileIds: list[str], remove: bool = False) -> dict[str, Any]:
 		"""
 		Put files of the shared folder in one of its folders, or take them out; for who can
 		manage the folders (by default, everyone) (tested live).
@@ -597,7 +597,7 @@ class CommunityModule(AsyncBaseClass):
 		data = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/sticker-collection?type=my-collection&includeStickers=true&start={start}&size={size}")).json()
 		return [resp.StickerCollection(x) for x in data.get("stickerCollectionList") or []]
 
-	async def create_sticker_collection(self, name: str, stickers: list[dict], description: str = "", iconIndex: int = 0) -> dict:
+	async def create_sticker_collection(self, name: str, stickers: list[dict[str, Any]], description: str = "", iconIndex: int = 0) -> dict[str, Any]:
 		"""
 		Make a sticker collection for the community (tested live). Returns the collection.
 
@@ -610,7 +610,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"name": name, "description": description, "stickerList": stickers, "iconSourceStickerIndex": iconIndex, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection", data)).json()).get("stickerCollection") or {}
 
-	async def edit_sticker_collection(self, collectionId: str, name: str | None = None, description: str | None = None) -> dict:
+	async def edit_sticker_collection(self, collectionId: str, name: str | None = None, description: str | None = None) -> dict[str, Any]:
 		"""
 		Change the name or the description of a sticker collection of the account (tested live).
 		Returns the collection.
@@ -620,12 +620,12 @@ class CommunityModule(AsyncBaseClass):
 		- name : New name.
 		- description : New description.
 		"""
-		data: dict = {"timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if name is not None: data["name"] = name
 		if description is not None: data["description"] = description
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}", data)).json()).get("stickerCollection") or {}
 
-	async def delete_sticker_collection(self, collectionId: str) -> dict:
+	async def delete_sticker_collection(self, collectionId: str) -> dict[str, Any]:
 		"""
 		Delete a sticker collection of the account (tested live).
 
@@ -634,7 +634,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/sticker-collection/{collectionId}")).json()
 
-	async def activate_sticker_collection(self, collectionId: str, active: bool = True) -> dict:
+	async def activate_sticker_collection(self, collectionId: str, active: bool = True) -> dict[str, Any]:
 		"""
 		Put a sticker collection among the ones the account uses in chats, or take it out (tested live).
 
@@ -645,7 +645,7 @@ class CommunityModule(AsyncBaseClass):
 		accion = "activate" if active else "deactivate"
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/{accion}", {"timestamp": int(time() * 1000)})).json()
 
-	async def add_sticker(self, collectionId: str, icon: str, name: str = "Sticker") -> dict:
+	async def add_sticker(self, collectionId: str, icon: str, name: str = "Sticker") -> dict[str, Any]:
 		"""
 		Add a sticker to a collection of the account (tested live). Returns the sticker.
 
@@ -657,7 +657,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"icon": icon, "name": name, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/stickers", data)).json()).get("sticker") or {}
 
-	async def delete_stickers(self, collectionId: str, stickerIds: list[str]) -> dict:
+	async def delete_stickers(self, collectionId: str, stickerIds: list[str]) -> dict[str, Any]:
 		"""
 		Delete stickers of a collection of the account (tested live).
 
@@ -668,7 +668,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"stickerIdList": stickerIds, "timestamp": int(time() * 1000)}
 		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/sticker-collection/{collectionId}/stickers/batch-delete", data)).json()
 
-	async def save_sticker(self, icon: str, name: str = "Sticker") -> dict:
+	async def save_sticker(self, icon: str, name: str = "Sticker") -> dict[str, Any]:
 		"""
 		Save a sticker seen in a chat in the personal collection of the account
 		(``personal-<userId>``); only with Amino+ (tested live).
@@ -711,7 +711,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return [resp.FanClub(x) for x in (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/influencer/fans?start={start}&size={size}")).json()).get("fanClubList") or []]
 
-	async def subscribe_fan_club(self, userId: str, autoRenew: bool = False) -> list[dict]:
+	async def subscribe_fan_club(self, userId: str, autoRenew: bool = False) -> list[dict[str, Any]]:
 		"""
 		Join the fan club of a member for 30 days; it costs the monthly fee of the club, in coins.
 
@@ -722,7 +722,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"paymentContext": {"transactionId": str(uuid4()), "isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/subscribe", data)).json()).get("fanClubList") or []
 
-	async def set_fan_club_auto_renew(self, userId: str, autoRenew: bool) -> dict:
+	async def set_fan_club_auto_renew(self, userId: str, autoRenew: bool) -> dict[str, Any]:
 		"""
 		Change the renewal of a fan club the account is subscribed to.
 
@@ -733,7 +733,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"paymentContext": {"isAutoRenew": autoRenew}, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/{userId}/config", data)).json()).get("fanClub") or {}
 
-	async def unsubscribe_fan_club(self, userId: str) -> dict:
+	async def unsubscribe_fan_club(self, userId: str) -> dict[str, Any]:
 		"""
 		Leave a fan club; it can be done only after the paid month ends.
 
@@ -742,7 +742,7 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/influencer/{userId}/subscribe")).json()
 
-	async def configure_my_fan_club(self, enabled: bool, monthlyFee: int) -> dict:
+	async def configure_my_fan_club(self, enabled: bool, monthlyFee: int) -> dict[str, Any]:
 		"""
 		Turn on or off the fan club of the account and change its fee, if a leader gave it one
 		(tested live).
@@ -754,7 +754,7 @@ class CommunityModule(AsyncBaseClass):
 		data = {"enabled": enabled, "monthlyFee": monthlyFee, "timestamp": int(time() * 1000)}
 		return (await (await self.req.make_async_request("POST", f"/x{self.comId}/s/influencer/creator-config", data)).json()).get("influencerInfo") or {}
 
-	async def buy_store_item(self, objectId: str, objectType: int) -> dict:
+	async def buy_store_item(self, objectId: str, objectType: int) -> dict[str, Any]:
 		"""
 		Buy something of the store of the community; it costs its price in coins (free ones too).
 

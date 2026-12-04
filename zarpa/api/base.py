@@ -4,7 +4,7 @@ from zarpa.utils.requester import Requester
 from zarpa.utils.generators import Generator
 from zarpa import respObject
 
-from typing import IO, TYPE_CHECKING
+from typing import Any, IO, TYPE_CHECKING
 from _io import BufferedReader
 
 
@@ -64,6 +64,6 @@ class AsyncBaseClass(Base):
 
 class SyncBaseClass(Base):
 	if TYPE_CHECKING:
-		def upload_media(self, file: bytes | IO | BufferedReader, fileType: str | None = None) -> respObject.MediaObject: ...
+		def upload_media(self, file: bytes | IO[Any] | BufferedReader, fileType: str | None = None) -> respObject.MediaObject: ...
 		def ws_disconnect(self) -> None: ...
 		def ws_connect(self) -> None: ...

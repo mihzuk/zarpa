@@ -20,15 +20,15 @@ class CommunityAdminModule(SyncBaseClass):
 
 
 
-	def ban_user(self, userId: str) -> dict:
+	def ban_user(self, userId: str) -> dict[str, Any]:
 		return (self.req.make_request("POST",  f"/x{self.comId}/s/user-profile/{userId}/ban", {"timestamp": Generator.reqtime()})).json()
 
 
-	def unban_user(self, userId: str) -> dict:
+	def unban_user(self, userId: str) -> dict[str, Any]:
 		return (self.req.make_request("POST",  f"/x{self.comId}/s/user-profile/{userId}/unban", {"timestamp": Generator.reqtime()})).json()
 	
 
-	def create_wiki_category(self, title: str, parentCategoryId: str, content: str | None = None, media: list | None = None, comId: str | int | None = None):
+	def create_wiki_category(self, title: str, parentCategoryId: str, content: str | None = None, media: list[Any] | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Create wiki category.
 
@@ -48,7 +48,7 @@ class CommunityAdminModule(SyncBaseClass):
 		}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category", data)).json()
 		
-	def create_shared_folder(self,title: str, comId: str | int | None = None):
+	def create_shared_folder(self,title: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Create shared folder.
 
@@ -58,7 +58,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = { "title": title }
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/shared-folder/folders", data)).json()
 
-	def submit_to_wiki(self, wikiId: str, message: str, comId: str | int | None = None):
+	def submit_to_wiki(self, wikiId: str, message: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Submit wiki to curator review.
 
@@ -73,7 +73,7 @@ class CommunityAdminModule(SyncBaseClass):
 		}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/knowledge-base-request", data)).json()
 
-	def accept_wiki_request(self, requestId: str, destinationCategoryIdList: list, comId: str | int | None = None):
+	def accept_wiki_request(self, requestId: str, destinationCategoryIdList: list[Any], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Accept wiki.
 
@@ -88,7 +88,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/knowledge-base-request/{requestId}/approve", data)).json()
 
-	def reject_wiki_request(self, requestId: str, comId: str | int | None = None):
+	def reject_wiki_request(self, requestId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Reject wiki.
 
@@ -98,7 +98,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data: dict[str, Any] = {}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/knowledge-base-request/{requestId}/reject", data)).json()
 
-	def get_wiki_submissions(self, start: int = 0, size: int = 25, comId: str | int | None = None):
+	def get_wiki_submissions(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
 		Get wiki submissions to be approved.
 
@@ -108,11 +108,12 @@ class CommunityAdminModule(SyncBaseClass):
 		- size: int = 25
 			- how much you want to get
 		"""
-		return ((self.req.make_request("GET", f"/x{comId or self.comId}/s/knowledge-base-request?type=all&start={start}&size={size}")).json())["knowledgeBaseRequestList"]
+		datos: list[dict[str, Any]] = ((self.req.make_request("GET", f"/x{comId or self.comId}/s/knowledge-base-request?type=all&start={start}&size={size}")).json())["knowledgeBaseRequestList"]
+		return datos
 
 
 
-	def moderation_history(self, userId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, size: int = 25, comId: str | int | None = None):
+	def moderation_history(self, userId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
 		Getting moderation history of object.
 
@@ -141,9 +142,10 @@ class CommunityAdminModule(SyncBaseClass):
 				break
 		else:
 			url = f"/x{comId or self.comId}/s/admin/operation?pagingType=t&size={size}"
-		return ((self.req.make_request("GET", url)).json())["adminLogList"]
+		datos: list[dict[str, Any]] = ((self.req.make_request("GET", url)).json())["adminLogList"]
+		return datos
 
-	def feature(self, days: int = args.FeatureDays.ONE_DAY, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, comId: str | int | None = None):
+	def feature(self, days: int = args.FeatureDays.ONE_DAY, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Feature object.
 
@@ -155,7 +157,7 @@ class CommunityAdminModule(SyncBaseClass):
 		- quizId: quiz Id
 			- can be only one field
 		"""
-		times: dict = {
+		times: dict[str, Any] = {
 			"chatId": {
 				1: 3600,
 				2: 7200,
@@ -189,7 +191,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 		return (self.req.make_request("POST", url, data)).json()
 
-	def unfeature(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, comId: str | int | None = None):
+	def unfeature(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Unfeature object.
 
@@ -217,7 +219,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 		return (self.req.make_request("POST", url, data)).json()
 
-	def hide(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, reason: str | None = None, comId: str | int | None = None):
+	def hide(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, reason: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Hide object.
 
@@ -257,7 +259,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 		return (self.req.make_request("POST", url, data)).json()
 
-	def unhide(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, reason: str | None = None, comId: str | int | None = None):
+	def unhide(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, reason: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		unhide object.
 
@@ -297,7 +299,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 		return (self.req.make_request("POST", url, data)).json()
 
-	def edit_titles(self, userId: str, titles: list[dict], comId: str | int | None = None):
+	def edit_titles(self, userId: str, titles: list[dict[str, Any]], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Edit user's titles.
 
@@ -315,8 +317,8 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 
 		tlt = list()
-		for title  in titles:
-			for title, color in title.items():
+		for titulo in titles:
+			for title, color in titulo.items():
 				tlt.append(
 					{"title": title, "color": color}
 				)
@@ -330,7 +332,7 @@ class CommunityAdminModule(SyncBaseClass):
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/user-profile/{userId}/admin", data)).json()
 
 	
-	def warn(self, userId: str, reason: str | None = None, comId: str | int | None = None):
+	def warn(self, userId: str, reason: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Give a warn to user.
 
@@ -354,20 +356,20 @@ class CommunityAdminModule(SyncBaseClass):
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/notice", data)).json()
 
 
-	def get_strike_templates(self, comId: str | int | None = None):
+	def get_strike_templates(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		get strike templates
 		"""
 		return (self.req.make_request("GET", f"/x{comId or self.comId}/s/notice/message-template/strike")).json()
 
-	def get_warn_templates(self, comId: str | int | None = None):
+	def get_warn_templates(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		get warn templates
 		"""
 		return (self.req.make_request("GET", f"/x{comId or self.comId}/s/notice/message-template/warning")).json()
 
 
-	def strike(self, userId: str, time: int = args.StrikeTime.ONE_HOUR, title: str | None = None, reason: str | None = None, comId: str | int | None = None):
+	def strike(self, userId: str, time: int = args.StrikeTime.ONE_HOUR, title: str | None = None, reason: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Give a strike (warn + read only mode) to user.
 
@@ -408,7 +410,7 @@ class CommunityAdminModule(SyncBaseClass):
 		}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/notice", data)).json()
 
-	def get_reports_page(self, status: str = "pending", size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict]:
+	def get_reports_page(self, status: str = "pending", size: int = 25, pageToken: str | None = None, comId: str | int | None = None) -> Page[dict[str, Any]]:
 		"""
 		The reports (flags) of the community, for the staff, with the token of the next page (tested live).
 
@@ -422,7 +424,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = (self.req.make_request("GET", url)).json()
 		return Page(list(data.get("flagList") or []), (data.get("paging") or {}).get("nextPageToken"))
 
-	def get_join_requests(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	def get_join_requests(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
 		The pending requests to join the community (when it is not open to everyone). Only
 		for leaders: a curator gets ActionNotAllowed (tested live).
@@ -434,7 +436,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = (self.req.make_request("GET", f"/x{comId or self.comId}/s/community/membership-request?status=pending&start={start}&size={size}")).json()
 		return list(data.get("communityMembershipRequestList") or [])
 
-	def get_invite_links(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict]:
+	def get_invite_links(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
 		The active invitation links of the community. Only for leaders (tested live).
 
@@ -445,7 +447,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = (self.req.make_request("GET", f"/g/s-x{comId or self.comId}/community/invitation?status=normal&start={start}&size={size}")).json()
 		return list(data.get("communityInvitationList") or [])
 
-	def create_invite_link(self, comId: str | int | None = None) -> dict:
+	def create_invite_link(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Create an invitation link to the community; it has ``link``, ``inviteCode`` and the
 		``invitationId`` to delete it. Only for leaders (tested live).
@@ -453,7 +455,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"duration": 0, "force": True, "timestamp": Generator.reqtime()}
 		return ((self.req.make_request("POST", f"/g/s-x{comId or self.comId}/community/invitation", data)).json()).get("communityInvitation") or {}
 
-	def delete_invite_link(self, invitationId: str, comId: str | int | None = None) -> dict:
+	def delete_invite_link(self, invitationId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Delete an invitation link, so it no longer works. Only for leaders (tested live).
 
@@ -462,7 +464,7 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/g/s-x{comId or self.comId}/community/invitation/{invitationId}")).json()
 
-	def create_blog_category(self, title: str, content: str = "", icon: str | None = None, comId: str | int | None = None) -> dict:
+	def create_blog_category(self, title: str, content: str = "", icon: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Create a category for the posts of the community; only leaders (tested live).
 
@@ -474,7 +476,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"label": title, "content": content, "icon": icon, "timestamp": int(time() * 1000)}
 		return ((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category", data)).json()).get("blogCategory") or {}
 
-	def edit_blog_category(self, categoryId: str, title: str | None = None, content: str | None = None, icon: str | None = None, hidden: bool | None = None, comId: str | int | None = None) -> dict:
+	def edit_blog_category(self, categoryId: str, title: str | None = None, content: str | None = None, icon: str | None = None, hidden: bool | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Change a category of posts; only leaders (tested live).
 
@@ -485,14 +487,14 @@ class CommunityAdminModule(SyncBaseClass):
 		- icon : Link of a new image.
 		- hidden : True to hide it from the members, False to show it again.
 		"""
-		data: dict = {"timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if title is not None: data["label"] = title
 		if content is not None: data["content"] = content
 		if icon is not None: data["icon"] = icon
 		if hidden is not None: data["status"] = 9 if hidden else 0
 		return ((self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category/{categoryId}", data)).json()).get("blogCategory") or {}
 
-	def delete_blog_category(self, categoryId: str, comId: str | int | None = None) -> dict:
+	def delete_blog_category(self, categoryId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Delete a category of posts; the posts stay, without it. Only leaders (tested live).
 
@@ -501,7 +503,7 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/blog-category/{categoryId}")).json()
 
-	def reorder_blog_categories(self, categoryIds: list[str], comId: str | int | None = None) -> dict:
+	def reorder_blog_categories(self, categoryIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Put the categories of posts in this order; only leaders (tested live).
 
@@ -511,7 +513,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"blogCategoryIdList": categoryIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/blog-category/position", data)).json()
 
-	def edit_wiki_category(self, categoryId: str, title: str | None = None, content: str | None = None, comId: str | int | None = None) -> dict:
+	def edit_wiki_category(self, categoryId: str, title: str | None = None, content: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Change the name or the description of a category of the catalog (tested live).
 
@@ -520,12 +522,12 @@ class CommunityAdminModule(SyncBaseClass):
 		- title : New name.
 		- content : New description.
 		"""
-		data: dict = {"timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if title is not None: data["label"] = title
 		if content is not None: data["content"] = content
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}", data)).json()
 
-	def delete_wiki_category(self, categoryId: str, comId: str | int | None = None) -> dict:
+	def delete_wiki_category(self, categoryId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Delete a category of the catalog (tested live).
 
@@ -534,7 +536,7 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/item-category/{categoryId}")).json()
 
-	def get_wiki_submission(self, requestId: str, comId: str | int | None = None) -> dict:
+	def get_wiki_submission(self, requestId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		A request to put a wiki entry in the catalog, by its ID (tested live).
 
@@ -556,7 +558,7 @@ class CommunityAdminModule(SyncBaseClass):
 		url = f"/x{comId or self.comId}/s/flag/target-object/{objectId}/flag-logs?start={start}&size={size}"
 		return [resp.ReportLog(x) for x in ((self.req.make_request("GET", url)).json()).get("flagLogList") or []]
 
-	def resolve_reports(self, objectId: str, dismiss: bool = False, message: str = "", comId: str | int | None = None) -> dict:
+	def resolve_reports(self, objectId: str, dismiss: bool = False, message: str = "", comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Close the pending reports of one thing, for the staff (tested live).
 
@@ -568,7 +570,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"resolveType": 0 if dismiss else 1, "resolveMessage": message, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/flag/target-object/{objectId}/resolved", data)).json()
 
-	def admin_action(self, objectType: str, objectId: str, operation: int, value: Any = None, note: str | None = None, comId: str | int | None = None) -> dict:
+	def admin_action(self, objectType: str, objectId: str, operation: int, value: Any = None, note: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Any moderation action of the staff, by its code; the other functions of moderation
 		(``hide``, ``feature``, ``edit_titles``...) use it with the right code (tested live).
@@ -586,7 +588,7 @@ class CommunityAdminModule(SyncBaseClass):
 		if value is not None: data["adminOpValue"] = value
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/{objectType}/{objectId}/admin", data)).json()
 
-	def move_blog_to_category(self, blogId: str, categoryId: str, note: str | None = None, comId: str | int | None = None) -> dict:
+	def move_blog_to_category(self, blogId: str, categoryId: str, note: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Move a post to another category of blogs, for the staff (tested live).
 
@@ -597,7 +599,7 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		return self.admin_action("blog", blogId, 103, categoryId, note, comId)
 
-	def set_best_quiz(self, quizId: str, best: bool = True, note: str | None = None, comId: str | int | None = None) -> dict:
+	def set_best_quiz(self, quizId: str, best: bool = True, note: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Put a quiz in the best quizzes of the community, or take it out; for the staff (tested live).
 
@@ -608,7 +610,7 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		return self.admin_action("blog", quizId, 240 if best else 241, None, note, comId)
 
-	def reorder_featured_blogs(self, blogIds: list[str], comId: str | int | None = None) -> dict:
+	def reorder_featured_blogs(self, blogIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Order the featured posts: the first of the list goes first; for the staff (tested live).
 
@@ -618,7 +620,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"objectIdList": blogIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/feed/featured/reorder", data)).json()
 
-	def reorder_featured_users(self, userIds: list[str], comId: str | int | None = None) -> dict:
+	def reorder_featured_users(self, userIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Order the featured members: the first of the list goes first; for the staff (tested live).
 
@@ -628,7 +630,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"uidList": userIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/user-profile/featured/reorder", data)).json()
 
-	def reorder_catalog_categories(self, categoryIds: list[str], parentCategoryId: str = CATALOG_ROOT, comId: str | int | None = None) -> dict:
+	def reorder_catalog_categories(self, categoryIds: list[str], parentCategoryId: str = CATALOG_ROOT, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Order the categories of the catalog inside one category; for the staff (tested live).
 
@@ -639,7 +641,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"itemCategoryIdList": categoryIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{parentCategoryId}/position", data)).json()
 
-	def reorder_catalog_wikis(self, categoryId: str, wikiIds: list[str], comId: str | int | None = None) -> dict:
+	def reorder_catalog_wikis(self, categoryId: str, wikiIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Order the wiki entries of a category of the catalog; for the staff (tested live).
 
@@ -650,7 +652,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}/item-position", data)).json()
 
-	def move_catalog_wikis(self, categoryId: str, wikiIds: list[str], destinationCategoryId: str, comId: str | int | None = None) -> dict:
+	def move_catalog_wikis(self, categoryId: str, wikiIds: list[str], destinationCategoryId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Move wiki entries of the catalog from one category to another; for the staff (tested live).
 
@@ -662,7 +664,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"itemIdList": wikiIds, "destinationCategoryId": destinationCategoryId, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}/item-move", data)).json()
 
-	def remove_from_category(self, categoryId: str, wikiIds: list[str], comId: str | int | None = None) -> dict:
+	def remove_from_category(self, categoryId: str, wikiIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Take wiki entries out of one category of the catalog; they stay in the catalog and in
 		their other categories. For the staff (tested live).
@@ -674,7 +676,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"itemIdList": wikiIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/item-category/{categoryId}/item-remove", data)).json()
 
-	def edit_shared_folder(self, folderId: str, title: str | None = None, description: str | None = None, comId: str | int | None = None) -> dict:
+	def edit_shared_folder(self, folderId: str, title: str | None = None, description: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Change the title or the description of a folder of the shared folder (tested live).
 
@@ -683,12 +685,12 @@ class CommunityAdminModule(SyncBaseClass):
 		- title : New title.
 		- description : New description.
 		"""
-		data: dict = {"timestamp": int(time() * 1000)}
+		data: dict[str, Any] = {"timestamp": int(time() * 1000)}
 		if title is not None: data["title"] = title
 		if description is not None: data["description"] = description
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/shared-folder/folders/{folderId}", data)).json()
 
-	def delete_shared_folder(self, folderId: str, comId: str | int | None = None) -> dict:
+	def delete_shared_folder(self, folderId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Delete a folder of the shared folder; its files stay in the shared folder (tested live).
 
@@ -697,7 +699,7 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/shared-folder/folders/{folderId}")).json()
 
-	def reorder_shared_folders(self, folderIds: list[str], comId: str | int | None = None) -> dict:
+	def reorder_shared_folders(self, folderIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Order the folders of the shared folder; for the staff (tested live).
 
@@ -707,7 +709,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"folderIdList": folderIds, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/shared-folder/folders/reorder", data)).json()
 
-	def grant_fan_club(self, userId: str, monthlyFee: int, comId: str | int | None = None) -> dict:
+	def grant_fan_club(self, userId: str, monthlyFee: int, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Give a member a fan club, with its monthly fee; only leaders (tested live).
 
@@ -718,7 +720,7 @@ class CommunityAdminModule(SyncBaseClass):
 		data = {"monthlyFee": monthlyFee, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/influencer/{userId}", data)).json()
 
-	def revoke_fan_club(self, userId: str, comId: str | int | None = None) -> dict:
+	def revoke_fan_club(self, userId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Take the fan club away from a member; only leaders (tested live).
 

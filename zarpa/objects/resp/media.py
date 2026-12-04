@@ -1,3 +1,4 @@
+from typing import Any
 from .base_object import BaseObject
 
 class MediaObject(BaseObject):
@@ -6,6 +7,6 @@ class MediaObject(BaseObject):
 
 	"""
 	
-	def __init__(self, data: dict):
+	def __init__(self, data: dict[str, Any]):
 		super().__init__(data)
-		self.mediaValue: dict | None = data.get("mediaValue")
+		self.mediaValue: dict[str, Any] | None = data.get("mediaValue")

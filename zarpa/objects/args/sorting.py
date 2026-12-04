@@ -1,3 +1,4 @@
+from typing import Any
 class Sorting:
 	"""
 	sorting for functions
@@ -16,4 +17,4 @@ class Sorting:
 	Oldest: str = "oldest"
 	Top: str = "vote"
 
-	all: list = [Newest, Oldest, Top]
+	all: list[Any] = [Newest, Oldest, Top]

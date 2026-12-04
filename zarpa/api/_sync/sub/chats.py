@@ -4,7 +4,7 @@ from __future__ import annotations
 from zarpa.api.base import SyncBaseClass
 from zarpa.objects import args, resp
 from zarpa import args
-from zarpa.utils.generators import b64encode
+from base64 import b64encode
 
 
 from typing import Any, BinaryIO
@@ -19,7 +19,7 @@ from zarpa.utils.pagination import Page
 class CommunityChatsModule(SyncBaseClass):
 	comId: str | int | None
 
-	def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list | None = None) -> resp.Message:
+	def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list[Any] | None = None) -> resp.Message:
 		
 		message = message.replace("<@", "‎‏").replace("@>", "‬‭")
 
@@ -105,7 +105,7 @@ class CommunityChatsModule(SyncBaseClass):
 
 
 
-	def add_co_hosts(self, chatId: str, coHosts: list, comId: str | int | None = None):
+	def add_co_hosts(self, chatId: str, coHosts: list[Any], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Add assistants to chat
 
@@ -118,7 +118,7 @@ class CommunityChatsModule(SyncBaseClass):
 		}
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host", data)).json()
 
-	def delete_co_host(self, chatId: str, userId: str, comId: str | int | None = None):
+	def delete_co_host(self, chatId: str, userId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Remove co-host from chat
 		**Parameters**:
@@ -128,7 +128,7 @@ class CommunityChatsModule(SyncBaseClass):
 		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host/{userId}")).json()
 
 
-	def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None):
+	def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		transfer host from chat
 
@@ -139,7 +139,7 @@ class CommunityChatsModule(SyncBaseClass):
 		data = {"uidList": userIds }
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/transfer-organizer", data)).json()
 
-	def accept_host(self, chatId: str, requestId: str, comId: str | int | None = None):
+	def accept_host(self, chatId: str, requestId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Accepting host in chat.
 
@@ -149,11 +149,11 @@ class CommunityChatsModule(SyncBaseClass):
 		"""
 		return (self.req.make_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/transfer-organizer/{requestId}/accept")).json()
 
-	def kick(self, userId: str, chatId: str, allowRejoin: bool = True, comId: str | int | None = None):
+	def kick(self, userId: str, chatId: str, allowRejoin: bool = True, comId: str | int | None = None) -> dict[str, Any]:
 		return (self.req.make_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/member/{userId}?allowRejoin={int(allowRejoin)}")).json()
 
 
-	def delete_chat(self, chatId: str):
+	def delete_chat(self, chatId: str) -> dict[str, Any]:
 		"""
 		Delete a Chat.
 
@@ -246,7 +246,7 @@ class CommunityChatsModule(SyncBaseClass):
 		if replyId: data["replyMessageId"] = replyId
 		return resp.Message((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
 
-	def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list | None = None, contentType: str = "image/jpeg") -> resp.Message:
+	def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list[Any] | None = None, contentType: str = "image/jpeg") -> resp.Message:
 		"""
 		An image and a text in the same message.
 
@@ -270,7 +270,7 @@ class CommunityChatsModule(SyncBaseClass):
 		if mentionUserIds: data["extensions"] = {"mentionedArray": [{"uid": uid} for uid in mentionUserIds]}
 		return resp.Message((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
 
-	def delete_message(self, chatId: str, messageId: str, asStaff: bool = False, reason: str | None = None) -> dict:
+	def delete_message(self, chatId: str, messageId: str, asStaff: bool = False, reason: str | None = None) -> dict[str, Any]:
 		"""
 		Delete a message. With asStaff, the message of anyone (curator or leader only),
 		and the reason stays in the moderation log.
@@ -299,7 +299,7 @@ class CommunityChatsModule(SyncBaseClass):
 				"initialMessageContent": message, "timestamp": int(time() * 1000)}
 		return resp.Chat(((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread", data)).json()).get("thread", {}))
 
-	def set_view_only(self, chatId: str, enabled: bool = True) -> dict:
+	def set_view_only(self, chatId: str, enabled: bool = True) -> dict[str, Any]:
 		"""
 		Turn read-only mode of a chat on or off (only the host and co-hosts can write).
 		The account has to be the host or a co-host of the chat: being curator or leader
@@ -313,7 +313,7 @@ class CommunityChatsModule(SyncBaseClass):
 		action = "enable" if enabled else "disable"
 		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/view-only/{action}", data)).json()
 
-	def invite_to_chat(self, chatId: str, userIds: list[str]) -> dict:
+	def invite_to_chat(self, chatId: str, userIds: list[str]) -> dict[str, Any]:
 		"""
 		Invite users to a chat; they get the invitation like from the app (tested live).
 
@@ -363,7 +363,7 @@ class CommunityChatsModule(SyncBaseClass):
 		data = {"media": [100, image, None], "timestamp": int(time() * 1000)}
 		return resp.Chat(((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}/background", data)).json()).get("thread", {}))
 
-	def apply_chat_bubble(self, chatId: str, bubbleId: str) -> dict:
+	def apply_chat_bubble(self, chatId: str, bubbleId: str) -> dict[str, Any]:
 		"""
 		Use one of the account's chat bubbles in a chat (tested live). The bubbles are in
 		``get_chat_bubbles``.
@@ -396,7 +396,7 @@ class CommunityChatsModule(SyncBaseClass):
 		result = ((self.req.make_request("GET", f"/x{self.comId}/s/live-layer/speed-dial-public?v=2&size={size}")).json()).get("threadList") or []
 		return [resp.Chat(x) for x in result]
 
-	def get_chat_tips(self, chatId: str) -> dict:
+	def get_chat_tips(self, chatId: str) -> dict[str, Any]:
 		"""
 		The coins given to a chat: ``tipSummary`` and ``globalTipSummary``, each with
 		``tippersCount`` and ``totalCoins`` (tested live).
@@ -407,7 +407,7 @@ class CommunityChatsModule(SyncBaseClass):
 		data = (self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/tipping/tipped-users-summary?start=0&size=25")).json()
 		return {k: v for k, v in data.items() if not k.startswith("api:")}
 
-	def get_chat_reputation(self, chatId: str) -> dict:
+	def get_chat_reputation(self, chatId: str) -> dict[str, Any]:
 		"""
 		The reputation earned in the voice chats of a chat: ``totalReputation``,
 		``participantCount`` and ``duration`` (tested live).
@@ -441,7 +441,7 @@ class CommunityChatsModule(SyncBaseClass):
 		data = {"content": content, "timestamp": int(time() * 1000)}
 		return resp.Message((self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}", data)).json())
 
-	def mark_as_read(self, chatId: str, messageId: str, createdTime: str) -> dict:
+	def mark_as_read(self, chatId: str, messageId: str, createdTime: str) -> dict[str, Any]:
 		"""
 		Mark a chat as read up to a message (tested live).
 
@@ -496,7 +496,7 @@ class CommunityChatsModule(SyncBaseClass):
 		key = quote(f"{kind}:{value}", safe="")
 		return [resp.Reaction(x) for x in ((self.req.make_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/reaction/{key}")).json()).get("reactionList") or []]
 
-	def mute_chat(self, chatId: str, muted: bool = True) -> dict:
+	def mute_chat(self, chatId: str, muted: bool = True) -> dict[str, Any]:
 		"""
 		Silence the notifications of a chat for the account, or turn them back on (tested live).
 
@@ -507,7 +507,7 @@ class CommunityChatsModule(SyncBaseClass):
 		data = {"alertOption": 2 if muted else 1, "timestamp": int(time() * 1000)}
 		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/member/{self.userId}/alert", data)).json()
 
-	def pin_chat(self, chatId: str, pinned: bool = True) -> dict:
+	def pin_chat(self, chatId: str, pinned: bool = True) -> dict[str, Any]:
 		"""
 		Pin a chat on top of the account's chat list, or unpin it (tested live).
 
@@ -518,7 +518,7 @@ class CommunityChatsModule(SyncBaseClass):
 		action = "pin" if pinned else "unpin"
 		return (self.req.make_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/{action}", {"timestamp": int(time() * 1000)})).json()
 
-	def set_members_can_invite(self, chatId: str, enabled: bool = True) -> dict:
+	def set_members_can_invite(self, chatId: str, enabled: bool = True) -> dict[str, Any]:
 		"""
 		Let the members of a chat invite others, or not (tested live). The account has to be
 		the host or a co-host.
@@ -542,7 +542,7 @@ class CommunityChatsModule(SyncBaseClass):
 		data = (self.req.make_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/co-host?start={start}&size={size}")).json()
 		return [resp.UserProfile(x) for x in data.get("userProfileList") or []]
 
-	def tip_chat(self, chatId: str, coins: int) -> dict:
+	def tip_chat(self, chatId: str, coins: int) -> dict[str, Any]:
 		"""
 		Give coins to a chat; they go to its host and leave the wallet of the account
 		(tested live). Between 1 and 500 coins.

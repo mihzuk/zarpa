@@ -3,10 +3,10 @@
 from __future__ import annotations
 from zarpa.api.base import SyncBaseClass
 from zarpa.objects import args, resp
-from zarpa.utils.generators import b64encode
+from base64 import b64encode
 
 
-from typing import BinaryIO
+from typing import Any, BinaryIO
 from mimetypes import guess_type
 
 
@@ -67,7 +67,7 @@ class GlobalChatsModule(SyncBaseClass):
 	
 
 
-	def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list | None = None) -> resp.Message:
+	def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list[Any] | None = None) -> resp.Message:
 		
 		message = message.replace("<@", "‎‏").replace("@>", "‬‭")
 

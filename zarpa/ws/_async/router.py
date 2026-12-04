@@ -1,6 +1,6 @@
 from __future__ import annotations
 from zarpa.objects.resp import Event
-from typing import Callable
+from typing import Any, Callable
 
 from zarpa.ws.router import Router
 
@@ -8,8 +8,8 @@ class AsyncRouter(Router):
 
 
     @staticmethod
-    def command_validator(commands: list[str], handler: Callable):
-        async def wrapped_handler(data: Event):
+    def command_validator(commands: list[str], handler: Callable[..., Any]) -> Callable[..., Any]:
+        async def wrapped_handler(data: Event) -> None:
             if not isinstance(data.message.content, str):
                 return
             message_content = data.message.content.lower()
@@ -21,5 +21,5 @@ class AsyncRouter(Router):
         return wrapped_handler
 
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()

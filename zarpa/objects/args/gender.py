@@ -1,3 +1,4 @@
+from typing import Any
 class Gender:
     """
     types of genders
@@ -15,4 +16,4 @@ class Gender:
     female: int = 2
     non_binary: int = 255
 
-    all: list = [male, female, non_binary]
+    all: list[Any] = [male, female, non_binary]

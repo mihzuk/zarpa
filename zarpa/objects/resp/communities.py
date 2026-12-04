@@ -1,9 +1,10 @@
+from typing import Any
 from .base_object import BaseObject
 from . import UserProfile
 
 
 class RankingTableList:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         self.data = data
         self.title = data.get("title")
         self.level = data.get("level")
@@ -13,7 +14,7 @@ class RankingTableList:
 
 
 class Community(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         data = data or {}
         if data.get("refObject") is not None:data= data.get("refObject", {})
@@ -34,7 +35,7 @@ class Community(BaseObject):
         self.tagline = data.get("tagline")
         self.primaryLanguage = data.get("primaryLanguage")
         self.heat = data.get("communityHeat")
-        self.themePack: dict = data.get("themePack", {})
+        self.themePack: dict[str, Any] = data.get("themePack", {})
         self.probationStatus = data.get("probationStatus")
         self.listedStatus = data.get("listedStatus")
         self.userAddedTopicList = data.get("userAddedTopicList")
@@ -46,10 +47,10 @@ class Community(BaseObject):
         self.mediaList = data.get("mediaList")
         self.description = data.get("description")
         self.isStandaloneAppMonetizationEnabled = data.get("isStandaloneAppMonetizationEnabled")
-        self.advancedSettings: dict = data.get("advancedSettings", {})
+        self.advancedSettings: dict[str, Any] = data.get("advancedSettings", {})
         self.activeInfo = data.get("activeInfo")
-        self.configuration: dict = data.get("configuration", {})
-        self.extensions: dict = data.get("extensions", {})
+        self.configuration: dict[str, Any] = data.get("configuration", {})
+        self.extensions: dict[str, Any] = data.get("extensions", {})
         self.nameAliases = self.extensions.get("communityNameAliases") if self.extensions else None
         self.templateId = data.get("templateId")
         self.promotionalMediaList = data.get("promotionalMediaList")

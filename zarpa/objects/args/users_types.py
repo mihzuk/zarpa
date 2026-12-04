@@ -1,3 +1,4 @@
+from typing import Any
 class UsersTypes:
 	"""
 	user sorting type
@@ -20,4 +21,4 @@ class UsersTypes:
 	Leaders: str = "leaders"
 	Curators: str = "curators"
 
-	all: tuple = (Recent, Banned, Featured, Leaders, Curators)
+	all: tuple[Any, ...] = (Recent, Banned, Featured, Leaders, Curators)

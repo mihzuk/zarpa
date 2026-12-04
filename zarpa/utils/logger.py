@@ -16,7 +16,7 @@ class loglevel:
     CRITICAL = 50
 
 class Logger:
-    def __init__(self, level=loglevel.INFO, log_to_file=False, log_file='zarpa.log'):
+    def __init__(self, level: int = loglevel.INFO, log_to_file: bool = False, log_file: str = 'zarpa.log') -> None:
         self.logger = logging.getLogger("Logger")
         self.logger.setLevel(level)
         self.logger.propagate = False
@@ -49,12 +49,12 @@ class Logger:
         if self.log_to_file:
             self._add_file_handler()
 
-    def _add_file_handler(self):
+    def _add_file_handler(self) -> None:
         self.file_handler = logging.FileHandler(self.log_file)
         self.file_handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s', "%Y-%m-%d %H:%M:%S"))
         self.logger.addHandler(self.file_handler)
 
-    def _colorize(self, message, level):
+    def _colorize(self, message: str, level: int) -> str:
         level_name = logging.getLevelName(level)
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         colored_timestamp = self.DATE_COLOR + timestamp + Style.RESET_ALL
@@ -62,7 +62,7 @@ class Logger:
         colored_message = self.COLORS.get(level, Fore.WHITE) + message + Style.RESET_ALL
         return f"{colored_timestamp} - {colored_level} - {colored_message}"
 
-    def _log(self, level, message):
+    def _log(self, level: int, message: str) -> None:
         if self.logger.level > level: return
         colored_message = self._colorize(message, level)
         self.console_handler.emit(logging.LogRecord("Logger", level, "", 0, colored_message, None, None))
@@ -71,22 +71,22 @@ class Logger:
             plain_record = logging.LogRecord("Logger", level, "", 0, message, None, None)
             self.file_handler.emit(plain_record)
 
-    def debug(self, message: str):    self._log(logging.DEBUG, message)
-    def info(self, message: str):     self._log(logging.INFO, message)
-    def warning(self, message: str):  self._log(logging.WARNING, message)
-    def error(self, message: str):    self._log(logging.ERROR, message)
-    def critical(self, message: str): self._log(logging.CRITICAL, message)
+    def debug(self, message: str) -> None:    self._log(logging.DEBUG, message)
+    def info(self, message: str) -> None:     self._log(logging.INFO, message)
+    def warning(self, message: str) -> None:  self._log(logging.WARNING, message)
+    def error(self, message: str) -> None:    self._log(logging.ERROR, message)
+    def critical(self, message: str) -> None: self._log(logging.CRITICAL, message)
 
-    def set_level(self, level: int | str):
+    def set_level(self, level: int | str) -> None:
         self.logger.setLevel(level)
 
-    def enable_file_logging(self, log_file: str = 'zarpa.log'):
+    def enable_file_logging(self, log_file: str = 'zarpa.log') -> None:
         if not self.log_to_file:
             self.log_to_file = True
             self.log_file = log_file
             self._add_file_handler()
 
-    def disable_file_logging(self):
+    def disable_file_logging(self) -> None:
         if self.log_to_file:
             self.log_to_file = False
             self.logger.removeHandler(self.file_handler)

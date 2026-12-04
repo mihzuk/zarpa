@@ -1,8 +1,9 @@
+from typing import Any
 from .base_object import BaseObject
 from .user import UserProfile
 
 class Comment:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         #the raw comment, like the other response objects
         self.data = data
         self.votesSum = data.get("votesSum")

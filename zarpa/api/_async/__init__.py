@@ -3,3 +3,5 @@ from .chats import GlobalChatsModule
 from .altteam import AltTeamModule
 from .communities import GlobalCommunitiesModule
 from .users import GlobalUsersModule
+
+__all__ = ["AuthModule", "GlobalChatsModule", "AltTeamModule", "GlobalCommunitiesModule", "GlobalUsersModule"]

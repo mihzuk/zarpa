@@ -1,3 +1,4 @@
+from typing import Any
 
 class AdministratorsRank:
     """
@@ -14,7 +15,7 @@ class AdministratorsRank:
     Leader: str = "leader"
     Curator: str = "curator"
 
-    all: tuple = (Agent, Leader, Curator)
+    all: tuple[Any, ...] = (Agent, Leader, Curator)
 
 
 

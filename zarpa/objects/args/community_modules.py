@@ -1,3 +1,4 @@
+from typing import Any
 class CommunityModules:
     """
     community modules (acm)
@@ -42,7 +43,7 @@ class CommunityModules:
     ExternalContent: str = "module.externalContent.enabled"
     TopicCategories: str = "module.topicCategories.enabled"
 
-    all: list = [
+    all: list[Any] = [
         Chat, LiveChat, ScreeningRoom, PublicChats, Posts,
         Ranking, LeaderBoards, Featured, FeaturedPosts,
         FeaturedUsers, FeaturedChats, SharedFolder, Influencer,

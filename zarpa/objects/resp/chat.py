@@ -1,8 +1,9 @@
+from typing import Any
 from .base_object import BaseObject
 from . import Community, UserProfile
 
 class Message(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
         #al enviar, AltAmino devuelve el mensaje dentro de «message»
@@ -45,7 +46,7 @@ class Message(BaseObject):
 
 
 class Sticker(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
         self.collection: StickerCollection = StickerCollection(self.data.get("stickerCollectionSummary", {}))
@@ -67,7 +68,7 @@ class Sticker(BaseObject):
 
 
 class StickerCollection(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
 
         self.author: UserProfile = UserProfile(self.data.get("author", {}))
@@ -115,7 +116,7 @@ class StickerCollection(BaseObject):
 
 
 class Chat(BaseObject):
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         super().__init__(data)
         if data.get("thread") is not None: self.data = data.get("thread", {})
 
@@ -179,7 +180,7 @@ class Chat(BaseObject):
 
 
 class ChatMessages:
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         self.data = data
 
         self.messageList: list[Message] = [Message(x) for x in data.get("messageList", [])]

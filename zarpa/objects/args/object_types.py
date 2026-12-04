@@ -1,3 +1,4 @@
+from typing import Any
 class ObjectType:
 
     Profile: int = 0
@@ -6,4 +7,4 @@ class ObjectType:
     Chat: int = 12
     Community: int = 16
 
-    all: list = [Profile, Blog, Wiki, Chat, Community]
+    all: list[Any] = [Profile, Blog, Wiki, Chat, Community]

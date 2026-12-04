@@ -7,10 +7,10 @@ class SocketActions:
 	_id_gen: WSIdGenerator
 	userId: str | None
 
-	def ws_send(self, req_t: int, **kwargs) -> None: ...
-	def call(self, data: dict) -> None: ...
+	def ws_send(self, req_t: int, **kwargs: Any) -> None: ...
+	def call(self, data: dict[str, Any]) -> None: ...
 
-	def create_socket_event(self, data: dict) -> None:
+	def create_socket_event(self, data: dict[str, Any]) -> None:
 		"""
 		send data to event handler
 
@@ -58,7 +58,7 @@ class SocketActions:
 		self.ws_send(req_t=304, o=data)
 
 
-	def _chat_action(self, action: str, chatId: str, comId: int | None) -> dict:
+	def _chat_action(self, action: str, chatId: str, comId: int | None) -> dict[str, Any]:
 		data: dict[str, Any] = {
 			"actions": [action],
 			"threadId": chatId,
@@ -170,7 +170,7 @@ class SocketActions:
 		self.ws_send(req_t=200, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
 
 
-	def set_screening_playlist(self, chatId: str, comId: int, videos: list, index: int = 0, playing: bool = True) -> None:
+	def set_screening_playlist(self, chatId: str, comId: int, videos: list[Any], index: int = 0, playing: bool = True) -> None:
 		"""
 			set the playlist of the screening room (only its presenter can).
 			Every member's app plays the YouTube video by itself.

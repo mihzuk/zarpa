@@ -13,7 +13,7 @@ from zarpa import args, respObject
 from zarpa.api._async import *
 
 
-from typing import IO
+from typing import Any, IO
 from _io import BufferedReader
 from aiofiles.threadpool.binary import AsyncBufferedReader
 from mimetypes import guess_type
@@ -40,7 +40,7 @@ class Client(
 		self.req.proxy = proxy
 
 
-	def set_proxy(self, proxy: ProxyConfig | ProxyPool | None):
+	def set_proxy(self, proxy: ProxyConfig | ProxyPool | None) -> None:
 		self.req.proxy = proxy
 
 	def __init__(self,
@@ -104,7 +104,7 @@ class Client(
 
 
 
-	async def upload_media(self, file: bytes | IO | BufferedReader | AsyncBufferedReader, fileType: str | None = None) -> respObject.MediaObject:
+	async def upload_media(self, file: bytes | IO[Any] | BufferedReader | AsyncBufferedReader, fileType: str | None = None) -> respObject.MediaObject:
 		"""
 		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``.
 
