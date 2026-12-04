@@ -275,6 +275,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_moderated_communities` | Las comunidades donde la cuenta es líder o agente. |
 | `get_acm_banned_users` | Los miembros baneados, como los muestra el ACM (líderes y agentes). |
 | `get_theme_pack` | El tema de la comunidad (imagen, revisión y color). |
+| `upload_theme_pack` | Sube un paquete de tema (el zip de la app) y da su enlace, para `edit_community` (líderes). |
 | `get_modules_schema` / `edit_modules` | Los módulos de la comunidad (blogs, chats, catálogo...) y encenderlos, apagarlos o ajustarlos. |
 | `edit_navigation` | El menú lateral y las pestañas de la portada. |
 | `add_page` / `remove_page` | Páginas propias para el menú (un enlace a un blog, un chat, una web...). |

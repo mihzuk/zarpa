@@ -1,8 +1,9 @@
 from __future__ import annotations
-from typing import Any
+from typing import Any, IO
 from time import time
 from zarpa.api.base import AsyncBaseClass
 from zarpa.objects import args, resp
+from zarpa.utils import exceptions
 
 
 class AltACMModule(AsyncBaseClass):
@@ -104,6 +105,22 @@ class AltACMModule(AsyncBaseClass):
 		"""
 		data = await (await self.req.make_async_request("POST", f"/altacm/s/community/x{self.comId}/theme-pack", {"timestamp": int(time() * 1000)})).json()
 		return {key: data.get(key) for key in ("themeUrl", "themeRevision", "themeColor")}
+
+	async def upload_theme_pack(self, file: bytes | IO[Any]) -> resp.MediaObject:
+		"""
+		Upload a theme pack of the community (the zip of the app, with its ``theme_info.json``);
+		for leaders. The link is in ``mediaValue``: put it in the community with
+		``edit_community(themeUrl=..., themeRevision=...)``, with the ``revision`` of its
+		``theme_info.json``.
+
+		**Parameters**
+		- file : The bytes of the zip, or the zip opened in binary mode.
+		"""
+		#el zip no es un tipo de read_media (solo imágenes y audio): se leen los bytes tal cual
+		if isinstance(file, (bytes, bytearray)): content = bytes(file)
+		elif hasattr(file, "read"): content = file.read()
+		else: raise exceptions.UnsupportedArgumentType(f"file: {type(file)}")
+		return resp.MediaObject(await (await self.req.make_async_request("POST", f"/x{self.comId}/s/media/upload/target/theme", content, headers={"Content-Type": "application/zip"})).json())
 
 	async def get_modules_schema(self) -> dict[str, Any]:
 		"""
