@@ -21,16 +21,28 @@ class CommunityAdminModule(SyncBaseClass):
 
 
 	def ban_user(self, userId: str) -> dict[str, Any]:
+		"""
+		Ban a member from the community (curators and leaders).
+
+		Not tested live: it acts on another member.
+		"""
 		return (self.req.make_request("POST",  f"/x{self.comId}/s/user-profile/{userId}/ban", {"timestamp": Generator.reqtime()})).json()
 
 
 	def unban_user(self, userId: str) -> dict[str, Any]:
+		"""
+		Lift the ban of a member (curators and leaders).
+
+		Not tested live: it acts on another member.
+		"""
 		return (self.req.make_request("POST",  f"/x{self.comId}/s/user-profile/{userId}/unban", {"timestamp": Generator.reqtime()})).json()
 	
 
 	def create_wiki_category(self, title: str, parentCategoryId: str, content: str | None = None, media: list[Any] | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Create wiki category.
+
+		Not tested live: it changes the catalog every member sees.
 
 		**Parameters**
 		- title: category title
@@ -52,6 +64,8 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		Create shared folder.
 
+		Not tested live: it changes the shared folder every member sees.
+
 		**Parameters**
 		- title: folder title
 		"""
@@ -60,7 +74,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def submit_to_wiki(self, wikiId: str, message: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Submit wiki to curator review.
+		Submit wiki to curator review (tested live).
 
 		**Parameters**
 		- wikiId: wiki id
@@ -77,6 +91,8 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		Accept wiki.
 
+		Not tested live: it changes the catalog every member sees.
+
 		**Parameters**
 		- requestId: request Id
 		- destinationCategoryIdList: Category id List
@@ -92,6 +108,8 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		Reject wiki.
 
+		Not tested live: it answers the request of another member.
+
 		**Parameters**
 		- requestId: request Id
 		"""
@@ -100,7 +118,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def get_wiki_submissions(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
-		Get wiki submissions to be approved.
+		Get wiki submissions to be approved (tested live).
 
 		**Parameters**
 		- start: int = 0
@@ -115,7 +133,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def moderation_history(self, userId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, size: int = 25, comId: str | int | None = None) -> list[dict[str, Any]]:
 		"""
-		Getting moderation history of object.
+		Getting moderation history of object (tested live).
 
 		**Parameters**
 		- userId: user Id
@@ -147,7 +165,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def feature(self, days: int = args.FeatureDays.ONE_DAY, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Feature object.
+		Feature object (tested live).
 
 		**Parameters**
 		- days: feature days
@@ -193,7 +211,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def unfeature(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Unfeature object.
+		Unfeature object (tested live).
 
 		**Parameters**
 		- userId: user Id
@@ -221,7 +239,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def hide(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, reason: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Hide object.
+		Hide object (tested live).
 
 		**Parameters**
 		- userId: user Id
@@ -261,7 +279,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def unhide(self, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, quizId: str | None = None, fileId: str | None = None, reason: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		unhide object.
+		unhide object (tested live).
 
 		**Parameters**
 		- userId: user Id
@@ -301,7 +319,7 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def edit_titles(self, userId: str, titles: list[dict[str, Any]], comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Edit user's titles.
+		Edit user's titles (tested live).
 
 		**Parameters**
 		- userId: user id
@@ -336,6 +354,8 @@ class CommunityAdminModule(SyncBaseClass):
 		"""
 		Give a warn to user.
 
+		Not tested live: it acts on another member.
+
 		**Parameters**
 		- userId: user Id
 		- reason: warn reason
@@ -358,13 +378,13 @@ class CommunityAdminModule(SyncBaseClass):
 
 	def get_strike_templates(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		get strike templates
+		get strike templates (tested live)
 		"""
 		return (self.req.make_request("GET", f"/x{comId or self.comId}/s/notice/message-template/strike")).json()
 
 	def get_warn_templates(self, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		get warn templates
+		get warn templates (tested live)
 		"""
 		return (self.req.make_request("GET", f"/x{comId or self.comId}/s/notice/message-template/warning")).json()
 
@@ -372,6 +392,8 @@ class CommunityAdminModule(SyncBaseClass):
 	def strike(self, userId: str, time: int = args.StrikeTime.ONE_HOUR, title: str | None = None, reason: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Give a strike (warn + read only mode) to user.
+
+		Not tested live: it acts on another member.
 
 		**Parameters**
 		- userId: str

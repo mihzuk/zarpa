@@ -14,7 +14,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 
 	async def get_joined_communities(self, start: int = 0, size: int = 25) -> list[Community]:
 		"""
-		List of Communities the account is in.
+		List of Communities the account is in (tested live).
 
 		**Parameters**
 		- start : Where to start the list.
@@ -38,7 +38,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 
 	async def get_community_info(self, comId: int) -> Community:
 		"""
-		Information of an Community.
+		Information of an Community (tested live).
 
 		**Parameters**
 		- comId : ID of the Community.
@@ -50,6 +50,8 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 	async def join_community(self, comId: int, invitationId: str | None = None) -> BaseObject:
 		"""
 		Join a Community.
+
+		Not tested live: it changes the communities of the account.
 
 		**Parameters**
 		- comId : ID of the Community.
@@ -64,6 +66,8 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		Request to join a Community.
 
+		Not tested live: it changes the communities of the account.
+
 		**Parameters**
 		- comId : ID of the Community.
 		- message : Message to be sent.
@@ -73,6 +77,8 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 	async def leave_community(self, comId: int) -> BaseObject:
 		"""
 		Leave a Community.
+
+		Not tested live: leaving a community loses its level and reputation.
 
 		**Parameters**
 		- comId : ID of the Community.
@@ -128,7 +134,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 
 	async def get_selected_communities(self, start: int = 0, size: int = 15) -> list[Community]:
 		"""
-		The communities the team of AltAmino picked for the discover screen of the app.
+		The communities the team of AltAmino picked for the discover screen of the app (tested live).
 
 		**Parameters**
 		- start : Where to start the list.
@@ -140,7 +146,7 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 	async def search_communities_by_amino_id(self, aminoId: str, start: int = 0, size: int = 25) -> list[Community]:
 		"""
 		Search communities by their Amino ID (the one of their link, ``altamino.top/c/<aminoId>``);
-		a whole link works too.
+		a whole link works too (tested live).
 
 		**Parameters**
 		- aminoId : The Amino ID, or part of it.
@@ -152,12 +158,12 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		return [Community(x.get("refObject") or {}) for x in result]
 
 	async def get_supported_languages(self) -> list[str]:
-		"""The languages a community can have ("es", "en"...)."""
+		"""The languages a community can have ("es", "en"...) (tested live)."""
 		return (await (await self.req.make_async_request("GET", "/g/s/community-collection/supported-languages")).json()).get("supportedLanguages") or []
 
 	async def get_announcement(self, blogId: str) -> Blog:
 		"""
-		One announcement of AltAmino itself (see ``get_announcements``).
+		One announcement of AltAmino itself (see ``get_announcements``) (tested live).
 
 		**Parameters**
 		- blogId : ID of the announcement.
@@ -418,6 +424,8 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		Report something of the global space (a global post, a profile...) to the team of
 		AltAmino.
 
+		Not tested live: it sends a real report to the team of AltAmino.
+
 		**Parameters**
 		- objectId : ID of the thing.
 		- objectType : 0 a profile, 1 a post, 3 a comment, 12 a chat.
@@ -486,6 +494,8 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		Buy something of the global store; it costs its price in coins (free ones too).
 
+		Not tested live: it spends coins.
+
 		**Parameters**
 		- objectId : ID of the item (``refObjectId`` in ``get_store_items``).
 		- objectType : 114 a sticker collection, 116 a chat bubble, 122 an avatar frame.
@@ -502,6 +512,8 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 	async def set_membership_auto_renew(self, autoRenew: bool) -> dict[str, Any]:
 		"""
 		Turn on or off the renewal of Amino+; only for accounts with Amino+.
+
+		Not tested live: it needs AltAmino+.
 
 		**Parameters**
 		- autoRenew : True to renew it.

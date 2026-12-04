@@ -13,10 +13,20 @@ class AltACMModule(SyncBaseClass):
 	
 
 	def unpromote_user(self, userId: str) -> dict[str, Any]:
+		"""
+		Take away the staff role of a member, from the ACM (leaders and agents).
+
+		Not tested live: only leaders and agents, and it changes the staff.
+		"""
 		return (self.req.make_request("DELETE",  f"/altacm/s/community/x{self.comId}/user/{userId}/promote")).json()
 
 
 	def promote_user(self, userId: str, role: int) -> dict[str, Any]:
+		"""
+		Make a member curator or leader from the ACM (``role``: 101 curator, 102 leader; leaders and agents).
+
+		Not tested live: only leaders and agents, and it changes the staff.
+		"""
 		data = {
 			"role": role,
 		}
@@ -27,7 +37,11 @@ class AltACMModule(SyncBaseClass):
 
 
 	def create_community(self, name: str, aminoId: str, agentGlobalLink: str, lang: str) -> dict[str, Any]:
+		"""
+		Create a new community from the ACM.
 
+		Not tested live: it creates a real community.
+		"""
 		data = {
 			"name": name,
 			"aminoId": aminoId,
@@ -39,7 +53,11 @@ class AltACMModule(SyncBaseClass):
 
 
 	def delete_community(self) -> dict[str, Any]:
+		"""
+		Delete the community from the ACM (only its agent). It cannot be undone.
 
+		Not tested live: it cannot be undone.
+		"""
 		return (self.req.make_request("DELETE",  f"/altacm/s/community/x{self.comId}/destroy")).json()
 
 
@@ -57,6 +75,11 @@ class AltACMModule(SyncBaseClass):
 		themeColor: str | None = None,
 		themeRevision: int | None = None,
 	) -> dict[str, Any]:
+		"""
+		Change the name, description, guidelines, icon, cover or theme of the community from the ACM (leaders and agents).
+
+		Not tested live: only leaders and agents, and every member sees it.
+		"""
 		data = {
 			k: v for k, v in {
 				"name": name,
@@ -91,7 +114,7 @@ class AltACMModule(SyncBaseClass):
 
 	def get_acm_banned_users(self, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
-		The banned members, as the ACM shows them (only leaders and agents).
+		The banned members, as the ACM shows them (only leaders and agents) (tested live).
 
 		**Parameters**
 		- start : Where to start the list.
@@ -114,6 +137,8 @@ class AltACMModule(SyncBaseClass):
 		for leaders. The link is in ``mediaValue``: put it in the community with
 		``edit_community(themeUrl=..., themeRevision=...)``, with the ``revision`` of its
 		``theme_info.json``.
+
+		Not tested live: only leaders and agents, and every member sees it.
 
 		**Parameters**
 		- file : The bytes of the zip, or the zip opened in binary mode.

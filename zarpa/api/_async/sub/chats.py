@@ -18,7 +18,9 @@ class CommunityChatsModule(AsyncBaseClass):
 	comId: str | int | None
 
 	async def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list[Any] | None = None) -> resp.Message:
-		
+		"""
+		Send a text message to a chat; ``mentionUserIds`` mentions members and ``replyId`` answers a message (tested live).
+		"""
 		message = message.replace("<@", "‎‏").replace("@>", "‬‭")
 
 		data = {
@@ -38,7 +40,11 @@ class CommunityChatsModule(AsyncBaseClass):
 
 
 	async def send_sticker(self, chatId: str, stickerId: str) -> resp.Message:
+		"""
+		Send a sticker to a chat (``stickerId`` of a sticker collection the account has).
 
+		Not tested live: the bot account has no stickers.
+		"""
 		data = {
 		"type": args.MessageTypes.Sticker,
 		#"clientRefId": clientrefid(),
@@ -49,7 +55,9 @@ class CommunityChatsModule(AsyncBaseClass):
 		return resp.Message(await (await self.req.make_async_request("POST",  f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
 
 	async def send_media(self, chatId: str, file: BinaryIO, fileType: str | None = None, mediaUhqEnabled: bool = False) -> resp.Message:
-		
+		"""
+		Send an image, a GIF or an audio file (an open file in binary mode) to a chat (tested live).
+		"""
 		if fileType is None:
 			fileType = guess_type(file.name)[0]
 
@@ -85,7 +93,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def join_chat(self, chatId: str) -> resp.BaseObject:
 		"""
-		Join an Chat.
+		Join an Chat (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -94,7 +102,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def leave_chat(self, chatId: str) -> resp.BaseObject:
 		"""
-		Leave an Chat.
+		Leave an Chat (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -105,7 +113,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def add_co_hosts(self, chatId: str, coHosts: list[Any], comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Add assistants to chat
+		Add assistants to chat (tested live)
 
 		**Parameters**
 		- chatId : id of the chat
@@ -121,7 +129,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		Remove co-host from chat
 		**Parameters**:
 		- chatId: id of the chat 
-		- userId: id of the user 
+		- userId: id of the user (tested live)
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/co-host/{userId}")).json()
 
@@ -129,6 +137,8 @@ class CommunityChatsModule(AsyncBaseClass):
 	async def transfer_host(self, chatId: str, userIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		transfer host from chat
+
+		Not tested live: the other member has to accept it from another account.
 
 		**Parameters**:
 		- chatId: id of the chat 
@@ -141,6 +151,8 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		Accepting host in chat.
 
+		Not tested live: it needs a transfer from another account.
+
 		**Parameters**:
 		- chatId: id of the chat 
 		- requestId: host transfer request ID
@@ -148,12 +160,15 @@ class CommunityChatsModule(AsyncBaseClass):
 		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/chat/thread/{chatId}/transfer-organizer/{requestId}/accept")).json()
 
 	async def kick(self, userId: str, chatId: str, allowRejoin: bool = True, comId: str | int | None = None) -> dict[str, Any]:
+		"""
+		Remove a member from a chat (host or co-host); with ``allowRejoin=False`` they cannot come back (tested live).
+		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/chat/thread/{chatId}/member/{userId}?allowRejoin={int(allowRejoin)}")).json()
 
 
 	async def delete_chat(self, chatId: str) -> dict[str, Any]:
 		"""
-		Delete a Chat.
+		Delete a Chat (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -164,7 +179,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def get_my_chats(self, start: int = 0, size: int = 25) -> list[resp.Chat]:
 		"""
-		List of Chats the account is in.
+		List of Chats the account is in (tested live).
 
 		**Parameters**
 		- start : Where to start the list.
@@ -177,7 +192,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def get_chat(self, chatId: str) -> resp.Chat:
 		"""
-		Get the Chat Object from an Chat ID.
+		Get the Chat Object from an Chat ID (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -186,7 +201,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def get_chat_users(self, chatId: str, start: int = 0, size: int = 25) -> list[resp.UserProfile]:
 		"""
-		Getting users in chat. 
+		Getting users in chat (tested live).
 
 		**Parameters**:
 		- chatId : ID of the Chat.
@@ -199,7 +214,7 @@ class CommunityChatsModule(AsyncBaseClass):
 	async def get_chat_messages(self, chatId: str, size: int = 25, pageToken: str | None = None) -> list[resp.Message]:
 		"""
 		The last messages of a chat, from newest to oldest. Deleted messages show up as
-		type 100 without content (the server does not send an event when a message is deleted).
+		type 100 without content (the server does not send an event when a message is deleted) (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -211,7 +226,7 @@ class CommunityChatsModule(AsyncBaseClass):
 	async def get_chat_messages_page(self, chatId: str, size: int = 25, pageToken: str | None = None) -> Page[resp.Message]:
 		"""
 		A page of messages of a chat, with the token of the next (older) page. To go through
-		the whole history: ``paginate(sub.get_chat_messages_page, chatId, size=100)``.
+		the whole history: ``paginate(sub.get_chat_messages_page, chatId, size=100)`` (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -225,7 +240,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def send_voice(self, chatId: str, audio: bytes, replyId: str | None = None) -> resp.Message:
 		"""
-		A voice note, like the ones recorded in the app.
+		A voice note, like the ones recorded in the app (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -246,7 +261,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list[Any] | None = None, contentType: str = "image/jpeg") -> resp.Message:
 		"""
-		An image and a text in the same message.
+		An image and a text in the same message (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -271,7 +286,7 @@ class CommunityChatsModule(AsyncBaseClass):
 	async def delete_message(self, chatId: str, messageId: str, asStaff: bool = False, reason: str | None = None) -> dict[str, Any]:
 		"""
 		Delete a message. With asStaff, the message of anyone (curator or leader only),
-		and the reason stays in the moderation log.
+		and the reason stays in the moderation log (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -286,7 +301,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def start_chat(self, userIds: list[str], message: str, chatType: int = 0) -> resp.Chat:
 		"""
-		Start a chat with someone, with a first message (0: private chat).
+		Start a chat with someone, with a first message (0: private chat) (tested live).
 
 		**Parameters**
 		- userIds : IDs of the invited users.
@@ -301,7 +316,7 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		Turn read-only mode of a chat on or off (only the host and co-hosts can write).
 		The account has to be the host or a co-host of the chat: being curator or leader
-		is not enough (the server answers ActionNotAllowed).
+		is not enough (the server answers ActionNotAllowed) (tested live).
 
 		**Parameters**
 		- chatId : ID of the Chat.
@@ -386,7 +401,7 @@ class CommunityChatsModule(AsyncBaseClass):
 
 	async def get_featured_live_chats(self, size: int = 5) -> list[resp.Chat]:
 		"""
-		The chats the staff featured on the top bar of the community (the "speed dial" of the app).
+		The chats the staff featured on the top bar of the community (the "speed dial" of the app) (tested live).
 
 		**Parameters**
 		- size : Size of the list.

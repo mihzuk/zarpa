@@ -18,7 +18,7 @@ class CommunityModule(AsyncBaseClass):
 	async def upload_media(self, file: bytes | IO[Any], fileType: str | None = None) -> resp.MediaObject:
 		"""
 		Upload an image or an audio to the AltAmino servers. The link is in ``mediaValue``
-		(for example, for ``post_blog(images=[...])``).
+		(for example, for ``post_blog(images=[...])``) (tested live).
 
 		**Parameters**
 		- file : The bytes, or a file opened in binary mode.
@@ -29,7 +29,7 @@ class CommunityModule(AsyncBaseClass):
 
 	async def check_in(self, timezone: int = 0, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Daily check-in in the community, like the button in the app.
+		Daily check-in in the community, like the button in the app (tested live).
 
 		**Parameters**
 		- timezone : Difference with UTC in minutes (for example -300 for UTC-5).
@@ -42,7 +42,7 @@ class CommunityModule(AsyncBaseClass):
 
 	async def play_lottery(self, timezone: int = 0, comId: str | int | None = None) -> dict[str, Any]:
 		"""
-		Play the check-in lottery (once a day). The prize is in ``lotteryLog.awardValue``.
+		Play the check-in lottery (once a day). The prize is in ``lotteryLog.awardValue`` (tested live).
 
 		**Parameters**
 		- timezone : Difference with UTC in minutes.
@@ -52,7 +52,7 @@ class CommunityModule(AsyncBaseClass):
 
 	async def get_leaderboard(self, type: int = args.LeaderboardTypes.Day, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.UserProfile]:
 		"""
-		Community leaderboard.
+		Community leaderboard (tested live).
 
 		**Parameters**
 		- type : ``args.LeaderboardTypes`` (Day, Week, Reputation, Check, Quiz).
@@ -65,7 +65,7 @@ class CommunityModule(AsyncBaseClass):
 
 	async def get_notices(self, status: int = 1, start: int = 0, size: int = 25, comId: str | int | None = None, type: str = "usersV2") -> list[resp.Notice]:
 		"""
-		Staff notices for the account (for example an invitation to become curator or leader).
+		Staff notices for the account (for example an invitation to become curator or leader) (tested live).
 
 		**Parameters**
 		- status : 1 for the pending ones.
@@ -78,7 +78,7 @@ class CommunityModule(AsyncBaseClass):
 	async def accept_notice(self, noticeId: str, comId: str | int | None = None) -> dict[str, Any]:
 		"""
 		Accept a notice, like the "Accept" button (for example a curator invitation).
-		The server only accepts it with an empty form body.
+		The server only accepts it with an empty form body (tested live).
 
 		**Parameters**
 		- noticeId : ID of the notice (from ``get_notices``).
@@ -352,6 +352,8 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		Fill the last day without check-in, to keep the streak. It costs coins (30, see
 		``get_check_in_history``) or, with Amino+, is free once a month.
+
+		Not tested live: it spends coins.
 
 		**Parameters**
 		- method : 1 to pay with coins, 2 with Amino+.
@@ -715,6 +717,8 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		Join the fan club of a member for 30 days; it costs the monthly fee of the club, in coins.
 
+		Not tested live: it spends coins.
+
 		**Parameters**
 		- userId : ID of the creator of the club.
 		- autoRenew : Keep it on after the 30 days (a saved wish: AltAmino does not renew yet).
@@ -726,6 +730,8 @@ class CommunityModule(AsyncBaseClass):
 		"""
 		Change the renewal of a fan club the account is subscribed to.
 
+		Not tested live: it spends coins.
+
 		**Parameters**
 		- userId : ID of the creator of the club.
 		- autoRenew : True to renew it.
@@ -736,6 +742,8 @@ class CommunityModule(AsyncBaseClass):
 	async def unsubscribe_fan_club(self, userId: str) -> dict[str, Any]:
 		"""
 		Leave a fan club; it can be done only after the paid month ends.
+
+		Not tested live: it spends coins.
 
 		**Parameters**
 		- userId : ID of the creator of the club.
@@ -757,6 +765,8 @@ class CommunityModule(AsyncBaseClass):
 	async def buy_store_item(self, objectId: str, objectType: int) -> resp.StoreItem:
 		"""
 		Buy something of the store of the community; it costs its price in coins (free ones too).
+
+		Not tested live: it spends coins.
 
 		**Parameters**
 		- objectId : ID of the item (``refObjectId`` in ``get_community_store_items``).

@@ -15,7 +15,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def get_blog_info(self, blogId: str) -> resp.Blog:
 		"""
-		Get a blog by ID.
+		Get a blog by ID (tested live).
 
 		**Parameters**
 		- blogId : ID of the Blog.
@@ -24,7 +24,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def delete_blog(self, blogId: str) -> dict[str, Any]:
 		"""
-		Deleting blog.
+		Deleting blog (tested live).
 
 		**Parameters**:
 		- blogId: str
@@ -35,6 +35,8 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		Deleting wiki.
 
+		Not tested live: the bot account has no wiki entries of its own.
+
 		**Parameters**:
 		- wikiId: str
 		"""
@@ -42,7 +44,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def post_blog(self, title: str, content: str, images: list[str] | None = None) -> dict[str, Any]:
 		"""
-		Publish a blog in the community.
+		Publish a blog in the community (tested live).
 
 		**Parameters**
 		- title : Title of the blog.
@@ -57,7 +59,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def get_user_blogs(self, userId: str, start: int = 0, size: int = 25) -> list[resp.Blog]:
 		"""
-		The posts of a user in the community, from newest to oldest, with their text.
+		The posts of a user in the community, from newest to oldest, with their text (tested live).
 
 		**Parameters**
 		- userId : ID of the user.
@@ -69,7 +71,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def edit_blog(self, blogId: str, title: str, content: str) -> dict[str, Any]:
 		"""
-		Change the title and text of a blog.
+		Change the title and text of a blog (tested live).
 
 		**Parameters**
 		- blogId : ID of the Blog.
@@ -81,7 +83,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def get_recent_blogs(self, size: int = 25, pageToken: str | None = None) -> list[resp.Blog]:
 		"""
-		The latest posts of the community (blogs and quick posts), from newest to oldest.
+		The latest posts of the community (blogs and quick posts), from newest to oldest (tested live).
 
 		**Parameters**
 		- size : Size of the list.
@@ -92,7 +94,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 	async def get_recent_blogs_page(self, size: int = 25, pageToken: str | None = None) -> Page[resp.Blog]:
 		"""
 		A page of the latest posts, with the token of the next (older) page. To go through
-		them: ``paginate(sub.get_recent_blogs_page, size=100, limit=500)``.
+		them: ``paginate(sub.get_recent_blogs_page, size=100, limit=500)`` (tested live).
 
 		**Parameters**
 		- size : Size of the page.
@@ -105,7 +107,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def get_featured_blogs(self, size: int = 25) -> list[resp.Blog]:
 		"""
-		The featured posts of the community (the ones the staff highlights, like the rules).
+		The featured posts of the community (the ones the staff highlights, like the rules) (tested live).
 
 		**Parameters**
 		- size : Size of the list.
@@ -115,7 +117,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def like_blog(self, blogId: str) -> dict[str, Any]:
 		"""
-		Like a post, like the heart in the app.
+		Like a post, like the heart in the app (tested live).
 
 		**Parameters**
 		- blogId : ID of the Blog.
@@ -125,7 +127,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def unlike_blog(self, blogId: str) -> dict[str, Any]:
 		"""
-		Remove the like from a post.
+		Remove the like from a post (tested live).
 
 		**Parameters**
 		- blogId : ID of the Blog.
@@ -356,6 +358,8 @@ class CommunityBlogsModule(AsyncBaseClass):
 		"""
 		Give coins to a wiki entry; the coins leave the wallet of the account.
 
+		Not tested live: it spends coins.
+
 		**Parameters**
 		- wikiId : ID of the wiki entry.
 		- coins : How many coins (1 to 500).
@@ -365,7 +369,7 @@ class CommunityBlogsModule(AsyncBaseClass):
 
 	async def get_wiki_tippers(self, wikiId: str, start: int = 0, size: int = 25) -> list[resp.Tipper]:
 		"""
-		Who gave coins to a wiki entry.
+		Who gave coins to a wiki entry (tested live).
 
 		**Parameters**
 		- wikiId : ID of the wiki entry.
