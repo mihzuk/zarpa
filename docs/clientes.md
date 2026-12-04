@@ -25,6 +25,26 @@ info = await client.get_from_link("http://altamino.top/c/MinecraftES")
 print(info.comId)
 ```
 
+## El cliente global
+
+Los chats privados y los blogs que no son de ninguna comunidad están en el ámbito global de
+AltAmino. `client.get_global_client()` da un cliente con **todas las funciones del de comunidad**
+(mensajes, editar y borrar, reacciones, propinas, comentarios, me gusta, encuestas, coanfitriones,
+fijar chats...) que trabaja ahí:
+
+```python
+glob = client.get_global_client()
+
+chats = await glob.get_my_chats()
+await glob.send_message(chats[0].chatId, "Hola por privado")
+await glob.comment_on_wall(user_id, "¡Gracias por seguirme!")
+await glob.check_in()   #en global es la recompensa diaria de la cartera
+```
+
+AltAmino responde a las rutas globales con el mismo código que a las de comunidad. Lo que solo
+existe en una comunidad (moderación, rankings, wikis, carpeta compartida...) responde con un error.
+`glob.is_global` dice si un cliente es el global.
+
 ## Lo que devuelven las funciones
 
 Muchas funciones devuelven objetos con los campos como atributos (`blog.title`, `wiki.author.nickname`,

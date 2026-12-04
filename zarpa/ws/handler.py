@@ -21,6 +21,7 @@ class MessageHandler(Router):
 		- data : data from web socket
 		"""
 		log.debug(f"[WS][receive]: {data}")
+		if data.get("o") is None:return  #como el asíncrono: sin «o» no hay evento
 		data_object = Event(data["o"], self)
 		method = ws_message_methods.get(data["t"])
 		if method in ("chat_action_start", "chat_action_end") :
@@ -52,7 +53,12 @@ class MessageHandler(Router):
 				try:
 					func(data_object)
 				except Exception as e:
-					log.error(f"[ws][event][{func}] Error: {e}")
+					#como el asíncrono: a los manejadores de errores, o al registro si no hay
+					if self.error_handlers:
+						for x in self.error_handlers:
+							x(e, data_object)
+					else:
+						log.error(f"[ws][event][{func}] Error: {e}")
 
 
 
@@ -71,4 +77,8 @@ class MessageHandler(Router):
 			except MiddlewareStopException:
 				raise
 			except Exception as e:
-				log.error(f"[WS][middleware][{middleware}] Error: {e}")
+				if self.error_handlers:
+					for x in self.error_handlers:
+						x(e, data)
+				else:
+					log.error(f"[WS][middleware][{middleware}] Error: {e}")

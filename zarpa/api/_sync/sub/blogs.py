@@ -353,6 +353,28 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return ((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []
 
+	def tip_wiki(self, wikiId: str, coins: int) -> dict:
+		"""
+		Give coins to a wiki entry; the coins leave the wallet of the account.
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- coins : How many coins (1 to 500).
+		"""
+		data = {"objectId": wikiId, "objectType": 2, "coins": coins, "tippingContext": {"transactionId": str(uuid4())}, "timestamp": int(time() * 1000)}
+		return (self.req.make_request("POST", f"/x{self.comId}/s/tipping", data)).json()
+
+	def get_wiki_tippers(self, wikiId: str, start: int = 0, size: int = 25) -> list[dict]:
+		"""
+		Who gave coins to a wiki entry.
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return ((self.req.make_request("GET", f"/x{self.comId}/s/item/{wikiId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []
+
 	def search_blogs(self, query: str, start: int = 0, size: int = 25) -> list[resp.Blog]:
 		"""
 		Search posts of the community by text (tested live).

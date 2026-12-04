@@ -384,6 +384,16 @@ class CommunityChatsModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread?type=public-all&filterType=recommended&start={start}&size={size}")).json()).get("threadList") or []
 		return [resp.Chat(x) for x in result]
 
+	async def get_featured_live_chats(self, size: int = 5) -> list[resp.Chat]:
+		"""
+		The chats the staff featured on the top bar of the community (the "speed dial" of the app).
+
+		**Parameters**
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/live-layer/speed-dial-public?v=2&size={size}")).json()).get("threadList") or []
+		return [resp.Chat(x) for x in result]
+
 	async def get_chat_tips(self, chatId: str) -> dict:
 		"""
 		The coins given to a chat: ``tipSummary`` and ``globalTipSummary``, each with

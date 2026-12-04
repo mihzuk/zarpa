@@ -112,6 +112,44 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		"""
 		return [Community(x) for x in (await (await self.req.make_async_request("GET", f"/g/s/community/trending?start={start}&size={size}")).json()).get("communityList") or []]
 
+	async def get_selected_communities(self, start: int = 0, size: int = 15) -> list[Community]:
+		"""
+		The communities the team of AltAmino picked for the discover screen of the app.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/topic/0/feed/topic?moduleId=selected&start={start}&size={size}"
+		return [Community(x) for x in (await (await self.req.make_async_request("GET", url)).json()).get("communityList") or []]
+
+	async def search_communities_by_amino_id(self, aminoId: str, start: int = 0, size: int = 25) -> list[Community]:
+		"""
+		Search communities by their Amino ID (the one of their link, ``altamino.top/c/<aminoId>``);
+		a whole link works too.
+
+		**Parameters**
+		- aminoId : The Amino ID, or part of it.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/search/amino-id-and-link?q={quote(aminoId, safe='')}&start={start}&size={size}"
+		result = (await (await self.req.make_async_request("GET", url)).json()).get("resultList") or []
+		return [Community(x.get("refObject") or {}) for x in result]
+
+	async def get_supported_languages(self) -> list[str]:
+		"""The languages a community can have ("es", "en"...)."""
+		return (await (await self.req.make_async_request("GET", "/g/s/community-collection/supported-languages")).json()).get("supportedLanguages") or []
+
+	async def get_announcement(self, blogId: str) -> Blog:
+		"""
+		One announcement of AltAmino itself (see ``get_announcements``).
+
+		**Parameters**
+		- blogId : ID of the announcement.
+		"""
+		return Blog((await (await self.req.make_async_request("GET", f"/g/s/announcement/{blogId}")).json()).get("blog") or {})
+
 	async def get_trending_blogs(self, start: int = 0, size: int = 25) -> list[Blog]:
 		"""
 		The trending posts of all AltAmino (tested live).

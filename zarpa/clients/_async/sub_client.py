@@ -17,9 +17,13 @@ class SubClient(
 	def __init__(self, client: Client, comId: str | int | None = None, aminoId: str | None = None):
 		self.req: Requester = client.req
 
-		if comId: self.comId = comId
+		if comId is not None and comId != "": self.comId = comId
 		#elif aminoId:
 		#	link = f"http://altamino.top/c/{aminoId}"
 		#	self.comId = await client.get_from_link(link).comId
 
 
+	@property
+	def is_global(self) -> bool:
+		"""If this client works on the global scope (``client.get_global_client()``) and not on a community."""
+		return str(self.comId) == "0"
