@@ -70,7 +70,7 @@ enseña al escribir la función.
 | `get_global_blogs` / `get_global_community_info` / `get_global_configuration` | El espacio global de AltAmino (comunidad 0): blogs, información y configuración. |
 | `get_global_blog` / `like_global_blog` / `unlike_global_blog` / `get_global_blog_likes` | Un blog del espacio global, darle o quitarle el me gusta y quién se lo dio. |
 | `get_global_blog_comments` / `comment_on_global_blog` / `delete_global_blog_comment` | Comentarios en los blogs globales: leer, escribir o responder y borrar. |
-| `tip_global_blog` | Dar monedas a un blog global. |
+| `tip_global_blog` | Dar monedas (donar, dar propina) a un blog global. |
 | `get_store_sections` / `get_store_stickers` | Las secciones de la tienda y sus stickers. |
 | `get_global_chat_bubbles` / `get_global_avatar_frames` / `get_global_sticker_collections` | Las burbujas, marcos y stickers del perfil global. |
 | `get_global_chat_bubble_templates` / `get_chat_bubble_templates` | Las plantillas para hacer burbujas propias (global o en la comunidad). |
@@ -137,7 +137,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_co_hosts` | Los coanfitriones de un chat (solo los ve el anfitrión). |
 | `set_members_can_invite` | Dejar o no que los miembros inviten a otros. |
 | `get_chat_tips` | Las monedas que ha recibido un chat. |
-| `tip_chat` / `get_chat_tippers` | Dar monedas a un chat (van al anfitrión, de 1 a 500) y quién se las ha dado. |
+| `tip_chat` / `get_chat_tippers` | Dar monedas (donar, dar propina) a un chat (van al anfitrión, de 1 a 500) y quién se las ha dado. |
 | `get_chat_reputation` | La reputación ganada en las llamadas de un chat. |
 | `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
 
@@ -178,8 +178,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `add_poll_option` / `get_my_poll_votes` | Añadir una respuesta a una encuesta (la cuenta la vota) y en cuáles ha votado la cuenta. |
 | `create_quiz` / `answer_quiz` | Publicar un quiz (preguntas, respuestas y la correcta) y responder uno: devuelve la nota. |
 | `get_quiz_ranking` / `get_best_quizzes` / `get_trending_quizzes` | El ranking de un quiz, los mejores elegidos por el staff y los más jugados. |
-| `tip_blog` / `get_blog_tippers` | Dar monedas a un blog y ver quién le ha dado. |
-| `tip_wiki` / `get_wiki_tippers` | Dar monedas a una wiki y ver quién le ha dado. |
+| `tip_blog` / `get_blog_tippers` | Dar monedas (donar, dar propina) a un blog y ver quién le ha dado. |
+| `tip_wiki` / `get_wiki_tippers` | Dar monedas (donar, dar propina) a una wiki y ver quién le ha dado. |
 | `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Reacciones con emoji o sticker en un blog (la app aún no las muestra). |
 | `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Guardar blogs y wikis en los marcadores de la cuenta, quitarlos y listarlos. |
 | `set_blog_categories` | Elegir las categorías de un blog (el autor o el staff). |
@@ -351,8 +351,29 @@ Con el cliente síncrono, `paginate_sync` y un `for` normal.
 
 ## Websocket
 
-Las acciones en tiempo real (`typing`, `online`, salas de proyección...) están en
+Las acciones en tiempo real se mandan por el websocket con el cliente de la cuenta (`client.`), con
+el ID del chat y el de la comunidad. Lo que responde el servidor se escucha como un evento: ver
 [Eventos y comandos](eventos.md#acciones-en-tiempo-real).
+
+| Función | Qué hace |
+|---|---|
+| `online` | Aparecer en línea (conectado) en la comunidad. |
+| `typing` / `stop_typing` | Mostrar «escribiendo...» en un chat, o dejar de mostrarlo. |
+| `recording` / `stop_recording` | Mostrar «grabando audio...» en un chat, o dejar de mostrarlo. |
+| `browsing_blogs` | Aparecer en la lista de quien está viendo un blog o un quiz. |
+| `browsing_leader_boards` | Aparecer en la lista de quien está viendo el ranking. |
+| `open_chat` / `close_chat` | Avisar de que la cuenta tiene un chat abierto en pantalla, o lo cerró. |
+| `mark_chat_read` | Marcar un chat como leído sin pasar por la API. |
+| `join_live_chat` / `leave_live_chat` | Entrar en la sala en directo de un chat (llamada de voz, vídeo o proyección), como presentador o espectador, y salir. |
+| `get_live_users` | Quién está en la sala en directo de un chat. |
+| `fetch_live_channel` | Pedir el canal de audio y vídeo de la sala (llega como `live_channel`). |
+| `start_screening_room` | Abrir una sala de proyección en un chat y ser su presentador. |
+| `set_screening_playlist` / `get_screening_playlist` | Poner o pedir la lista de vídeos de la sala de proyección (YouTube). |
+| `request_to_speak` | Pedir la palabra (levantar la mano) en una sala. |
+| `approve_speaker` / `reject_speaker` | Dar la palabra a alguien de la cola, o sacarlo de ella (o retirar la propia). |
+| `clear_speak_requests` | Vaciar la cola de quien pide la palabra. |
+| `remove_presenter` | Quitar la presentación a alguien (pasa a espectador). |
+| `create_socket_event` / `ws_send` / `call` | Mandar por el websocket un mensaje en bruto, para lo que no tiene función. |
 
 ---
 

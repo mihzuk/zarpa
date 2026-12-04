@@ -22,6 +22,7 @@ websocket) so your bot only has to say what to do.
 |:-:|---|---|
 | 🚀 | [Your first bot in 5 minutes](primer-bot.md) | From zero to a bot that answers. |
 | 1 | [Getting started](empezar.md) | Installing it, the Device ID, logging in and your first bot. |
+| ❓ | [How do I...?](preguntas.md) | The usual questions (connecting, sending messages, donating, moderating...) with their code. |
 | 2 | [Clients](clientes.md) | The global client and the one for each community, async or sync. |
 | 3 | [Events and commands](eventos.md) | Listening to the chat in real time, commands, middlewares and errors. |
 | 4 | [Functions](funciones.md) | Everything you can ask AltAmino for, by topic. |

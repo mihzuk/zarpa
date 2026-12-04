@@ -509,10 +509,27 @@
 
 /* ── Portada ─────────────────────────────────────────────────────────────── */
 @media screen and (min-width: 60em) {
+  /* junto al índice de la izquierda, con sitio a la derecha para las burbujas del chat */
   .md-content:has(.zarpa-portada) .md-content__inner {
-    max-width: 60rem;
-    margin-left: auto;
-    margin-right: auto;
+    max-width: 58rem;
+    margin-left: 1.2rem;
+    margin-right: 2.8rem;
+  }
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-typeset h1.zarpa-portada__titulo {
+    font-size: 2.9em;
+  }
+
+  /* con el índice al lado, el código se lleva un poco más de ancho */
+  .md-content .zarpa-portada {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: 2.2rem;
+  }
+
+  .md-typeset .zarpa-portada__codigo pre > code {
+    font-size: 0.72rem;
   }
 }
 
@@ -535,6 +552,29 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--md-default-fg-color--light);
+}
+
+/* el icono de AltAmino delante de su nombre: para qué app son los bots */
+.md-typeset .zarpa-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+
+.md-typeset .zarpa-app img {
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 28%;
+  box-shadow: 0 0 0 1px var(--zarpa-filete);
+}
+
+.md-typeset .zarpa-portada__etiqueta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.4em;
 }
 
 .md-typeset .zarpa-portada__titulo {
@@ -914,27 +954,87 @@
   width: 100%;
   height: 100%;
   transform-origin: 50% 100%;
-  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* se esconde detrás de la franja */
-.zarpa-gato--fuera .zarpa-gato__dibujo {
-  transform: translateY(105%);
-  transition: transform 0.35s ease-in;
+/* al pasar por encima se asoma un poco más, con curiosidad */
+.zarpa-gato:hover .zarpa-gato__dibujo {
+  transform: translateY(-5%);
 }
 
-/* se sacude al dar el zarpazo */
+/* las orejas, cada una con su giro desde la base */
+.zarpa-gato__oreja {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  transition: transform 0.2s ease-out;
+}
+
+.zarpa-gato__oreja--izq { animation: zarpa-oreja 9s ease-in-out infinite 4s; }
+.zarpa-gato__oreja--der { animation: zarpa-oreja-der 11s ease-in-out infinite 7s; }
+
+@keyframes zarpa-oreja {
+  0%, 96%, 100% { transform: rotate(0); }
+  97% { transform: rotate(-14deg); }
+  98.5% { transform: rotate(4deg); }
+}
+
+@keyframes zarpa-oreja-der {
+  0%, 96%, 100% { transform: rotate(0); }
+  97% { transform: rotate(14deg); }
+  98.5% { transform: rotate(-4deg); }
+}
+
+/* el zarpazo: se agacha, salta sobre el código con las orejas hacia atrás y vuelve */
 .zarpa-gato--enfado .zarpa-gato__dibujo {
-  animation: zarpa-sacudida 0.35s ease-out;
+  animation: zarpa-salto 0.75s cubic-bezier(0.3, 0, 0.3, 1);
 }
 
-@keyframes zarpa-sacudida {
-  25% { transform: rotate(-5deg); }
-  60% { transform: rotate(4deg); }
+@keyframes zarpa-salto {
+  0% { transform: none; }
+  20% { transform: scale(1.06, 0.86); }
+  42% { transform: translate(-4%, -12%) rotate(-7deg) scale(0.97, 1.06); }
+  62% { transform: translateY(2%) rotate(3deg) scale(1.03, 0.96); }
+  80% { transform: translateY(-2%) rotate(-1deg); }
+  100% { transform: none; }
+}
+
+.zarpa-gato--enfado .zarpa-gato__oreja--izq { animation: zarpa-orejas-atras-izq 0.75s ease-out; }
+.zarpa-gato--enfado .zarpa-gato__oreja--der { animation: zarpa-orejas-atras-der 0.75s ease-out; }
+
+@keyframes zarpa-orejas-atras-izq {
+  15%, 60% { transform: rotate(-32deg) scaleY(0.8); }
+}
+
+@keyframes zarpa-orejas-atras-der {
+  15%, 60% { transform: rotate(32deg) scaleY(0.8); }
+}
+
+/* se va: un saltito y se esconde detrás de la franja */
+.zarpa-gato--fuera .zarpa-gato__dibujo {
+  animation: zarpa-irse 0.55s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+@keyframes zarpa-irse {
+  0% { transform: none; }
+  30% { transform: translateY(-10%) scale(0.96, 1.05); }
+  100% { transform: translateY(112%) scale(1.02, 0.94); }
+}
+
+/* vuelve: primero solo asoman las orejas y los ojos, mira, y luego sube del todo */
+.zarpa-gato--vuelve .zarpa-gato__dibujo {
+  animation: zarpa-asomarse 1.5s ease-out forwards;
+}
+
+@keyframes zarpa-asomarse {
+  0% { transform: translateY(112%); }
+  28% { transform: translateY(48%); }
+  62% { transform: translateY(48%); }
+  84% { transform: translateY(-8%) scale(0.97, 1.04); }
+  100% { transform: none; }
 }
 
 .zarpa-gato__cuerpo { fill: var(--zarpa-franja); }
-.zarpa-gato__oreja { fill: #a23a50; }
+.zarpa-gato__dentro { fill: #a23a50; }
 .zarpa-gato__ojos { fill: var(--zarpa-oro); }
 .zarpa-gato__pupilas { fill: var(--zarpa-franja); }
 .zarpa-gato__nariz { fill: #e99aac; }
@@ -1099,7 +1199,7 @@
   right: 4.4rem;
   top: -1.2rem;
   z-index: 2;
-  width: 2.4rem;
+  width: 3rem;
   opacity: 0;
   pointer-events: none;
 }
@@ -1114,44 +1214,71 @@
   fill: #e99aac;
 }
 
+.zarpa-pata__unas {
+  fill: none;
+  stroke: #f4ede4;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.zarpa-pata {
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+/* la pata sale de detrás del gato, se levanta con las uñas fuera y barre el código en arco */
 .zarpa--zarpazo .zarpa-pata {
-  animation: zarpa-pata 0.55s ease-out;
+  animation: zarpa-pata 0.75s cubic-bezier(0.3, 0, 0.3, 1);
 }
 
 @keyframes zarpa-pata {
-  0% { opacity: 1; transform: translate(0.6rem, -0.4rem) rotate(28deg); }
-  45% { opacity: 1; transform: translate(-1rem, 2.4rem) rotate(-6deg); }
-  100% { opacity: 0; transform: translate(-1.6rem, 3rem) rotate(-12deg); }
+  0%, 18% { opacity: 0; transform: translate(0.4rem, 1.4rem) rotate(20deg) scale(0.8); }
+  30% { opacity: 1; transform: translate(0.8rem, -1.2rem) rotate(32deg) scale(1.1); }
+  52% { opacity: 1; transform: translate(-1.4rem, 2.6rem) rotate(-8deg) scale(1); }
+  70% { opacity: 1; transform: translate(-2rem, 3.2rem) rotate(-14deg) scale(0.96); }
+  100% { opacity: 0; transform: translate(-1.6rem, 3.6rem) rotate(-10deg) scale(0.9); }
 }
 
-/* las tres marcas que deja en el código */
+/* el código se lleva el golpe */
+.zarpa--zarpazo {
+  animation: zarpa-golpe 0.32s ease-out 0.36s;
+}
+
+@keyframes zarpa-golpe {
+  30% { transform: translate(-3px, 3px) rotate(-0.4deg); }
+  65% { transform: translate(2px, -1px) rotate(0.2deg); }
+}
+
+/* las tres marcas que deja en el código, cada vez en un sitio */
 .zarpa-aranazo {
   position: absolute;
-  right: 5.2rem;
-  top: 2.4rem;
+  right: var(--zarpa-aranazo-derecha, 5.2rem);
+  top: var(--zarpa-aranazo-arriba, 2.4rem);
   z-index: 1;
   display: flex;
-  gap: 0.55rem;
+  gap: 0.6rem;
   pointer-events: none;
 }
 
 .zarpa-aranazo span {
-  width: 3px;
-  height: 3.6rem;
-  border-radius: 3px;
-  background-color: #f2a0b2;
+  width: 4px;
+  height: 3.8rem;
+  border-radius: 50% 50% 50% 50% / 8% 8% 92% 92%;
+  background: linear-gradient(#f2a0b2 0%, #f2a0b2 55%, rgba(242, 160, 178, 0) 100%);
+  box-shadow: 0 0 0 1px rgba(30, 22, 24, 0.6);
   transform-origin: top;
   transform: rotate(28deg) scaleY(0);
-  animation: zarpa-marca 1.7s ease-out forwards;
+  animation: zarpa-marca 2.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.42s forwards;
 }
 
-.zarpa-aranazo span:nth-child(2) { height: 4.2rem; margin-top: -0.3rem; animation-delay: 0.04s; }
-.zarpa-aranazo span:nth-child(3) { animation-delay: 0.08s; }
+.zarpa-aranazo span:nth-child(2) { height: 4.4rem; margin-top: -0.35rem; animation-delay: 0.47s; }
+.zarpa-aranazo span:nth-child(3) { height: 3.4rem; margin-top: 0.2rem; animation-delay: 0.52s; }
 
 @keyframes zarpa-marca {
   0% { transform: rotate(28deg) scaleY(0); opacity: 1; }
-  20% { transform: rotate(28deg) scaleY(1); opacity: 1; }
-  70% { opacity: 0.9; }
+  12% { transform: rotate(28deg) scaleY(1.04); opacity: 1; }
+  18% { transform: rotate(28deg) scaleY(1); }
+  70% { opacity: 0.85; }
   100% { transform: rotate(28deg) scaleY(1); opacity: 0; }
 }
 
@@ -1175,14 +1302,16 @@
 }
 
 .md-typeset .zarpa-maullido--ve {
-  animation: zarpa-miau 1.8s ease-out;
+  transform-origin: 20% 100%;
+  animation: zarpa-miau 2s ease-out;
 }
 
 @keyframes zarpa-miau {
-  0% { opacity: 0; transform: translateY(0.4rem) rotate(-3deg); }
-  15% { opacity: 1; transform: translateY(0) rotate(-3deg); }
-  80% { opacity: 1; transform: translateY(0) rotate(-3deg); }
-  100% { opacity: 0; transform: translateY(-0.3rem) rotate(-3deg); }
+  0% { opacity: 0; transform: translateY(0.5rem) rotate(-3deg) scale(0.5); }
+  12% { opacity: 1; transform: translateY(0) rotate(-5deg) scale(1.12); }
+  20% { transform: rotate(-2deg) scale(0.96); }
+  28%, 82% { opacity: 1; transform: rotate(-3deg) scale(1); }
+  100% { opacity: 0; transform: translateY(-0.4rem) rotate(-3deg) scale(0.96); }
 }
 
 /* ── Todo el código, en tinta, como el de la portada ─────────────────────── */
@@ -1270,24 +1399,10 @@ html[lang="en"] .md-typeset div.highlight.language-text::before { content: "text
   padding-top: 0.6em;
 }
 
-/* ── El papel de la portada, con huellas y zarpazos en diagonal ──────────── */
-body:has(.zarpa-portada) {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%23231a1c' fill-opacity='.055' transform='rotate(-20 36 36)'%3E%3Cellipse cx='36' cy='42' rx='7.5' ry='6.5'/%3E%3Ccircle cx='26.5' cy='32' r='3.2'/%3E%3Ccircle cx='32.5' cy='26' r='3.2'/%3E%3Ccircle cx='39.5' cy='26' r='3.2'/%3E%3Ccircle cx='45.5' cy='32' r='3.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23231a1c' stroke-opacity='.055' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M106 96 Q103 109 98 122'/%3E%3Cpath d='M114 94 Q111 108 106 124'/%3E%3Cpath d='M122 96 Q119 109 114 122'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-[data-md-color-scheme="slate"] body:has(.zarpa-portada),
-body:has(.zarpa-portada)[data-md-color-scheme="slate"] {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%23ede4d8' fill-opacity='.04' transform='rotate(-20 36 36)'%3E%3Cellipse cx='36' cy='42' rx='7.5' ry='6.5'/%3E%3Ccircle cx='26.5' cy='32' r='3.2'/%3E%3Ccircle cx='32.5' cy='26' r='3.2'/%3E%3Ccircle cx='39.5' cy='26' r='3.2'/%3E%3Ccircle cx='45.5' cy='32' r='3.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ede4d8' stroke-opacity='.04' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M106 96 Q103 109 98 122'/%3E%3Cpath d='M114 94 Q111 108 106 124'/%3E%3Cpath d='M122 96 Q119 109 114 122'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* la cabecera y el índice tapan el dibujo con su papel */
-body:has(.zarpa-portada) .md-header,
-body:has(.zarpa-portada) .md-tabs {
-  background-color: var(--zarpa-papel);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .zarpa-gato__dibujo,
+  .zarpa-gato__oreja,
+  .zarpa--zarpazo,
   .zarpa--zarpazo .zarpa-pata,
   .zarpa-aranazo span,
   .md-typeset .zarpa-maullido--ve {
@@ -1299,4 +1414,13 @@ body:has(.zarpa-portada) .md-tabs {
 /* en oscuro, el gato negro necesita un contorno para no perderse en el papel */
 [data-md-color-scheme="slate"] .zarpa-gato__dibujo {
   filter: drop-shadow(0 0 1px rgba(237, 228, 216, 0.45));
+}
+
+/* la descripción en español que lleva delante cada función de la referencia (herramientas/griffe_es.py) */
+.md-typeset .doc-contents > p.zarpa-es:first-child,
+.md-typeset p.zarpa-es {
+  font-size: 1.04em;
+  color: var(--md-default-fg-color);
+  padding-left: 0.8em;
+  border-left: 3px solid var(--zarpa-oro);
 }

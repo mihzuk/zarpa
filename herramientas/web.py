@@ -15,6 +15,7 @@ mkdocs.yml construye la web en español y mkdocs.en.yml, la inglesa (en /en/).
 from __future__ import annotations
 
 import html
+import os
 import re
 from pathlib import Path
 
@@ -98,7 +99,7 @@ TEXTOS = {
 		},
 		"portada": {
 			"titulo": "Bots de AltAmino en Python",
-			"etiqueta": "Python 3.11+ · AltAmino · MIT",
+			"etiqueta": "Para AltAmino · Python 3.11+ · MIT",
 			"h1": "Bots de AltAmino que hablan, escuchan y <em>moderan</em>.",
 			"entrada": ("zarpa inicia sesión, firma las peticiones y mantiene el websocket abierto. "
 			            "Tu bot solo tiene que decir qué hacer."),
@@ -148,7 +149,7 @@ TEXTOS = {
 		},
 		"portada": {
 			"titulo": "AltAmino bots in Python",
-			"etiqueta": "Python 3.11+ · AltAmino · MIT",
+			"etiqueta": "For AltAmino · Python 3.11+ · MIT",
 			"h1": "AltAmino bots that talk, listen and <em>moderate</em>.",
 			"entrada": ("zarpa logs in, signs the requests and keeps the websocket open. "
 			            "Your bot only has to say what to do."),
@@ -171,6 +172,12 @@ TEXTOS = {
 
 def idioma(config) -> str:
 	return "en" if config.theme["language"] == "en" else "es"
+
+
+def on_config(config):
+	#para herramientas/griffe_es.py: solo la web en español lleva las descripciones en español
+	os.environ["ZARPA_WEB_LENGUA"] = idioma(config)
+	return config
 
 
 def pagina_referencia(textos: dict, archivo: str) -> str:
@@ -262,9 +269,13 @@ def lista_ejemplos(filas: list[list[str]], salto: str) -> str:
 #si lo tocas, da un zarpazo o se va un rato (estilo/zarpa.js)
 DIBUJO_GATO = (
 	'<svg class="zarpa-gato__dibujo" viewBox="0 0 120 66" aria-hidden="true">'
-	'<path class="zarpa-gato__cuerpo" d="M24 30 L28 2 L50 20 Q60 17 70 20 L92 2 L96 30 '
+	#cada oreja va aparte para que pueda moverse sola
+	'<g class="zarpa-gato__oreja zarpa-gato__oreja--izq"><path class="zarpa-gato__cuerpo" d="M23 32 L28 2 L52 22 Z"/>'
+	'<path class="zarpa-gato__dentro" d="M31 24 L33 11 L44 21 Z"/></g>'
+	'<g class="zarpa-gato__oreja zarpa-gato__oreja--der"><path class="zarpa-gato__cuerpo" d="M97 32 L92 2 L68 22 Z"/>'
+	'<path class="zarpa-gato__dentro" d="M89 24 L87 11 L76 21 Z"/></g>'
+	'<path class="zarpa-gato__cuerpo" d="M24 30 Q32 19 50 20 Q60 17 70 20 Q88 19 96 30 '
 	'Q104 44 104 66 L16 66 Q16 44 24 30 Z"/>'
-	'<path class="zarpa-gato__oreja" d="M31 24 L33 11 L44 21 Z M89 24 L87 11 L76 21 Z"/>'
 	'<g class="zarpa-gato__ojos"><ellipse cx="46" cy="42" rx="6" ry="7"/><ellipse cx="74" cy="42" rx="6" ry="7"/></g>'
 	'<g class="zarpa-gato__pupilas"><ellipse cx="46" cy="42" rx="1.6" ry="5"/><ellipse cx="74" cy="42" rx="1.6" ry="5"/></g>'
 	'<path class="zarpa-gato__nariz" d="M56.5 52 L63.5 52 L60 56 Z"/>'
@@ -278,6 +289,7 @@ PATA = (
 	'<path class="zarpa-pata__brazo" d="M8 44 L8 22 Q8 6 20 6 Q32 6 32 22 L32 44 Z"/>'
 	'<g class="zarpa-pata__almohadillas"><ellipse cx="20" cy="24" rx="6" ry="5"/>'
 	'<circle cx="12" cy="15" r="2.6"/><circle cx="20" cy="12" r="2.6"/><circle cx="28" cy="15" r="2.6"/></g>'
+	'<path class="zarpa-pata__unas" d="M11 12 Q9 7 10 2 M20 9 Q19 4 20 -1 M29 12 Q31 7 30 2"/>'
 	'</svg>'
 )
 
@@ -287,6 +299,9 @@ def gato(p: dict) -> str:
 		f'<span class="zarpa-gato" role="button" tabindex="0" aria-label="{p["tocar"]}" title="{p["tocar"]}">'
 		f'{DIBUJO_GATO}</span>{PATA}<span class="zarpa-maullido" aria-hidden="true">{p["miau"]}</span>'
 	)
+
+#el icono de la app (el de su APK) delante de su nombre, en el rótulo de la portada
+APP = '<span class="zarpa-app"><img src="imagenes/altamino.png" alt="" width="22" height="22">AltAmino</span>'
 
 #la raya a mano bajo la palabra en cursiva del título
 SUBRAYADO = ('<svg class="zarpa-subrayado" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">'
@@ -326,7 +341,7 @@ def portada(markdown: str, textos: dict, salto: str) -> str:
 	cabecera = (
 		'<div class="zarpa-portada" markdown>\n'
 		'<div class="zarpa-portada__texto">\n'
-		f'<p class="zarpa-portada__etiqueta">{p["etiqueta"]}</p>\n'
+		f'<p class="zarpa-portada__etiqueta">{p["etiqueta"].replace("AltAmino", APP)}</p>\n'
 		f'<h1 class="zarpa-portada__titulo">{titulo}</h1>\n'
 		f'<p class="zarpa-portada__entrada">{p["entrada"]}</p>\n'
 		'<p class="zarpa-portada__acciones">'
@@ -382,6 +397,10 @@ def on_page_markdown(markdown: str, page, config, files) -> str:
 		return markdown
 	es_indice = page.file.src_uri == "README.md"
 	if es_indice:
-		page.meta["hide"] = ["navigation", "toc"]
+		#la portada lleva el índice de la izquierda, como las demás páginas
+		page.meta["hide"] = ["toc"]
 		page.meta["title"] = TEXTOS[idioma(config)]["portada"]["titulo"]
+	if page.file.src_uri == "preguntas.md":
+		#las preguntas, antes que nada en el buscador: es donde se busca «cómo hago...»
+		page.meta["search"] = {"boost": 3}
 	return adaptar(markdown, es_indice, idioma(config))

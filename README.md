@@ -145,6 +145,7 @@ También en la web, con buscador y la referencia de todas las funciones: **[mihz
 |---|---|
 | 🚀 [Tu primer bot en 5 minutos](https://github.com/mihzuk/zarpa/blob/main/docs/primer-bot.md) | De cero a un bot que contesta. |
 | 📦 [Empezar](https://github.com/mihzuk/zarpa/blob/main/docs/empezar.md) | Instalar, el Device ID e iniciar sesión. |
+| ❓ [¿Cómo hago...?](https://github.com/mihzuk/zarpa/blob/main/docs/preguntas.md) | Las preguntas de siempre con su código: conectar, mensajes, donar, moderar... |
 | 🧭 [Clientes](https://github.com/mihzuk/zarpa/blob/main/docs/clientes.md) | El de la cuenta y el de cada comunidad, asíncrono o síncrono. |
 | ⚡ [Eventos y comandos](https://github.com/mihzuk/zarpa/blob/main/docs/eventos.md) | El chat en tiempo real, comandos, middlewares y routers. |
 | 📚 [Funciones](https://github.com/mihzuk/zarpa/blob/main/docs/funciones.md) | Todo lo que se puede pedir a AltAmino, por temas. |

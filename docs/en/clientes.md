@@ -130,6 +130,6 @@ Next: [Events and commands](eventos.md).
 
 <div align="center">
 
-[← Getting started](empezar.md) · [Index](README.md) · [Events and commands →](eventos.md)
+[← How do I...?](preguntas.md) · [Index](README.md) · [Events and commands →](eventos.md)
 
 </div>
