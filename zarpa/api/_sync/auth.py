@@ -47,17 +47,29 @@ class AuthModule(SyncBaseClass):
 		return respObject.UserProfile((self.req.make_request("GET", "/g/s/account")).json())
 
 
-	def login_sid(self, sid: str) ->  respObject.AuthData:
+	def login_sid(self, sid: str, userId: str) -> respObject.AuthData:
 		"""
-		Login into an account.
+		Login with the session of a previous ``login`` (it lasts a day), without the password.
+
+		AltAmino only accepts a sid together with the ID of its account (the ``AUID`` header), and
+		its sids are random tokens with nothing inside, so both are needed: save ``client.sid`` and
+		``client.userId`` after ``login``. Raises ``InvalidSession`` if they do not match or the
+		session has expired.
 
 		**Parameters**
-		- sid : auth sid
+		- sid : the ``sid`` of the session.
+		- userId : the ID of its account.
 		"""
 		self.set_sid(sid)
-		self.set_userId(Generator.sid_to_uid(sid))
+		self.set_userId(userId)
+		try:
+			cuenta = (self.req.make_request("GET", "/g/s/account")).json()
+		except Exception:
+			self.set_sid(None)
+			self.set_userId(None)
+			raise
 		self.ws_connect()
-		self.me = respObject.AuthData({"auid": self.userId, "sid": self.sid})
+		self.me = respObject.AuthData({"auid": self.userId, "sid": self.sid, "userProfile": cuenta.get("userProfile") or {}})
 		return self.me
 
 

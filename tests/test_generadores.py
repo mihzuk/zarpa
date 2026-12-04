@@ -1,25 +1,18 @@
 """Las utilidades que no tocan la red: SID, dispositivo, firmas y base64."""
 
-import base64
-import json
 import unittest
 
+from zarpa.utils.exceptions import DeprecatedFunction
 from zarpa.utils.generators import Generator, WSIdGenerator
 
 
-def sid_de_prueba(datos: dict) -> str:
-    """Un SID con la forma de los de AltAmino: 1 byte, el JSON y 20 bytes de firma, en base64 sin relleno."""
-    crudo = b"\x02" + json.dumps(datos).encode() + b"\x00" * 20
-    return base64.urlsafe_b64encode(crudo).decode().rstrip("=")
-
-
 class PruebasGenerador(unittest.TestCase):
-    def test_datos_del_sid(self):
-        sid = sid_de_prueba({"2": "uid-1", "4": "1.2.3.4", "5": 1700000000, "6": 100})
-        self.assertEqual(Generator.sid_to_uid(sid), "uid-1")
-        self.assertEqual(Generator.sid_to_ip_address(sid), "1.2.3.4")
-        self.assertEqual(Generator.sid_to_created_time(sid), 1700000000)
-        self.assertEqual(Generator.sid_to_client_type(sid), 100)
+    def test_los_sid_de_altamino_no_se_descifran(self):
+        #en AltAmino el sid es un token al azar: no lleva la cuenta dentro como en Amino
+        for funcion in (Generator.decode_sid, Generator.sid_to_uid, Generator.sid_to_ip_address,
+                        Generator.sid_to_created_time, Generator.sid_to_client_type):
+            with self.subTest(funcion.__name__), self.assertRaises(DeprecatedFunction):
+                funcion("token-al-azar")
 
     def test_device_id_es_estable_con_los_mismos_datos(self):
         uno = Generator.gen_deviceId(b"x" * 20)

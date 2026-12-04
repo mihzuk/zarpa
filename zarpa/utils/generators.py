@@ -1,16 +1,18 @@
 from __future__ import annotations
+from typing import Any
 
-from base64 import b64decode, b64encode, urlsafe_b64decode
+from base64 import b64decode, b64encode
 from time import timezone as tz_raw
 from time import time as timestamp
 from random import choice
 from hashlib import sha1
 from os import urandom
-from orjson import loads, dumps
+from orjson import dumps
 from uuid import uuid4
 from hmac import new
 import re
 
+from zarpa.utils.exceptions import DeprecatedFunction
 from zarpa.utils.constants import (
     SIG_KEY,
     DEVICE_KEY,
@@ -24,7 +26,7 @@ import time
 
 
 class WSIdGenerator:
-    def __init__(self):
+    def __init__(self) -> None:
         self._value = int(time.time() * 1000) % 1_000_000_000
 
     def next(self) -> str:
@@ -68,7 +70,7 @@ class Generator:
         )
 
     @staticmethod
-    def signature(data: str | bytes | dict) -> str:
+    def signature(data: str | bytes | dict[str, Any]) -> str:
         data = data.encode("utf-8") if isinstance(data, str) else data
         return Generator.bytes_to_b64(PREFIX + new(SIG_KEY, dumps(data) if isinstance(data, dict) else data, sha1).digest())
 
@@ -79,59 +81,38 @@ class Generator:
 
 
     @staticmethod
-    def decode_sid(SID: str) -> dict:
+    def decode_sid(SID: str) -> dict[str, Any]:
         """
-        get data from authorization sid
-            args:
-
-            - sid: str
+        Not available in AltAmino: its sids are random tokens with nothing inside (in Amino they
+        carried the account, the IP and the time). Save ``client.userId`` together with
+        ``client.sid`` to use ``login_sid`` later.
         """
-        return loads(urlsafe_b64decode(SID + "=" * (4 - len(SID) % 4))[1:-20])
+        raise DeprecatedFunction("AltAmino sids are random tokens and cannot be decoded; save client.userId with the sid")
 
     @staticmethod
     def sid_to_uid(SID: str) -> str:
-        """
-        get an ID account from the authorization sid
-            args:
-
-            - sid: str
-        """
-        return Generator.decode_sid(SID)["2"]
+        """Not available in AltAmino (see ``decode_sid``)."""
+        return str(Generator.decode_sid(SID)["2"])
 
     @staticmethod
     def sid_to_ip_address(SID: str) -> str:
-        """
-        get an ip address from the authorization sid
-            args:
-
-            - sid: str
-        """
-        return Generator.decode_sid(SID)["4"]
+        """Not available in AltAmino (see ``decode_sid``)."""
+        return str(Generator.decode_sid(SID)["4"])
 
     @staticmethod
     def sid_to_created_time(SID: str) -> int:
-        """
-        get created time from the authorization sid
-            args:
-
-            - sid: str
-        """
-        return Generator.decode_sid(SID)["5"]
+        """Not available in AltAmino (see ``decode_sid``)."""
+        return int(Generator.decode_sid(SID)["5"])
 
     @staticmethod
     def sid_to_client_type(SID: str) -> int:
-        """
-        get client type from the authorization sid
-            args:
-
-            - sid: str
-        """
-        return Generator.decode_sid(SID)["6"]
+        """Not available in AltAmino (see ``decode_sid``)."""
+        return int(Generator.decode_sid(SID)["6"])
 
 
 
     @staticmethod
-    def json_minify(string, strip_space=True) -> str:
+    def json_minify(string: str, strip_space: bool = True) -> str:
         """
         Took from: https://github.com/getify/JSON.minify/tree/python
         Library under MIT license.

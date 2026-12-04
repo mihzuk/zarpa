@@ -12,7 +12,7 @@ enseña al escribir la función.
 | Función | Qué hace |
 |---|---|
 | `login` | Inicia sesión con correo y contraseña (o `secret`) y conecta el websocket. |
-| `login_sid` | Inicia sesión con un SID que ya tengas. |
+| `login_sid` | Inicia sesión con un SID que ya tengas y el ID de su cuenta. |
 | `logout` | Cierra la sesión. |
 | `get_account_info` | Los datos de la cuenta. |
 | `get_wallet_info` | Las monedas de la cuenta (el monedero es global). |
