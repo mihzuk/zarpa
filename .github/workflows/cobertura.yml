@@ -1,0 +1,51 @@
+name: Cobertura del servidor
+
+#cada lunes compara las rutas del servidor de AltAmino (github.com/altamino/api) con las que usa
+#zarpa (herramientas/cobertura.py). Si AltAmino añadió rutas nuevas, abre un issue con la lista o
+#actualiza el que ya esté abierto.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  cobertura:
+    name: Rutas nuevas de AltAmino
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Comparar
+        id: comparar
+        run: |
+          set +e
+          python herramientas/cobertura.py > informe.txt
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          cat informe.txt
+      - name: Avisar con un issue
+        if: steps.comparar.outputs.codigo == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="Rutas nuevas en el servidor de AltAmino"
+          {
+            echo "herramientas/cobertura.py encontró rutas del servidor que zarpa todavía no usa."
+            echo "Añádelas a zarpa, o a herramientas/cobertura_ignoradas.txt con el motivo, y después"
+            echo "ejecuta \`python herramientas/cobertura.py --actualizar\`."
+            echo
+            echo '```'
+            cat informe.txt
+            echo '```'
+          } > cuerpo.md
+          numero=$(gh issue list --state open --search "in:title \"$titulo\"" --json number --jq '.[0].number')
+          if [ -n "$numero" ]; then
+            gh issue edit "$numero" --body-file cuerpo.md
+          else
+            gh issue create --title "$titulo" --body-file cuerpo.md
+          fi
