@@ -40,6 +40,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["ruff", "mypy", "types-aiofiles", "types-colorama", "build", "twine", "pip-audit", "coverage"]
+#la web de la documentación (mkdocs.yml)
+web = ["mkdocs>=1.6", "mkdocs-material>=9.6", "mkdocstrings[python]>=0.30"]
 
 [project.urls]
 Homepage = "https://github.com/mihzuk/zarpa"

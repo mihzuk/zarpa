@@ -10,3 +10,5 @@ dist/
 htmlcov/
 *.log
 .env
+#la web construida (mkdocs build)
+site/
