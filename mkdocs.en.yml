@@ -1,0 +1,49 @@
+#la web en inglés (https://mihzuk.github.io/zarpa/en/): todo lo de mkdocs.yml, con las páginas de
+#docs/en/. Se construye después de la española, dentro de su carpeta.
+INHERIT: mkdocs.yml
+site_url: https://mihzuk.github.io/zarpa/en/
+site_description: The Python library for building AltAmino bots.
+docs_dir: docs/en
+site_dir: site/en
+edit_uri: edit/main/docs/en/
+copyright: MIT · zarpa is not an official AltAmino project.
+
+theme:
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+nav:
+  - Home:
+      - README.md
+      - Your first bot: primer-bot.md
+      - Getting started: empezar.md
+  - Guides:
+      - Clients: clientes.md
+      - Events and commands: eventos.md
+      - Functions: funciones.md
+      - Errors: errores.md
+      - Proxies: proxys.md
+      - Logging: registro.md
+      - Stability and versions: estabilidad.md
+  - Reference:
+      - referencia/index.md
+      - Account client: referencia/cuenta.md
+      - Community client: referencia/comunidad.md
+      - Real time: referencia/tiempo-real.md
+      - Objects: referencia/objetos.md
+      - Arguments: referencia/argumentos.md
+      - Exceptions: referencia/excepciones.md

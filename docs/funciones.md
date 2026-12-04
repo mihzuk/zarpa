@@ -275,7 +275,6 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_profile_music` | La canción de un perfil (AltAmino aún no deja elegirla). |
 | `send_view_once` | Mandar una imagen o un vídeo que se abre una sola vez (solo en chats de dos). |
 | `open_view_once` / `preview_view_once` | Abrir uno recibido (una vez) o ver uno propio sin gastarlo. |
-
 | `get_cosmetic_roles` / `create_cosmetic_role` / `edit_cosmetic_role` / `delete_cosmetic_role` | Los roles cosméticos del staff: solo cambian el color del nombre, no dan poderes. |
 | `set_member_cosmetic_roles` | Dar a un miembro sus roles cosméticos (hasta 5). |
 
