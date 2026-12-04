@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/mihzuk/zarpa/compare/v0.12.0...v0.13.0) (2026-12-04)
+
+
+### Novedades
+
+* subir el paquete del tema de la comunidad (upload_theme_pack), lo único del servidor que zarpa no podía hacer ([ec682b0](https://github.com/mihzuk/zarpa/commit/ec682b03fe94110080f355c775bd7aa1ff7088e5))
+
 ## [0.12.0](https://github.com/mihzuk/zarpa/compare/v0.11.0...v0.12.0) (2026-12-04)
 
 
