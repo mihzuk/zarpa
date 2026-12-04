@@ -937,7 +937,7 @@
   bottom: calc(100% - 1px);
   display: block;
   width: 7.2rem;
-  aspect-ratio: 120 / 66;
+  aspect-ratio: 120 / 78;
   overflow: hidden;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1035,12 +1035,20 @@
 
 .zarpa-gato__cuerpo,
 .zarpa-gato__hocico { fill: #f0e2d2; }
+.zarpa-gato__pecho { fill: #fff0de; }
 .zarpa-gato__punta,
 .zarpa-gato__mascara { fill: #392d33; }
 .zarpa-gato__dentro { fill: #6b5358; }
 .zarpa-gato__ojos { fill: #73c9ed; }
 .zarpa-gato__pupilas { fill: #221b20; }
-.zarpa-gato__nariz { fill: #e99aac; }
+.zarpa-gato__brillo { fill: #fff; }
+.zarpa-gato__nariz { fill: #76505a; }
+.zarpa-gato__boca {
+  fill: none;
+  stroke: #76505a;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
 
 .zarpa-gato__bigotes {
   fill: none;
