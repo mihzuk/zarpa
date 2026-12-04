@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/mihzuk/zarpa/compare/v0.14.1...v0.15.0) (2026-12-04)
+
+
+### Novedades
+
+* roles cosméticos de la app de AltAmino, listos para cuando AltAmino los active (cobertura de rutas al 100 %) ([024d6ec](https://github.com/mihzuk/zarpa/commit/024d6ecf2d7fabe9db9399901fdb49b902d59975))
+
 ## [0.14.1](https://github.com/mihzuk/zarpa/compare/v0.14.0...v0.14.1) (2026-12-04)
 
 
