@@ -1,7 +1,15 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Tu primer bot</sub>
+
 # Tu primer bot en 5 minutos
 
 Un bot que contesta a `!hola` y da la bienvenida a quien entra a un chat. Solo necesitas
-Python 3.11 o más nuevo y una cuenta de AltAmino para el bot (mejor una aparte, no la tuya).
+Python 3.11 o más nuevo y una cuenta de AltAmino para el bot.
+
+> [!TIP]
+> Usa una cuenta aparte para el bot, no la tuya: así puedes probar sin miedo y el bot tiene su
+> propio nombre y foto.
 
 ## 1. Instalar (1 minuto)
 
@@ -13,13 +21,16 @@ python -m venv .venv
 
 ## 2. Las credenciales (1 minuto)
 
-Crea un archivo `.env` (y añádelo a `.gitignore`: **nunca lo subas**):
+Crea un archivo `.env`:
 
 ```
 ZARPA_CORREO=correo-del-bot@ejemplo.com
 ZARPA_CLAVE=su-contraseña
 ZARPA_DEVICE_ID=
 ```
+
+> [!WARNING]
+> El `.env` tiene la contraseña del bot: añádelo a `.gitignore` y **nunca lo subas**.
 
 Deja `ZARPA_DEVICE_ID` vacío la primera vez: zarpa genera uno y lo muestra en el registro.
 Cópialo en el `.env` y no lo cambies más ([por qué](empezar.md#el-device-id)).
@@ -75,3 +86,11 @@ Entra con tu cuenta a un chat donde esté el bot y escribe `!hola`. Para apagarl
 - Si algo falla: [Errores](errores.md). zarpa ya respeta el límite de peticiones del servidor.
 - Bots completos para copiar en [`ejemplos/`](../ejemplos): moderación, un juego, encuestas y
   música en la sala de proyección.
+
+---
+
+<div align="center">
+
+[Índice](README.md) · [Empezar →](empezar.md)
+
+</div>

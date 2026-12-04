@@ -1,3 +1,7 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Eventos y comandos</sub>
+
 # Eventos y comandos
 
 Con el websocket activado (`socket_enable=True`, por defecto), zarpa recibe en tiempo real lo
@@ -147,3 +151,11 @@ Otros nombres de la sala: `live_user_joined`, `live_user_left`, `live_role_chang
 `screening_playlist_saved` y `live_channel` (el canal de audio y vídeo).
 
 Siguiente: [Funciones](funciones.md).
+
+---
+
+<div align="center">
+
+[← Clientes](clientes.md) · [Índice](README.md) · [Funciones →](funciones.md)
+
+</div>

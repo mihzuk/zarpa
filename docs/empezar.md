@@ -1,3 +1,7 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Empezar</sub>
+
 # Empezar
 
 ## Instalar
@@ -6,23 +10,30 @@
 pip install zarpa
 ```
 
-Necesita Python 3.11 o más nuevo. Para fijar una versión (recomendado en un bot en producción):
+Necesita Python 3.11 o más nuevo. En un bot en producción, fija la versión que uses (la última
+está en [PyPI](https://pypi.org/project/zarpa/)) para que una actualización no te pille por sorpresa:
 
+<!-- x-release-please-start-version -->
 ```bash
-pip install zarpa==0.2.0
+pip install "zarpa==0.14.0"
 ```
+<!-- x-release-please-end -->
 
-Para comprobar que el equipo llega a AltAmino (DNS, conexión segura, API y websocket):
-
-```bash
-python -m zarpa diagnostico
-```
+> [!TIP]
+> ¿No conecta? Comprueba si el equipo llega a AltAmino (DNS, conexión segura, API y websocket):
+>
+> ```bash
+> python -m zarpa diagnostico
+> ```
 
 ## El Device ID
 
 AltAmino identifica cada dispositivo con un Device ID. Si creas el cliente sin él, zarpa genera
-uno y te lo muestra en el registro: **guárdalo y úsalo siempre**, porque si cambia en cada
-arranque AltAmino puede pedir verificaciones o bloquear la cuenta.
+uno y te lo muestra en el registro.
+
+> [!IMPORTANT]
+> **Guárdalo y úsalo siempre.** Si cambia en cada arranque, AltAmino puede pedir verificaciones
+> o bloquear la cuenta.
 
 ```python
 from zarpa import AsyncClient
@@ -57,8 +68,10 @@ import os
 await client.login(os.environ["ZARPA_CORREO"], os.environ["ZARPA_CLAVE"])
 ```
 
-Con un archivo `.env` y la librería `python-dotenv`, llama a `load_dotenv()` antes. Añade
-`.env` a tu `.gitignore`.
+Con un archivo `.env` y la librería `python-dotenv`, llama a `load_dotenv()` antes.
+
+> [!WARNING]
+> Añade `.env` a tu `.gitignore`: tiene la contraseña del bot.
 
 ## Tu primer bot
 
@@ -91,3 +104,11 @@ asyncio.run(main())
 - `client.socket_wait()` mantiene el programa vivo mientras el websocket escucha.
 
 Siguiente: [Clientes](clientes.md).
+
+---
+
+<div align="center">
+
+[← Tu primer bot](primer-bot.md) · [Índice](README.md) · [Clientes →](clientes.md)
+
+</div>

@@ -55,6 +55,12 @@
           "section": "Mantenimiento",
           "hidden": true
         }
+      ],
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "docs/empezar.md"
+        }
       ]
     }
   }

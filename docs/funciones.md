@@ -1,3 +1,7 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Funciones</sub>
+
 # Funciones
 
 Todo lo que zarpa puede pedir a AltAmino, por temas. Valen igual para el cliente asíncrono (con
@@ -6,6 +10,21 @@ una comunidad (`sub = client.get_community_client(com_id)` → `sub.`).
 
 Los nombres de los parámetros y lo que devuelve cada una están en su docstring: el editor lo
 enseña al escribir la función.
+
+| | Tema | |
+|:-:|---|---|
+| 👤 | [Cuenta](#cuenta-cliente) | Cliente |
+| 🌐 | [Comunidades](#comunidades-cliente) | Cliente |
+| 💬 | [Chats globales](#chats-globales-cliente) | Cliente |
+| 💬 | [Chats](#chats-comunidad) | Comunidad |
+| 📝 | [Blogs](#blogs-comunidad) | Comunidad |
+| 🧑‍🤝‍🧑 | [Usuarios](#usuarios-comunidad) | Comunidad |
+| 🏘️ | [Comunidad](#comunidad-comunidad) | Comunidad |
+| 🎭 | [Lo propio de la app de AltAmino](#lo-propio-de-la-app-de-altamino-comunidad) | Comunidad |
+| 🛡️ | [Moderación](#moderación-comunidad-staff) | Comunidad, staff |
+| 🏗️ | [Gestión de la comunidad](#gestión-de-la-comunidad-comunidad-acm) | Comunidad, ACM |
+| 📜 | [Listas largas](#listas-largas) | |
+| ⚡ | [Websocket](#websocket) | |
 
 ## Cuenta (Cliente)
 
@@ -237,8 +256,9 @@ Los chats fuera de las comunidades (los de la portada global).
 
 ## Lo propio de la app de AltAmino (Comunidad)
 
-Funciones que la app de AltAmino añadió y que no están en el código publicado de su servidor. En el
-cliente global (`get_global_client`) van al perfil global.
+> [!NOTE]
+> Funciones que la app de AltAmino añadió y que no están en el código publicado de su servidor. En
+> el cliente global (`get_global_client`) van al perfil global.
 
 | Función | Qué hace |
 |---|---|
@@ -331,3 +351,11 @@ Con el cliente síncrono, `paginate_sync` y un `for` normal.
 
 Las acciones en tiempo real (`typing`, `online`, salas de proyección...) están en
 [Eventos y comandos](eventos.md#acciones-en-tiempo-real).
+
+---
+
+<div align="center">
+
+[← Eventos y comandos](eventos.md) · [Índice](README.md) · [Errores →](errores.md)
+
+</div>

@@ -1,0 +1,16 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <title>zarpa</title>
+  <defs>
+    <linearGradient id="vino" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#7E1F33"/>
+      <stop offset="1" stop-color="#5A1222"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#vino)"/>
+  <!-- tres arañazos de zarpa: gruesos arriba y afilados abajo -->
+  <g fill="#FCE5EA" transform="translate(-11 0)">
+    <path d="M186 126 C 184 226, 154 322, 108 422 C 172 334, 242 228, 242 126 A 28 28 0 0 0 186 126 Z"/>
+    <path d="M278 114 C 276 214, 246 310, 200 410 C 264 322, 334 216, 334 114 A 28 28 0 0 0 278 114 Z"/>
+    <path d="M370 126 C 368 226, 338 322, 292 422 C 356 334, 426 228, 426 126 A 28 28 0 0 0 370 126 Z"/>
+  </g>
+</svg>
