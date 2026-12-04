@@ -1,3 +1,7 @@
+<a href="README.md"><img src="imagenes/zarpa.svg" width="48" align="right" alt="zarpa"></a>
+
+<sub>📖 [Documentación](README.md) › Proxys</sub>
+
 # Proxys
 
 zarpa puede conectarse a través de un proxy HTTP, SOCKS4 o SOCKS5, tanto para las peticiones
@@ -49,3 +53,11 @@ ProxyConfig.from_url("http://5.6.7.8:3128", usage=ProxyUsage.HTTP)
 ```python
 client.proxy = otro_proxy      #o client.set_proxy(otro_proxy); None lo quita
 ```
+
+---
+
+<div align="center">
+
+[← Errores](errores.md) · [Índice](README.md) · [Registro →](registro.md)
+
+</div>
