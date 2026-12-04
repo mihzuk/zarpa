@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/mihzuk/zarpa/compare/v0.15.0...v0.15.1) (2026-12-04)
+
+
+### Arreglos
+
+* comment_on_wall devuelve el comentario (Comment), como comment_on_global_wall ([932a2f0](https://github.com/mihzuk/zarpa/commit/932a2f09df3a69474505335be2fa3999194ed4d4))
+
 ## [0.15.0](https://github.com/mihzuk/zarpa/compare/v0.14.1...v0.15.0) (2026-12-04)
 
 
