@@ -6,7 +6,6 @@
 ### Novedades
 
 * roles cosméticos de la app de AltAmino, listos para cuando AltAmino los active (cobertura de rutas al 100 %) ([024d6ec](https://github.com/mihzuk/zarpa/commit/024d6ecf2d7fabe9db9399901fdb49b902d59975))
-* roles cosméticos de la app de AltAmino, listos para cuando AltAmino los active (cobertura de rutas al 100 %) ([413c6d5](https://github.com/mihzuk/zarpa/commit/413c6d5dd8831b1e6b605342b71f12bf7f7f3a0a))
 
 ## [0.14.1](https://github.com/mihzuk/zarpa/compare/v0.14.0...v0.14.1) (2026-12-04)
 
