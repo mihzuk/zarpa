@@ -509,11 +509,11 @@
 
 /* ── Portada ─────────────────────────────────────────────────────────────── */
 @media screen and (min-width: 60em) {
-  /* junto al índice de la izquierda, con sitio a la derecha para las burbujas del chat */
+  /* sin la navegación lateral, la portada queda centrada y respira */
   .md-content:has(.zarpa-portada) .md-content__inner {
     max-width: 58rem;
-    margin-left: 1.2rem;
-    margin-right: 2.8rem;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 
@@ -522,7 +522,7 @@
     font-size: 2.9em;
   }
 
-  /* con el índice al lado, el código se lleva un poco más de ancho */
+  /* el ejemplo ocupa su propia columna sin estrechar el texto */
   .md-content .zarpa-portada {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
     gap: 2.2rem;
