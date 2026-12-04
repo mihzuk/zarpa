@@ -22,6 +22,8 @@ class AminoError(Exception):
 		self.response: AsyncHTTPResponse | None = response
 		self.request: HTTPRequest | None = response.request if response else None
 		self.message: str | None = message
+		#el api:statuscode con el que respondió AltAmino (lo pone checkException)
+		self.code: int | str | None = None
 		super().__init__(message or response or "")
 
 
@@ -33,6 +35,7 @@ class LibraryError(Exception):
 		self.response: AsyncHTTPResponse | None = response
 		self.request: HTTPRequest | None = response.request if response else None
 		self.message: str | None = message
+		self.code: int | str | None = None
 		super().__init__(message or response or '')
 
 
@@ -874,6 +877,95 @@ class FailedSubscribeFanClub(AminoError):
 		super().__init__(*args, **kwargs)
 
 
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#errores propios de AltAmino (su servidor: github.com/altamino/api, objects/errors.py)
+
+class CantProcessData(AminoError):
+	"""
+	- **API Code** : 422422 (and the plain 422 of a body the server could not read)
+	- **API Message** : Can't really process it now.
+	The request was not valid: a field is missing or has the wrong type.
+	"""
+
+class AlreadyExists(AminoError):
+	"""
+	- **API Code** : 1000000
+	- **API Message** : The data already exists.
+	"""
+
+class SuspiciousActivity(AminoError):
+	"""
+	- **API Code** : 420024
+	AltAmino did not like the request (it looks automated or dangerous).
+	"""
+
+class ExpiredRequest(AminoError):
+	"""
+	- **API Code** : 10501
+	- **API Message** : Request is expired. Please try again.
+	"""
+
+class Forbidden(AminoError):
+	"""
+	- **API Code** : 403
+	- **API Message** : Forbidden method or media, a frozen IP, or content that cannot be uploaded.
+	"""
+
+class ExpiredVerificationCode(AminoError):
+	"""
+	- **API Code** : 3103
+	- **API Message** : Link and verification code are expired.
+	"""
+
+class InvalidVerificationCode(AminoError):
+	"""
+	- **API Code** : 3104
+	- **API Message** : Link and verification code are invalid.
+	"""
+
+class VerificationCodeAlreadySent(AminoError):
+	"""
+	- **API Code** : 3105
+	- **API Message** : Verification already sent to your email.
+	"""
+
+#códigos que en AltAmino significan otra cosa que en el Amino de antes: la clase nueva hereda
+#de la vieja para que los ``except`` que ya existen sigan funcionando
+
+class UserStruck(UserNotMemberOfCommunity):
+	"""
+	- **API Code** : 230
+	In AltAmino: the account has a strike (it is muted for a while) in the community.
+	"""
+
+class InternalServerError(RequestedNoLongerExists):
+	"""
+	- **API Code** : 500
+	In AltAmino: an error of the server; if it lasts, tell the team of AltAmino.
+	"""
+
+class NotEnoughCoinsForAction(NotEnoughCoins, AlreadyRequestedJoinCommunity):
+	"""
+	- **API Code** : 2001
+	In AltAmino: the account does not have enough coins (a tip, the store, a fan club...).
+	"""
+
+class AlreadyTaken(UnsupportedEmail):
+	"""
+	- **API Code** : 215
+	In AltAmino: the email or the Amino ID is already used by another account.
+	"""
+
+class RateLimited(VerificationRequired):
+	"""
+	- **API Code** : 270
+	AltAmino asks for a captcha: usually, too many requests of one kind in a short time (the
+	limiter of zarpa avoids it). Wait two minutes without repeating that request: each new one
+	starts the two minutes again.
+	"""
+
+
 exceptions_list = {
 	"s503": ServiceUnavailable,
 	"s502": BadGateway,
@@ -892,14 +984,14 @@ exceptions_list = {
 	201: AccountDisabled,
 	213: InvalidEmail,
 	214: InvalidPassword,
-	215: UnsupportedEmail,
+	215: AlreadyTaken,
 	216: AccountDoesntExist,
 	218: InvalidDevice,
 	219: TooManyRequests,
 	221: CantFollowYourself,
 	225: UserUnavailable,
 	229: YouAreBanned,
-	230: UserNotMemberOfCommunity,
+	230: UserStruck,
 	235: RequestRejected,
 	238: ActivateAccount,
 	239: CantLeaveCommunity,
@@ -909,14 +1001,14 @@ exceptions_list = {
 	251: API_ERR_EMAIL_NO_PASSWORD,
 	257: API_ERR_COMMUNITY_USER_CREATED_COMMUNITIES_VERIFY,
 	262: ReachedMaxTitles,
-	270: VerificationRequired,
+	270: RateLimited,
 	271: API_ERR_INVALID_AUTH_NEW_DEVICE_LINK,
 	291: CommandCooldown,
 	293: UserBannedByTeamAmino,
 	300: BadImage,
 	313: InvalidThemepack,
 	314: InvalidVoiceNote,
-	500: RequestedNoLongerExists,
+	500: InternalServerError,
 	503: PageRepostedTooRecently,
 	551: InsufficientLevel,
 	700: RequestedNoLongerExists,
@@ -942,7 +1034,7 @@ exceptions_list = {
 	1663: ChatViewOnly,
 	1664: ChatMessageTooBig,
 	1900: InviteCodeNotFound,
-	2001: AlreadyRequestedJoinCommunity,
+	2001: NotEnoughCoinsForAction,
 	2501: API_ERR_PUSH_SERVER_LIMITATION_APART,
 	2502: API_ERR_PUSH_SERVER_LIMITATION_COUNT,
 	2503: API_ERR_PUSH_SERVER_LINK_NOT_IN_COMMUNITY,
@@ -959,27 +1051,48 @@ exceptions_list = {
 	4805: FailedSubscribeFanClub,
 	6001: AminoIDAlreadyChanged,
 	6002: InvalidAminoID,
-	9901: InvalidName
+	9901: InvalidName,
+	403: Forbidden,
+	3103: ExpiredVerificationCode,
+	3104: InvalidVerificationCode,
+	3105: VerificationCodeAlreadySent,
+	10501: ExpiredRequest,
+	420024: SuspiciousActivity,
+	422422: CantProcessData,
+	1000000: AlreadyExists,
 }
+
+
+
+
+def _error(data: dict, response) -> Exception:
+	"""La excepción de una respuesta de error de AltAmino, con su código en ``code``."""
+	apiCode = data.get("api:statuscode")
+	message = data.get("api:message")
+	if apiCode is None and "detail" in data:
+		#FastAPI no pudo leer la petición (422): falta un campo o tiene otro tipo
+		error: AminoError | LibraryError = CantProcessData(f"[422]: {data['detail']}", response)
+		apiCode = 422
+	elif apiCode in exceptions_list:
+		error = exceptions_list[apiCode](message, response)
+	else:
+		error = UnknownError(f"[{apiCode}]: {message}", response)
+	error.code = apiCode
+	return error
+
 
 async def checkAsyncException(response: AsyncHTTPResponse):
 	try:
-		data: dict = await response.json()
-		apiCode = data.get("api:statuscode")
-		message = data.get("api:message")
+		data = await response.json()
 	except JSONDecodeError:
 		raise UnknownError(await response.text(), response)
-	if apiCode in exceptions_list: raise exceptions_list[apiCode](message, response)
-	else:raise UnknownError(f"[{apiCode}]: {message}", response)
+	raise _error(data if isinstance(data, dict) else {}, response)
 
 
 
 def checkException(response: HTTPResponse):
 	try:
-		data: dict = response.json()
-		apiCode = data.get("api:statuscode")
-		message = data.get("api:message")
+		data = response.json()
 	except JSONDecodeError:
 		raise UnknownError(response.text(), response)
-	if apiCode in exceptions_list: raise exceptions_list[apiCode](message, response)
-	else:raise UnknownError(f"[{apiCode}]: {message}", response)
+	raise _error(data if isinstance(data, dict) else {}, response)
