@@ -1415,3 +1415,12 @@ html[lang="en"] .md-typeset div.highlight.language-text::before { content: "text
 [data-md-color-scheme="slate"] .zarpa-gato__dibujo {
   filter: drop-shadow(0 0 1px rgba(237, 228, 216, 0.45));
 }
+
+/* la descripción en español que lleva delante cada función de la referencia (herramientas/griffe_es.py) */
+.md-typeset .doc-contents > p.zarpa-es:first-child,
+.md-typeset p.zarpa-es {
+  font-size: 1.04em;
+  color: var(--md-default-fg-color);
+  padding-left: 0.8em;
+  border-left: 3px solid var(--zarpa-oro);
+}

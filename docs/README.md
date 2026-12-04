@@ -22,6 +22,7 @@ websocket) para que tu bot solo tenga que decir qué hacer.
 |:-:|---|---|
 | 🚀 | [Tu primer bot en 5 minutos](primer-bot.md) | De cero a un bot que contesta. |
 | 1 | [Empezar](empezar.md) | Instalarla, el Device ID, iniciar sesión y tu primer bot. |
+| ❓ | [¿Cómo hago...?](preguntas.md) | Las preguntas de siempre (conectar, mandar mensajes, donar, moderar...) con su código. |
 | 2 | [Clientes](clientes.md) | El cliente global y el de cada comunidad, asíncrono o síncrono. |
 | 3 | [Eventos y comandos](eventos.md) | Escuchar el chat en tiempo real, comandos, middlewares y errores. |
 | 4 | [Funciones](funciones.md) | Todo lo que se puede pedir a AltAmino, por temas. |

@@ -31,6 +31,7 @@ nav:
       - README.md
       - Your first bot: primer-bot.md
       - Getting started: empezar.md
+      - How do I...?: preguntas.md
   - Guides:
       - Clients: clientes.md
       - Events and commands: eventos.md

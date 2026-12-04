@@ -75,6 +75,7 @@ nav:
       - README.md
       - Tu primer bot: primer-bot.md
       - Empezar: empezar.md
+      - ¿Cómo hago...?: preguntas.md
   - Guías:
       - Clientes: clientes.md
       - Eventos y comandos: eventos.md
@@ -95,6 +96,8 @@ nav:
 plugins:
   - search:
       lang: [es, en]
+      #parte también los nombres de código: send_message se encuentra con «message», y getChat con «chat»
+      separator: '[\s\u200b\-_,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
   - mkdocstrings:
       handlers:
         python:
@@ -115,6 +118,9 @@ plugins:
             signature_crossrefs: false
             show_bases: false
             merge_init_into_class: true
+            #en la web en español, cada función lleva delante su descripción en español
+            extensions:
+              - herramientas/griffe_es.py:Espanol
 
 markdown_extensions:
   - admonition

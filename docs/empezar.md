@@ -109,6 +109,6 @@ Siguiente: [Clientes](clientes.md).
 
 <div align="center">
 
-[← Tu primer bot](primer-bot.md) · [Índice](README.md) · [Clientes →](clientes.md)
+[← Tu primer bot](primer-bot.md) · [Índice](README.md) · [¿Cómo hago...? →](preguntas.md)
 
 </div>

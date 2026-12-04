@@ -70,7 +70,7 @@ you type the function. They're also in the [Reference](https://mihzuk.github.io/
 | `get_global_blogs` / `get_global_community_info` / `get_global_configuration` | AltAmino's global space (community 0): blogs, information and settings. |
 | `get_global_blog` / `like_global_blog` / `unlike_global_blog` / `get_global_blog_likes` | A blog in the global space, liking or unliking it and who liked it. |
 | `get_global_blog_comments` / `comment_on_global_blog` / `delete_global_blog_comment` | Comments on global blogs: read, write or reply and delete. |
-| `tip_global_blog` | Give coins to a global blog. |
+| `tip_global_blog` | Give coins (donate, tip) to a global blog. |
 | `get_store_sections` / `get_store_stickers` | The store's sections and its stickers. |
 | `get_global_chat_bubbles` / `get_global_avatar_frames` / `get_global_sticker_collections` | The global profile's bubbles, frames and stickers. |
 | `get_global_chat_bubble_templates` / `get_chat_bubble_templates` | The templates to make your own bubbles (global or in the community). |
@@ -137,7 +137,7 @@ The chats outside the communities (the ones on the global home).
 | `get_co_hosts` | A chat's co-hosts (only the host sees them). |
 | `set_members_can_invite` | Let members invite others, or not. |
 | `get_chat_tips` | The coins a chat has received. |
-| `tip_chat` / `get_chat_tippers` | Give coins to a chat (they go to the host, 1 to 500) and who gave them. |
+| `tip_chat` / `get_chat_tippers` | Give coins (donate, tip) to a chat (they go to the host, 1 to 500) and who gave them. |
 | `get_chat_reputation` | The reputation earned in a chat's calls. |
 | `transfer_host` / `accept_host` | Hand the chat over to someone else or accept it being handed to you. |
 
@@ -178,8 +178,8 @@ The chats outside the communities (the ones on the global home).
 | `add_poll_option` / `get_my_poll_votes` | Add an answer to a poll (the account votes it) and which ones the account voted in. |
 | `create_quiz` / `answer_quiz` | Post a quiz (questions, answers and the right one) and answer one: returns the score. |
 | `get_quiz_ranking` / `get_best_quizzes` / `get_trending_quizzes` | A quiz's ranking, the best ones picked by the staff and the most played. |
-| `tip_blog` / `get_blog_tippers` | Give coins to a blog and see who gave it some. |
-| `tip_wiki` / `get_wiki_tippers` | Give coins to a wiki and see who gave it some. |
+| `tip_blog` / `get_blog_tippers` | Give coins (donate, tip) to a blog and see who gave it some. |
+| `tip_wiki` / `get_wiki_tippers` | Give coins (donate, tip) to a wiki and see who gave it some. |
 | `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Emoji or sticker reactions on a blog (the app doesn't show them yet). |
 | `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Save blogs and wikis in the account's bookmarks, remove them and list them. |
 | `set_blog_categories` | Choose a blog's categories (the author or the staff). |
@@ -351,8 +351,29 @@ With the sync client, `paginate_sync` and a normal `for`.
 
 ## Websocket
 
-The real-time actions (`typing`, `online`, screening rooms...) are in
+The real-time actions are sent through the websocket with the account client (`client.`), with
+the ID of the chat and of the community. What the server answers is listened to as an event: see
 [Events and commands](eventos.md#real-time-actions).
+
+| Function | What it does |
+|---|---|
+| `online` | Appear online (connected) in the community. |
+| `typing` / `stop_typing` | Show "typing..." in a chat, or stop showing it. |
+| `recording` / `stop_recording` | Show "recording audio..." in a chat, or stop showing it. |
+| `browsing_blogs` | Appear in the list of who is viewing a blog or a quiz. |
+| `browsing_leader_boards` | Appear in the list of who is viewing the leaderboard. |
+| `open_chat` / `close_chat` | Tell AltAmino the account has a chat open on screen, or closed it. |
+| `mark_chat_read` | Mark a chat as read without going through the API. |
+| `join_live_chat` / `leave_live_chat` | Join the live room of a chat (voice call, video or screening room), as presenter or viewer, and leave it. |
+| `get_live_users` | Who is in the live room of a chat. |
+| `fetch_live_channel` | Ask for the audio and video channel of the room (it arrives as `live_channel`). |
+| `start_screening_room` | Open a screening room in a chat and become its presenter. |
+| `set_screening_playlist` / `get_screening_playlist` | Set or ask for the video playlist of the screening room (YouTube). |
+| `request_to_speak` | Ask to speak (raise the hand) in a room. |
+| `approve_speaker` / `reject_speaker` | Let someone of the queue speak, or take them out of it (or take back your own request). |
+| `clear_speak_requests` | Empty the queue of people asking to speak. |
+| `remove_presenter` | Take the presentation away from someone (they become a viewer). |
+| `create_socket_event` / `ws_send` / `call` | Send a raw message through the websocket, for what has no function. |
 
 ---
 

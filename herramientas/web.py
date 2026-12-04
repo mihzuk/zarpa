@@ -15,6 +15,7 @@ mkdocs.yml construye la web en español y mkdocs.en.yml, la inglesa (en /en/).
 from __future__ import annotations
 
 import html
+import os
 import re
 from pathlib import Path
 
@@ -171,6 +172,12 @@ TEXTOS = {
 
 def idioma(config) -> str:
 	return "en" if config.theme["language"] == "en" else "es"
+
+
+def on_config(config):
+	#para herramientas/griffe_es.py: solo la web en español lleva las descripciones en español
+	os.environ["ZARPA_WEB_LENGUA"] = idioma(config)
+	return config
 
 
 def pagina_referencia(textos: dict, archivo: str) -> str:
@@ -393,4 +400,7 @@ def on_page_markdown(markdown: str, page, config, files) -> str:
 		#la portada lleva el índice de la izquierda, como las demás páginas
 		page.meta["hide"] = ["toc"]
 		page.meta["title"] = TEXTOS[idioma(config)]["portada"]["titulo"]
+	if page.file.src_uri == "preguntas.md":
+		#las preguntas, antes que nada en el buscador: es donde se busca «cómo hago...»
+		page.meta["search"] = {"boost": 3}
 	return adaptar(markdown, es_indice, idioma(config))

@@ -110,6 +110,6 @@ Next: [Clients](clientes.md).
 
 <div align="center">
 
-[← Your first bot](primer-bot.md) · [Index](README.md) · [Clients →](clientes.md)
+[← Your first bot](primer-bot.md) · [Index](README.md) · [How do I...? →](preguntas.md)
 
 </div>
