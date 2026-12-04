@@ -1170,6 +1170,12 @@
   }
 }
 
+@media screen and (min-width: 60em) and (max-width: 76.24em) {
+  .zarpa-chat {
+    right: 0.4rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zarpa-subrayado path,
   .zarpa-gato__ojos,
