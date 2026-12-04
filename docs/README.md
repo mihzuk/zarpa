@@ -6,6 +6,7 @@ websocket) para que tu bot solo tenga que decir qué hacer.
 
 ## Por dónde empezar
 
+0. [Tu primer bot en 5 minutos](primer-bot.md): de cero a un bot que contesta.
 1. [Empezar](empezar.md): instalarla, el Device ID, iniciar sesión y tu primer bot.
 2. [Clientes](clientes.md): el cliente global y el de cada comunidad, asíncrono o síncrono.
 3. [Eventos y comandos](eventos.md): escuchar el chat en tiempo real, comandos, middlewares y errores.
@@ -22,6 +23,10 @@ En la carpeta [`ejemplos/`](../ejemplos) hay bots completos, listos para copiar:
 - [`comandos.py`](../ejemplos/comandos.py): comandos con prefijo, un middleware y un manejador de errores.
 - [`bienvenidas.py`](../ejemplos/bienvenidas.py): saluda a quien entra a un chat.
 - [`blog_con_imagen.py`](../ejemplos/blog_con_imagen.py): sube una imagen y publica un blog con ella.
+- [`moderacion.py`](../ejemplos/moderacion.py): borra palabras prohibidas y enlaces, avisa y echa a la tercera.
+- [`adivina.py`](../ejemplos/adivina.py): un juego de adivinar un número, con una partida por chat.
+- [`encuesta.py`](../ejemplos/encuesta.py): `!encuesta Pregunta | a | b` publica una encuesta.
+- [`musica.py`](../ejemplos/musica.py): música de YouTube en la sala de proyección de un chat.
 
 ## Buenas costumbres
 
