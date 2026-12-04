@@ -397,8 +397,8 @@ def on_page_markdown(markdown: str, page, config, files) -> str:
 		return markdown
 	es_indice = page.file.src_uri == "README.md"
 	if es_indice:
-		#la portada lleva el índice de la izquierda, como las demás páginas
-		page.meta["hide"] = ["toc"]
+		#la portada presenta la documentación sin navegación lateral
+		page.meta["hide"] = ["navigation", "toc"]
 		page.meta["title"] = TEXTOS[idioma(config)]["portada"]["titulo"]
 	if page.file.src_uri == "preguntas.md":
 		#las preguntas, antes que nada en el buscador: es donde se busca «cómo hago...»
