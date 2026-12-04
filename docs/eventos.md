@@ -114,4 +114,36 @@ await client.online(com_id)                 #aparecer en línea en la comunidad
 Y las salas de proyección: `start_screening_room`, `set_screening_playlist`, `join_live_chat`,
 `leave_live_chat`.
 
+### Salas en directo y chats abiertos
+
+| Acción | Qué hace | El servidor responde |
+|---|---|---|
+| `open_chat` / `close_chat` | Avisar de que la cuenta tiene un chat abierto en pantalla, o lo cerró. | `chat_opened`, `live_users` / `chat_closed` |
+| `mark_chat_read` | Marcar un chat como leído sin pasar por la API. | — |
+| `get_live_users` | Quién está en la sala en directo de un chat (presentador o espectador). | `live_users` |
+| `request_to_speak` | Pedir la palabra en una sala (dura 15 minutos en la cola). | `speak_request_sent`; a los organizadores, `speak_requests` |
+| `approve_speaker` | Dar la palabra a alguien de la cola (anfitrión o coanfitriones). | `speak_request_approved`; al otro, `speak_approved` |
+| `reject_speaker` | Sacar a alguien de la cola, o retirar la petición propia. | `speak_request_rejected` |
+| `clear_speak_requests` | Vaciar la cola (anfitrión o coanfitriones). | `speak_requests_cleared` |
+| `remove_presenter` | Quitar la presentación a alguien (pasa a espectador). | `presenter_removed`; al otro, `my_presentation_removed` |
+
+Las respuestas se escuchan por su nombre, como cualquier evento:
+
+```python
+from zarpa.objects.args import wsEvent
+
+@client.event(wsEvent.live_users)
+async def en_la_sala(ev):
+    presentadores = [u["userProfile"]["uid"] for u in ev.data["userList"] if u["joinRole"] == 1]
+
+@client.event(wsEvent.speak_requests)
+async def cola(ev):
+    for perfil in ev.data["userProfileList"]:
+        await client.approve_speaker(ev.data["threadId"], ev.data["ndcId"], perfil["uid"])
+```
+
+Otros nombres de la sala: `live_user_joined`, `live_user_left`, `live_role_changed`,
+`live_channel_type` / `live_channel_type_changed`, `live_closed`, `screening_playlist`,
+`screening_playlist_saved` y `live_channel` (el canal de audio y vídeo).
+
 Siguiente: [Funciones](funciones.md).

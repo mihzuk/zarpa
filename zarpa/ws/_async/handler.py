@@ -45,7 +45,7 @@ class MessageHandler(AsyncRouter):
 		except MiddlewareStopException:
 			log.debug(f"[ws][middleware] Event {ws_event} stopped by middleware")
 			return
-		for key in (wsEvent.ANY, ws_event, key, method):
+		for key in dict.fromkeys((wsEvent.ANY, ws_event, key, method)):  #sin repetir: «unknown» puede venir dos veces
 			if key not in self.handlers:
 				continue
 			for func in self.handlers[key]:
@@ -63,7 +63,7 @@ class MessageHandler(AsyncRouter):
 	async def _run_middlewares(self, data, ws_event, key, method):
 		middlewares_to_run = []
 
-		for key in (wsEvent.ANY, ws_event, key, method):
+		for key in dict.fromkeys((wsEvent.ANY, ws_event, key, method)):  #sin repetir: «unknown» puede venir dos veces
 			if key and key in self.middlewares:
 				middlewares_to_run.extend(self.middlewares[key])
 

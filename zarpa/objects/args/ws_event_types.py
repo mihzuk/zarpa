@@ -12,6 +12,26 @@ class wsEvent:
     notification: str = "notification"
     socket_error_message: str = "socket_error_message"
     socket_exception_message: str = "socket_exception_message"
+    chat_opened: str = "chat_opened"
+    live_users: str = "live_users"
+    chat_closed: str = "chat_closed"
+    live_user_joined: str = "live_user_joined"
+    live_user_left: str = "live_user_left"
+    live_channel_type: str = "live_channel_type"
+    live_channel_type_changed: str = "live_channel_type_changed"
+    live_role_changed: str = "live_role_changed"
+    live_closed: str = "live_closed"
+    screening_playlist: str = "screening_playlist"
+    screening_playlist_saved: str = "screening_playlist_saved"
+    presenter_removed: str = "presenter_removed"
+    my_presentation_removed: str = "my_presentation_removed"
+    speak_approved: str = "speak_approved"
+    speak_requests: str = "speak_requests"
+    speak_requests_cleared: str = "speak_requests_cleared"
+    speak_request_approved: str = "speak_request_approved"
+    speak_request_rejected: str = "speak_request_rejected"
+    speak_request_sent: str = "speak_request_sent"
+    live_channel: str = "live_channel"
     typing_start: str = "typing_start"
     recording_start: str = "recording_start"
     typing_end: str = "typing_end"
@@ -99,6 +119,27 @@ ws_message_methods = {
     10: "notification",
     1: "socket_error_message",
     305: "socket_exception_message",
+    #salas en directo y chats abiertos: las respuestas del servidor
+    101: "chat_opened",
+    102: "live_users",
+    104: "chat_closed",
+    106: "live_user_joined",
+    107: "live_user_left",
+    109: "live_channel_type",
+    111: "live_channel_type_changed",
+    113: "live_role_changed",
+    115: "live_closed",
+    119: "screening_playlist",
+    121: "screening_playlist_saved",
+    127: "presenter_removed",
+    128: "my_presentation_removed",
+    130: "speak_approved",
+    131: "speak_requests",
+    133: "speak_requests_cleared",
+    135: "speak_request_approved",
+    137: "speak_request_rejected",
+    139: "speak_request_sent",
+    201: "live_channel",
 }
 
 ws_chat_action_start = {

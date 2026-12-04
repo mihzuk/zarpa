@@ -5,6 +5,7 @@ from zarpa.utils.generators import WSIdGenerator
 
 class SocketActions:
 	_id_gen: WSIdGenerator
+	userId: str | None
 
 	async def ws_send(self, req_t: int, **kwargs) -> None: ...
 	async def call(self, data: dict) -> None: ...
@@ -217,3 +218,113 @@ class SocketActions:
 			- comId : id of the community
 		"""
 		await self.ws_send(req_t=112, o={"ndcId": int(comId), "threadId": chatId, "joinRole": 2, "id": self._id_gen.next()})
+
+	async def open_chat(self, chatId: str, comId: int) -> None:
+		"""
+			Tell AltAmino the account has a chat open on screen, as the app does: the server answers
+			``chat_opened`` (t=101) and ``live_users`` (t=102), and counts it as watching the chat.
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=100, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
+
+
+	async def close_chat(self, chatId: str, comId: int) -> None:
+		"""
+			Tell AltAmino the account closed the chat it had open (``open_chat``); the answer is ``chat_closed`` (t=104).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=103, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
+
+
+	async def get_live_users(self, chatId: str, comId: int) -> None:
+		"""
+			Ask who is in the live room (voice, video or screening room) of a chat; the answer is
+			``live_users`` (t=102) with ``userList`` (``joinRole`` 1 presenter, 2 viewer, and ``userProfile``).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=105, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
+
+
+	async def mark_chat_read(self, chatId: str, comId: int) -> None:
+		"""
+			Mark a chat as read through the websocket, without a request to the API (there is no answer).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=1001, o={"ndcId": int(comId), "threadId": chatId, "markHasRead": True, "id": self._id_gen.next()})
+
+
+	async def request_to_speak(self, chatId: str, comId: int) -> None:
+		"""
+			Raise the hand in a live room the account is in: it goes to the queue of requests for 15
+			minutes. The answer is ``speak_request_sent`` (t=139); the organizers get the queue as
+			``speak_requests`` (t=131) and, if they approve it, the account gets ``speak_approved`` (t=130).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=138, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
+
+
+	async def approve_speaker(self, chatId: str, comId: int, userId: str) -> None:
+		"""
+			Let someone of the queue speak; only the host or the co-hosts of the chat. The answer is
+			``speak_request_approved`` (t=135, with ``isOnline``).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+			- userId : id of the user
+		"""
+		await self.ws_send(req_t=134, o={"ndcId": int(comId), "threadId": chatId, "uid": userId, "id": self._id_gen.next()})
+
+
+	async def reject_speaker(self, chatId: str, comId: int, userId: str | None = None) -> None:
+		"""
+			Take someone out of the queue (only organizers), or, without userId, take back the request
+			of the account. The answer is ``speak_request_rejected`` (t=137).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+			- userId : id of the user
+		"""
+		await self.ws_send(req_t=136, o={"ndcId": int(comId), "threadId": chatId, "uid": userId or self.userId, "id": self._id_gen.next()})
+
+
+	async def clear_speak_requests(self, chatId: str, comId: int) -> None:
+		"""
+			Empty the queue of requests to speak; only the host or the co-hosts. The answer is
+			``speak_requests_cleared`` (t=133).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=132, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
+
+
+	async def remove_presenter(self, chatId: str, comId: int, userId: str) -> None:
+		"""
+			Take the presentation away from someone in a live room (they stay as a viewer); only the
+			host or the co-hosts. The answer is ``presenter_removed`` (t=127) and they get
+			``my_presentation_removed`` (t=128).
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+			- userId : id of the user
+		"""
+		await self.ws_send(req_t=126, o={"ndcId": int(comId), "threadId": chatId, "targetUid": userId, "id": self._id_gen.next()})
