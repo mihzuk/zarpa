@@ -89,7 +89,7 @@ you type the function. They're also in the [Reference](https://mihzuk.github.io/
 | `get_reminders` | What's pending in each community: unread chats, notifications, whether it already checked in. |
 | `get_store_items` | What the AltAmino store sells (frames and bubbles). |
 | `resolve_link` | What an AltAmino link points to (blog, chat, profile...). |
-| `identify_community` | The community behind a /c/... link or its Amino ID, and whether the account is already in. |
+| `identify_community` | The community behind a /c/... link, its Amino ID or an invitation (/invite/... or its code, with its `invitationId`), and whether the account is already in or asked to join. |
 | `report_global` | Report something in the global space to the AltAmino team. |
 | `delete_global_notification` / `clear_global_notifications` | Delete one global notification or all of them. |
 | `add_global_bookmark` / `remove_global_bookmark` / `get_global_bookmarks` | The account's global bookmarks. |
@@ -118,6 +118,8 @@ The chats outside the communities (the ones on the global home).
 | Function | What it does |
 |---|---|
 | `get_my_chats` | The account's chats. |
+| `get_recent_chats` | The account's chats in every community at once (also the ones it was invited to). |
+| `get_chat_invitations` | The chats the account was invited to and hasn't joined yet, in every community. |
 | `get_chat` / `get_chat_users` | A chat and its members. |
 | `join_chat` / `leave_chat` | Join or leave. |
 | `send_message` / `send_sticker` / `send_media` | Send text, a sticker or a file. |
@@ -140,6 +142,7 @@ The chats outside the communities (the ones on the global home).
 | `get_featured_live_chats` | The chats the staff featured in the community's top bar. |
 | `get_reactions` / `add_reaction` / `remove_reaction` | See, add (or change, with `replace=True`) and remove emoji or sticker reactions. The app doesn't show them yet, but they exist. |
 | `get_my_chats` / `get_chat` / `get_chat_users` | The account's chats, a specific one and its members. |
+| `get_chat_invitations` | The community's chats the account was invited to and hasn't joined yet. Accept with `join_chat`, turn down with `leave_chat`. |
 | `get_public_chats` | The community's public chats, also the ones you're not in. |
 | `search_my_chats` / `search_public_chats` | Search by title among your chats or the community's public ones. |
 | `get_active_public_chats` | The public chats where people are talking right now. |

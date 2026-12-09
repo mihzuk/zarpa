@@ -30,7 +30,7 @@ Una misma función puede registrarse para varios eventos, y un evento puede tene
 | `on_delete_message` | Alguien borró su mensaje. |
 | `on_text_message_removed_by_admin`, `on_chat_removed_message` | El staff quitó un mensaje. |
 | `on_group_member_join`, `on_group_member_leave` | Alguien entra o sale de un chat. |
-| `on_chat_invite` | Invitan a la cuenta a un chat. |
+| `on_chat_invite` | Invitan a la cuenta a un chat: `event.payload.chatId`, `event.comId` y quién invita en `event.payload.uid` / `event.payload.nickname`. |
 | `on_message_notification` | Aviso de un mensaje nuevo (también de chats que no se están mirando). |
 | `typing_start`, `typing_end`, `recording_start`, `recording_end` | Alguien escribe o graba una nota de voz. |
 | `on_screen_room_start`, `on_voice_chat_start`... | Salas de proyección y llamadas. |

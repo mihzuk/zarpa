@@ -30,7 +30,7 @@ One function can be registered for several events, and one event can have severa
 | `on_delete_message` | Someone deleted their message. |
 | `on_text_message_removed_by_admin`, `on_chat_removed_message` | The staff removed a message. |
 | `on_group_member_join`, `on_group_member_leave` | Someone joins or leaves a chat. |
-| `on_chat_invite` | The account is invited to a chat. |
+| `on_chat_invite` | The account is invited to a chat: `event.payload.chatId`, `event.comId` and who invited in `event.payload.uid` / `event.payload.nickname`. |
 | `on_message_notification` | Notice of a new message (also from chats nobody is looking at). |
 | `typing_start`, `typing_end`, `recording_start`, `recording_end` | Someone types or records a voice note. |
 | `on_screen_room_start`, `on_voice_chat_start`... | Screening rooms and calls. |

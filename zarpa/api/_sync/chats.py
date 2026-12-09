@@ -26,6 +26,40 @@ class GlobalChatsModule(SyncBaseClass):
 		result = ((self.req.make_request("GET", f"/g/s/chat/thread?type=joined-me&start={start}&size={size}")).json())["threadList"]
 		return [resp.Chat(x) for x in result]
 
+	def get_recent_chats(self, start: int = 0, size: int = 25) -> list[resp.Chat]:
+		"""
+		The chats of the account in every community at once (and the global ones), newest
+		activity first. It includes the chats the account was invited to and has not joined
+		yet: their ``membershipStatus`` is 2 (1: member). Each chat says its community in ``comId``.
+
+		Not tested live: same request as get_my_chats, with the type that covers every community.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list (at most 100).
+		"""
+		result = ((self.req.make_request("GET", f"/g/s/chat/thread?type=recent&start={start}&size={size}")).json()).get("threadList") or []
+		return [resp.Chat(x) for x in result]
+
+	def get_chat_invitations(self, start: int = 0, size: int = 100) -> list[resp.Chat]:
+		"""
+		The chats the account was invited to and has not joined yet, in every community. To
+		accept one: ``client.get_community_client(chat.comId).join_chat(chat.chatId)``; to turn
+		it down: ``leave_chat`` the same way. Who invited is not in the list (only in the live
+		event ``wsEvent.on_chat_invite``); ``chat.author`` is the host of the chat.
+
+		AltAmino has no invitations to communities as notifications: to bring an account into a
+		community, use an invitation link (``create_invite_link``) and ``join_community(comId,
+		invitationId)``.
+
+		Not tested live: it filters get_recent_chats.
+
+		**Parameters**
+		- start : Where to start the list of chats that is filtered.
+		- size : How many chats are looked at (at most 100).
+		"""
+		return [chat for chat in self.get_recent_chats(start, size) if chat.membershipStatus == 2]
+
 
 	def get_chat(self, chatId: str) -> resp.Chat:
 		"""

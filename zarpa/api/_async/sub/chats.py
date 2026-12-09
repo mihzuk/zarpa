@@ -190,6 +190,21 @@ class CommunityChatsModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread?type=joined-me&start={start}&size={size}")).json())["threadList"]
 		return [resp.Chat(x) for x in result]
 
+	async def get_chat_invitations(self, start: int = 0, size: int = 100) -> list[resp.Chat]:
+		"""
+		The chats of this community the account was invited to and has not joined yet
+		(``membershipStatus`` 2). Accept one with ``join_chat(chat.chatId)`` and turn it down with
+		``leave_chat(chat.chatId)``. For every community at once, use the global client's
+		get_chat_invitations; to know the moment it happens, ``wsEvent.on_chat_invite``.
+
+		Not tested live: it filters get_my_chats, which also lists the invitations.
+
+		**Parameters**
+		- start : Where to start the list of chats that is filtered.
+		- size : How many chats are looked at (at most 100).
+		"""
+		return [chat for chat in await self.get_my_chats(start, size) if chat.membershipStatus == 2]
+
 
 	async def get_chat(self, chatId: str) -> resp.Chat:
 		"""

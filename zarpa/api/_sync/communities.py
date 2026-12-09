@@ -412,14 +412,18 @@ class GlobalCommunitiesModule(SyncBaseClass):
 
 	def identify_community(self, link: str) -> dict[str, Any]:
 		"""
-		The community of a link like https://.../c/<aminoId>, or of its Amino ID:
-		``community``, ``isCurrentUserJoined`` and ``path`` (tested live).
+		The community of a link like https://.../c/<aminoId>, of its Amino ID or of an invitation
+		link or code (https://.../invite/<code>): ``community``, ``isCurrentUserJoined``,
+		``isMembershipRequestedByCurrentUser`` (a request to join waits for the staff) and
+		``path``; with an invitation, also ``invitationId`` (for ``join_community(comId,
+		invitationId)``) and ``invitation`` (tested live with community links).
 
 		**Parameters**
-		- link : The link, or the Amino ID of the community.
+		- link : The link, the Amino ID of the community or the invitation.
 		"""
 		data = (self.req.make_request("GET", f"/g/s/community/link-identify?q={quote(link, safe='')}")).json()
-		return {key: data.get(key) for key in ("community", "isCurrentUserJoined", "path")}
+		claves = ("community", "isCurrentUserJoined", "isMembershipRequestedByCurrentUser", "path", "invitationId", "invitation")
+		return {key: data.get(key) for key in claves}
 
 	def report_global(self, objectId: str, objectType: int, reason: int = 200, message: str = "") -> dict[str, Any]:
 		"""
