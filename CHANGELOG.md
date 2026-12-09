@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.0](https://github.com/mihzuk/zarpa/compare/v0.17.0...v0.18.0) (2026-12-09)
+
+
+### Novedades
+
+* zarpa.anarchy, bots de Anarchy (cliente, eventos, webhook y documentación) ([517cd70](https://github.com/mihzuk/zarpa/commit/517cd7006dd3d400ea4e665fe821fb114309ea64))
+* zarpa.anarchy, bots de Anarchy (cliente, eventos, webhook y documentación) ([cb7f1e5](https://github.com/mihzuk/zarpa/commit/cb7f1e5ef995a7806de803571261f8389e12c73e))
+
 ## [0.17.0](https://github.com/mihzuk/zarpa/compare/v0.16.0...v0.17.0) (2026-12-09)
 
 
