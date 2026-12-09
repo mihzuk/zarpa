@@ -47,6 +47,12 @@ messages are in Spanish):
 | [`encuesta.py`](../../ejemplos/encuesta.py) | `!encuesta Question \| a \| b` posts a poll. |
 | [`musica.py`](../../ejemplos/musica.py) | YouTube music in a chat's screening room. |
 
+## 🟣 Also for Anarchy
+
+[Anarchy](https://anarchyapps.org) is another community app with an official bot API. zarpa ships
+it separately, as `zarpa.anarchy`: messages with buttons, photos, embeds, the bot profile and live
+rooms. Everything above is for AltAmino; Anarchy lives in [Anarchy bots](anarchy.md).
+
 ## 🤝 Good habits
 
 > [!WARNING]

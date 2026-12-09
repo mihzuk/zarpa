@@ -42,6 +42,8 @@ OBJETOS = {
 	            "zarpa.objects.resp.store"],
 	"argumentos": ["zarpa.objects.args"],
 	"excepciones": ["zarpa.utils.exceptions"],
+	#la otra plataforma
+	"anarchy": ["zarpa.anarchy.bot", "zarpa.anarchy.objects", "zarpa.anarchy.webhook", "zarpa.anarchy.errors"],
 }
 
 #el bot más corto, para la portada (el mismo de primer-bot.md, recortado)
@@ -75,6 +77,11 @@ TEXTOS = {
 			"    Las que dicen *tested live* se han probado contra AltAmino; las demás dicen por qué no.\n"
 			"    La versión síncrona (`Client`, `SubClient`) tiene las mismas funciones, sin `await`.\n\n"
 		),
+		"aviso_anarchy": (
+			"!!! info \"Generada desde el código\"\n"
+			"    Esta página sale de las explicaciones que lleva cada función en el código (en inglés).\n"
+			"    `zarpa.anarchy` es solo asíncrono y sigue la API oficial de bots de Anarchy (`/bot-api/v1`).\n\n"
+		),
 		"referencia": ("Referencia", "Todas las funciones, objetos y errores de zarpa, generados desde el código.",
 		               "Página", "Qué hay"),
 		"paginas": {
@@ -96,6 +103,10 @@ TEXTOS = {
 			"excepciones": ("Excepciones",
 			                "Los errores que lanza zarpa, cada uno con el código de AltAmino que lo provoca. La guía "
 			                "de [Errores](../errores.md) explica cómo capturarlos."),
+			"anarchy": ("Referencia de Anarchy",
+			            "Lo que hay en `zarpa.anarchy`, para los bots de Anarchy (otra app, otra API): el cliente "
+			            "`AnarchyBot`, los eventos y objetos, el webhook y los errores. La guía es "
+			            "[Bots de Anarchy](../anarchy.md)."),
 		},
 		"portada": {
 			"titulo": "Bots de AltAmino en Python",
@@ -125,6 +136,11 @@ TEXTOS = {
 			"    The ones that say *tested live* have been tried against AltAmino; the rest say why not.\n"
 			"    The synchronous version (`Client`, `SubClient`) has the same functions, without `await`.\n\n"
 		),
+		"aviso_anarchy": (
+			"!!! info \"Generated from the code\"\n"
+			"    This page comes from the docstrings in the code.\n"
+			"    `zarpa.anarchy` is async only and follows Anarchy's official bot API (`/bot-api/v1`).\n\n"
+		),
 		"referencia": ("Reference", "Every function, object and error in zarpa, generated from the code.",
 		               "Page", "What's in it"),
 		"paginas": {
@@ -146,6 +162,10 @@ TEXTOS = {
 			"excepciones": ("Exceptions",
 			                "The errors zarpa raises, each one with the AltAmino code behind it. The "
 			                "[Errors](../errores.md) guide explains how to catch them."),
+			"anarchy": ("Anarchy reference",
+			            "What is in `zarpa.anarchy`, for Anarchy bots (another app, another API): the "
+			            "`AnarchyBot` client, events and objects, the webhook and the errors. The guide is "
+			            "[Anarchy bots](../anarchy.md)."),
 		},
 		"portada": {
 			"titulo": "AltAmino bots in Python",
@@ -182,7 +202,9 @@ def on_config(config):
 
 def pagina_referencia(textos: dict, archivo: str) -> str:
 	titulo, intro = textos["paginas"][archivo]
-	partes = [f"# {titulo}\n\n{intro}\n\n{textos['aviso_referencia']}"]
+	#Anarchy tiene su propio aviso: ni se prueba contra AltAmino ni tiene versión síncrona
+	aviso = textos["aviso_anarchy"] if archivo == "anarchy" else textos["aviso_referencia"]
+	partes = [f"# {titulo}\n\n{intro}\n\n{aviso}"]
 	for objeto in OBJETOS[archivo]:
 		partes.append(f"::: {objeto}\n")
 	return "\n".join(partes)

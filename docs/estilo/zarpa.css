@@ -1428,3 +1428,27 @@ html[lang="en"] .md-typeset div.highlight.language-text::before { content: "text
   padding-left: 0.8em;
   border-left: 3px solid var(--zarpa-oro);
 }
+
+/* ── El selector de plataforma (AltAmino · Anarchy), junto al del idioma ─── */
+.md-header__button.zarpa-plataforma__boton {
+  width: auto;
+  height: auto;
+  margin: 0 0.3rem;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  border: 1px solid var(--zarpa-filete-fuerte);
+  border-radius: 2px;
+}
+
+.zarpa-plataforma__boton::after {
+  content: " ▾";
+  opacity: 0.6;
+}
+
+.zarpa-plataforma .md-select__link[aria-current] {
+  color: var(--zarpa-vino);
+  font-weight: 700;
+}

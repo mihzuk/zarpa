@@ -116,3 +116,74 @@
     document.addEventListener("DOMContentLoaded", preparar);
   }
 })();
+
+/* La plataforma: AltAmino o Anarchy. Un selector en la cabecera, junto al del idioma, y el menú
+   lateral que solo enseña la plataforma de la página que lees (sin JavaScript se ve todo). */
+(function () {
+  "use strict";
+
+  var ETIQUETA = { es: "Plataforma", en: "Platform" };
+
+  //la raíz de la web en esta lengua (/zarpa/ o /zarpa/en/), según el base que da Material
+  function raiz() {
+    var base = ".";
+    var config = document.getElementById("__config");
+    try {
+      base = JSON.parse(config.textContent).base || ".";
+    } catch (error) {
+      base = ".";
+    }
+    return new URL(base.replace(/\/?$/, "/"), location.href);
+  }
+
+  //las páginas de Anarchy: anarchy/ y referencia/anarchy/
+  function esAnarchy() {
+    return /\/anarchy\/(index\.html)?$/.test(location.pathname);
+  }
+
+  function selector(anarchy) {
+    var cabecera = document.querySelector(".md-header__inner");
+    if (!cabecera) return;
+    var viejo = cabecera.querySelector(".zarpa-plataforma");
+    if (viejo) viejo.remove();
+    var lengua = document.documentElement.lang === "en" ? "en" : "es";
+    var inicio = raiz();
+    var opciones = [["AltAmino", inicio.href, !anarchy], ["Anarchy", new URL("anarchy/", inicio).href, anarchy]];
+    var caja = document.createElement("div");
+    caja.className = "md-header__option zarpa-plataforma";
+    var html = '<div class="md-select"><button class="md-header__button zarpa-plataforma__boton" aria-label="' +
+      ETIQUETA[lengua] + '">' + (anarchy ? "Anarchy" : "AltAmino") + '</button>' +
+      '<div class="md-select__inner"><ul class="md-select__list">';
+    opciones.forEach(function (opcion) {
+      html += '<li class="md-select__item"><a class="md-select__link" href="' + opcion[1] + '"' +
+        (opcion[2] ? ' aria-current="page"' : "") + ">" + opcion[0] + "</a></li>";
+    });
+    caja.innerHTML = html + "</ul></div></div>";
+    //delante del selector de idioma (o del enlace a GitHub, si no lo hay)
+    var idioma = cabecera.querySelector(".md-header__option .md-select");
+    var antes = idioma ? idioma.parentNode : cabecera.querySelector(".md-header__source");
+    cabecera.insertBefore(caja, antes);
+  }
+
+  function menu(anarchy) {
+    var lista = document.querySelector(".md-nav--primary > .md-nav__list");
+    if (!lista) return;
+    Array.prototype.forEach.call(lista.children, function (seccion) {
+      var deAnarchy = !!seccion.querySelector('a[href$="anarchy/"]');
+      //style y no hidden: el CSS de Material le gana al atributo hidden
+      seccion.style.display = deAnarchy !== anarchy ? "none" : "";
+    });
+  }
+
+  function preparar() {
+    var anarchy = esAnarchy();
+    selector(anarchy);
+    menu(anarchy);
+  }
+
+  if (window.document$) {
+    window.document$.subscribe(preparar);
+  } else {
+    document.addEventListener("DOMContentLoaded", preparar);
+  }
+})();
