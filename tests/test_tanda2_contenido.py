@@ -243,6 +243,16 @@ class PruebasEnlacesYGlobal(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await g.identify_community("https://altamino.top/c/MinecraftES"))["community"]["ndcId"], 302)
         self.assertEqual(llamadas(g)[0][1], "/g/s/community/link-identify?q=https%3A%2F%2Faltamino.top%2Fc%2FMinecraftES")
 
+    async def test_identificar_invitacion(self):
+        respuesta = {"community": {"ndcId": 245}, "isCurrentUserJoined": False, "invitationId": "inv1",
+                     "invitation": {"inviteCode": "abc"}, "isMembershipRequestedByCurrentUser": False,
+                     "path": "x245/community/245", "api:statuscode": 0}
+        g = modulo(GlobalCommunitiesModule, respuesta)
+        info = await g.identify_community("https://altamino.top/invite/abc")
+        self.assertEqual((info["invitationId"], info["invitation"]["inviteCode"]), ("inv1", "abc"))
+        self.assertFalse(info["isMembershipRequestedByCurrentUser"])
+        self.assertNotIn("api:statuscode", info)
+
     async def test_muro_global(self):
         u = modulo(GlobalUsersModule, {"commentList": [{"commentId": "c1"}], "comment": {"commentId": "c2"}})
         self.assertEqual([c.commentId for c in await u.get_global_wall_comments("u1")], ["c1"])
