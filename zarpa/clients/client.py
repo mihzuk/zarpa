@@ -68,6 +68,14 @@ class Client(
 		self.state = ThreadSafeState()
 
 
+	def close(self) -> None:
+		"""
+		Close the socket and the HTTP connection. Call it when the bot stops: ``client.close()``.
+		"""
+		self.socket_enable = False
+		self.ws_disconnect()
+		self.req.close()
+
 	def get_community_client(self, comId: str | int | None = None, aminoId: str | None = None) -> SubClient:
 		return SubClient(self, comId, aminoId)
 

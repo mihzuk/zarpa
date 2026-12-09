@@ -5,7 +5,7 @@ from httpx import Client
 
 from orjson import loads, dumps
 from re import compile
-from asyncio import Lock, sleep as asleep
+from asyncio import AbstractEventLoop, Lock, get_running_loop, sleep as asleep
 from threading import Lock as ThreadLock
 from time import sleep
 from typing import Any, Callable
@@ -229,6 +229,35 @@ class Requester:
 		#un solo login aunque caduquen a la vez muchas peticiones
 		self._renewing = Lock()
 		self._renewing_sync = ThreadLock()
+		#una sola conexión HTTP para todas las peticiones (sin proxy SOCKS): así no se abre una
+		#conexión TLS nueva cada vez. Va atada al bucle de asyncio que la creó
+		self._session: ClientSession | None = None
+		self._session_loop: AbstractEventLoop | None = None
+		self._client: Client | None = None
+
+	def _shared_session(self) -> ClientSession:
+		loop = get_running_loop()
+		if self._session is None or self._session.closed or self._session_loop is not loop:
+			self._session = ClientSession()
+			self._session_loop = loop
+		return self._session
+
+	def _shared_client(self) -> Client:
+		if self._client is None or self._client.is_closed:
+			self._client = Client()
+		return self._client
+
+	async def close_async(self) -> None:
+		"""Cierra la conexión HTTP compartida (la próxima petición abre otra)."""
+		if self._session is not None and not self._session.closed and self._session_loop is get_running_loop():
+			await self._session.close()
+		self._session = None
+
+	def close(self) -> None:
+		"""Cierra la conexión HTTP compartida del cliente síncrono."""
+		if self._client is not None:
+			self._client.close()
+		self._client = None
 
 
 	def build_headers(self, data: dict[str, Any] | str | bytes | None = None, headers: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -310,7 +339,9 @@ class Requester:
 		_proxy = resolve_proxy(self.proxy, ProxyUsage.HTTP)
 		proxies = _proxy.for_httpx() if _proxy else None
 
-		with Client(proxy=proxies) as session:
+		#con proxy, un cliente por petición (un grupo de proxies puede dar otro cada vez)
+		session = Client(proxy=proxies) if proxies else self._shared_client()
+		try:
 			try:
 				resp = session.request(method, url, content=data, headers=req_headers)
 			except NETWORK_ERRORS as e:
@@ -331,6 +362,8 @@ class Requester:
 				f"Proxy: {redact_url(_proxy.url if _proxy else None)}"
 			)
 			return response
+		finally:
+			if proxies: session.close()
 
 
 
@@ -405,26 +438,29 @@ class Requester:
 			else:
 				connector = _proxy.for_aiohttp_connector()  # SOCKS4/5
 
+		#con proxy SOCKS, una sesión por petición (un grupo de proxies puede dar otro cada vez)
+		session = ClientSession(connector=connector) if connector else self._shared_session()
 		try:
-			async with ClientSession(connector=connector) as session:
-				async with session.request(
-					method, url, data=data, headers=req_headers, proxy=proxy_url
-				) as resp:
-					response = AsyncHTTPResponse(
-						status=resp.status,
-						body=await resp.read(),
-						headers=dict(resp.headers),
-						url=str(resp.url),
-						method=method,
-						encoding=resp.get_encoding(),
-						request=HTTPRequest(method, url, data, req_headers, _proxy)
-					)
-					log.debug(
-						f"[https][{method}][{api or api_url}{endpoint or ''}][{response.status}]: "
-						f"{redact_body(body) or '{}'}\n"
-						f"Headers: {redact_headers(req_headers)}\n"
-						f"Proxy: {redact_url(_proxy.url if _proxy else None)}"
-					)
-					return response
+			async with session.request(
+				method, url, data=data, headers=req_headers, proxy=proxy_url
+			) as resp:
+				response = AsyncHTTPResponse(
+					status=resp.status,
+					body=await resp.read(),
+					headers=dict(resp.headers),
+					url=str(resp.url),
+					method=method,
+					encoding=resp.get_encoding(),
+					request=HTTPRequest(method, url, data, req_headers, _proxy)
+				)
+				log.debug(
+					f"[https][{method}][{api or api_url}{endpoint or ''}][{response.status}]: "
+					f"{redact_body(body) or '{}'}\n"
+					f"Headers: {redact_headers(req_headers)}\n"
+					f"Proxy: {redact_url(_proxy.url if _proxy else None)}"
+				)
+				return response
 		except NETWORK_ERRORS as e:
 			raise connection_failed(e, url) from e
+		finally:
+			if connector: await session.close()

@@ -66,6 +66,15 @@ class Client(
 		if renew_session: self.req.session_renewer = self._renew_session
 		self.state = AsyncSafeState()
 
+	async def close(self) -> None:
+		"""
+		Close the socket and the HTTP connection. Call it when the bot stops:
+		``await client.close()``.
+		"""
+		self.socket_enable = False
+		await self.ws_disconnect()
+		await self.req.close_async()
+
 	def get_community_client(self, comId: str | int | None = None, aminoId: str | None = None) -> SubClient:
 		return SubClient(self, comId, aminoId)
 
