@@ -49,7 +49,8 @@ class Client(
 			  accept_language: str = "en-us",
 			  community_language: str = "en",
 			  socket_enable: bool = True,
-			  proxy: ProxyConfig | ProxyPool | None = None
+			  proxy: ProxyConfig | ProxyPool | None = None,
+			  renew_session: bool = True
 			  ):
 
 
@@ -61,6 +62,8 @@ class Client(
 			log.warning(f"You didn't explicitly specify a device ID in the client.\nA new device ID was generated for you: {deviceId}.\nSave it for future use.")
 
 		self.req = Requester(user_agent, deviceId, community_language, accept_language, proxy)
+		#si la sesión caduca, se vuelve a entrar solo y se repite la petición (ver AuthModule._renew_session)
+		if renew_session: self.req.session_renewer = self._renew_session
 		self.state = AsyncSafeState()
 
 	def get_community_client(self, comId: str | int | None = None, aminoId: str | None = None) -> SubClient:

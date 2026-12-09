@@ -12,6 +12,8 @@ Every exception is in `zarpa.exceptions`. There are these families:
   of another type...).
 - **`ConnectionFailed`**: AltAmino couldn't be reached (no internet, the DNS can't find the
   server, the secure connection failed or took too long). See [Offline](#offline).
+- **`InvalidResponse`**: AltAmino answered with an HTML page (502, 503...) instead of JSON: its
+  server is failing. See [Server down and expired session](#server-down-and-expired-session).
 
 ```python
 from zarpa import exceptions
@@ -84,6 +86,22 @@ client.req.limiter.enabled = False
 
 An error inside a handler doesn't stop the bot: zarpa logs it and goes on. To handle it
 yourself, use `@client.error_handler()` ([Events and commands](eventos.md#errors)).
+
+## Server down and expired session
+
+When AltAmino's server fails or restarts, it answers with an HTML page (502, 503, 504) instead of
+JSON. zarpa repeats a `GET` up to twice (after 1 and 2 seconds) and, if it keeps failing, raises
+`InvalidResponse` with the HTTP status in `error.status`. A `POST` or a `DELETE` isn't repeated,
+since it could happen twice. It's temporary: try again later.
+
+A `login` session lasts a day. If AltAmino says it expired (`InvalidSession`), zarpa logs in again
+with the same email and password, reconnects the websocket and repeats the request, only once even
+if many requests expire at the same time. If it can't log in, you get the original `InvalidSession`.
+`login_sid` has no password to use, so it isn't renewed there. To turn it off:
+
+```python
+client = zarpa.AsyncClient(deviceId=device_id, renew_session=False)
+```
 
 ## Offline
 
