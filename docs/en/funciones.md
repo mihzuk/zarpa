@@ -51,6 +51,17 @@ you type the function. They're also in the [Reference](https://mihzuk.github.io/
 | `follow` / `unfollow` | Follow or unfollow someone (global). |
 | `link_telegram` / `unlink_telegram` | Link or unlink a Telegram account (AltAmino). |
 | `reset_password_by_support` | Change the password with a support code. |
+| `get_recent_visitors` | The new visitors of the profile, one row per community, and the total. |
+| `get_birthday` / `set_birthday` | The account's birthday (private). |
+| `follow_users` | Follow several people at once (up to 50). |
+| `link_community` / `unlink_community` / `reorder_linked_communities` | The communities shown on the global profile: add, remove and reorder. |
+| `get_card_color_options` | The colors for the profile card. |
+| `get_marriage` / `get_marriage_proposals` / `propose_marriage` / `answer_marriage_proposal` / `divorce` | Marriage: see someone's, the proposals, propose, accept, decline or cancel and divorce. |
+| `search_music` / `get_youtube_music` / `set_music_clip` / `report_music` | The profile music: search songs, use a YouTube video, loop only a part and report someone's. |
+| `get_youtube_video` | A YouTube video through the server, to play it. |
+| `get_plus_features` / `get_plus_access` | Which features are Amino+ and which the account may use. |
+| `get_wallet_products` | The coin packs on sale. |
+| `account_exists` | Whether there is an account with that e-mail. |
 
 ## Communities (Client)
 
@@ -93,6 +104,12 @@ you type the function. They're also in the [Reference](https://mihzuk.github.io/
 | `get_from_id` | The link and data of an object from its ID and type. |
 | `upload_media` | Upload an image or an audio (bytes or file); returns its link in `mediaValue`. |
 | `set_proxy` | Change the proxy (see [Proxies](proxys.md)). |
+| `get_popular_communities` / `get_emerging_communities` | Popular communities and new growing ones (by language or category), without the account's. |
+| `get_managed_communities` | The communities where the account is leader or agent. |
+| `get_highlights` | AltAmino's highlights: the team's picks and the popular ones. |
+| `get_spotlight` / `get_discover_chats` / `get_global_stories` | The discover screen: the spotlight, the chats of a module and the global stories. |
+| `vote_announcement` / `unvote_announcement` | Like or unlike an announcement of AltAmino. |
+| `activate_chat_bubble` / `deactivate_chat_bubble` / `generate_chat_bubble` | Turn one of your chat bubbles on or off, or make one from a template. |
 
 ## Global chats (Client)
 
@@ -106,6 +123,7 @@ The chats outside the communities (the ones on the global home).
 | `get_chat` / `get_chat_users` | A chat and its members. |
 | `join_chat` / `leave_chat` | Join or leave. |
 | `send_message` / `send_sticker` / `send_media` | Send text, a sticker or a file. |
+| `get_reaction_users` / `set_chat_tipping` / `claim_chat_host` / `ring_to_call` / `can_invite_to_chat` / `get_view_once_state` / `get_chat_category` | The same as in a community (see Chats), in global chats. |
 
 ## Chats (Community)
 
@@ -144,6 +162,13 @@ The chats outside the communities (the ones on the global home).
 | `tip_chat` / `get_chat_tippers` | Give coins (donate, tip) to a chat (they go to the host, 1 to 500) and who gave them. |
 | `get_chat_reputation` | The reputation earned in a chat's calls. |
 | `transfer_host` / `accept_host` | Hand the chat over to someone else or accept it being handed to you. |
+| `get_reaction_users` | Who reacted to a message (or with one reaction). |
+| `set_chat_tipping` | Allow coin tips in a chat or not (host or co-host). |
+| `claim_chat_host` | Take a chat whose host is gone. |
+| `ring_to_call` | Call a chat member into the call going on. |
+| `can_invite_to_chat` | Whether someone can be invited to a chat (no blocks, invitations open). |
+| `get_view_once_state` | Whether a view-once message was opened or expired. |
+| `get_chat_category` | The public chats of a category of the explore screen. |
 
 ## Blogs (Community)
 
@@ -187,6 +212,9 @@ The chats outside the communities (the ones on the global home).
 | `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Emoji or sticker reactions on a blog (the app doesn't show them yet). |
 | `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Save blogs and wikis in the account's bookmarks, remove them and list them. |
 | `set_blog_categories` | Choose a blog's categories (the author or the staff). |
+| `get_next_quiz` | Another quiz of the community to play next. |
+| `get_blog_feed` / `get_following_blogs` | The latest posts of the community, or only of who you follow. |
+| `vote_story_poll` | Vote in the poll of a scene of a story. |
 
 ## Users (Community)
 
@@ -316,6 +344,10 @@ will be implemented later"): zarpa has them ready for when AltAmino turns them o
 | `move_catalog_wikis` / `remove_from_category` | Move catalog entries to another category or take them out of one. |
 | `edit_shared_folder` / `delete_shared_folder` / `reorder_shared_folders` | Change, delete and sort the folders of the shared folder. |
 | `grant_fan_club` / `revoke_fan_club` | Give or take away a member's fan club (leaders only). |
+| `approve_join_request` / `reject_join_request` | Accept or reject a request to join. |
+| `get_message_templates` | Ready texts for staff messages. |
+| `cancel_role_invite` | Take back an unanswered invitation to be leader, curator or agent. |
+| `reorder_store_stickers` / `remove_store_stickers` | Reorder or remove the sticker packs of the community store. |
 
 ## Community management (Community, ACM)
 
@@ -330,6 +362,13 @@ will be implemented later"): zarpa has them ready for when AltAmino turns them o
 | `get_modules_schema` / `edit_modules` | The community's modules (blogs, chats, catalog...) and turning them on, off or adjusting them. |
 | `edit_navigation` | The side menu and the home tabs. |
 | `add_page` / `remove_page` | Your own pages for the menu (a link to a blog, a chat, a website...). |
+| `get_min_info` | The community with only its basic data. |
+| `get_main_topics` / `set_main_topics` / `suggest_topics` | The main categories of the community and suggested tags. |
+| `edit_settings` | Change the settings as the ACM app does: name, icon, description, join type... |
+| `get_external_sources` / `get_external_source` / `add_external_source` / `remove_external_source` | External sources (YouTube, Reddit, RSS) whose news are posted in the community. |
+| `remove_kindred_community` / `reorder_kindred_communities` | Remove or reorder the friend communities (the leaders' choice). |
+| `get_review_requests` / `request_review` / `get_listing_alert` | Ask for the community to be listed again, and see the requests. |
+| `check_push` / `get_push_tasks` / `get_push_task` / `send_push` / `cancel_push` | Push notices to the members' phones: check, list, send and cancel. |
 
 ## Long lists
 

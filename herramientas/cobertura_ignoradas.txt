@@ -117,5 +117,108 @@ GET /g/s/topic/0/feed/community  #= community/trending y community/suggested
 * /x{}/s/reminder/full-check  #siempre «sin recordatorios»
 GET /g/s/chat/thread-check/human-readable  #siempre vacío
 * /g/s/home/discover/content-modules  #pantalla de descubrir fija; editarla no hace nada
-GET /g/s/topic/0/feed/story  #siempre vacío
 GET /g/s/account/{}/mission-set  #misiones de ejemplo, no reales
+
+#rutas nuevas del servidor (diciembre de 2026) que zarpa no usa a propósito
+#otra forma de una ruta que zarpa ya usa: mismo código en el servidor
+* /x{}/s/community/invitation*  #lo mismo que /g/s-x{}/community/invitation (get_invite_links...)
+* /g/s-x{}/community/configuration  #lo mismo que /x{}/s/community/configuration
+POST /g/s-x{}/community/guideline  #lo mismo que /x{}/s/community/guideline
+GET /x{}/s/community/membership-request/count  #el mismo listado que get_join_requests
+* /g/s/announcement/{}/g-vote  #lo mismo que vote_announcement
+* /g/s/blog/{}/poll/option/{}/g-vote  #lo mismo que vote_poll
+* /x{}/s/blog/{}/poll/option/{}/g-vote  #lo mismo que vote_poll
+* /x{}/s/shared-folder/files/{}/g-vote  #lo mismo que like_shared_file
+GET /g/s/blog/{}/g-tipping/tipped-users  #lo mismo que get_blog_tippers
+GET /x{}/s/blog/{}/g-tipping/tipped-users  #lo mismo que get_blog_tippers
+GET /g/s/item/{}/g-tipping/tipped-users  #lo mismo que get_wiki_tippers
+GET /x{}/s/item/{}/g-tipping/tipped-users  #lo mismo que get_wiki_tippers
+GET /g/s/chat/thread/{}/g-tipping/tipped-users  #lo mismo que get_chat_tippers
+GET /x{}/s/chat/thread/{}/g-tipping/tipped-users  #lo mismo que get_chat_tippers
+GET /g/s/topic/{}/feed/story/{}  #lo mismo que get_global_stories
+GET /x{}/s/account/recent-visitors  #lo mismo que get_recent_visitors (es de la cuenta)
+GET /x{}/s/user-profile/me/card-color/options  #lo mismo que get_card_color_options
+* /x{}/s/user-profile/me/music/clip  #lo mismo que set_music_clip (es de la cuenta)
+* /x{}/s/user-profile/{}/music/report  #lo mismo que report_music
+GET /x{}/s/media/youtube/{}  #lo mismo que get_youtube_video
+* /g/s/wallet/product/master  #lo mismo que get_wallet_products
+* /x{}/s/wallet/product*  #lo mismo que get_wallet_products
+* /x{}/s/chat/chat-bubble/{}/activate  #lo mismo que activate_chat_bubble (es de la cuenta)
+* /x{}/s/chat/chat-bubble/{}/deactivate  #lo mismo que deactivate_chat_bubble (es de la cuenta)
+* /x{}/s/chat/chat-bubble/templates/{}/generate  #lo mismo que generate_chat_bubble
+POST /x{}/s/cosmetics/effects/{}/purchase  #lo mismo que buy_profile_effect
+* /g/s/profile-badge/catalog  #lo mismo que get_profile_badges
+* /x{}/s/profile-badge/*  #lo mismo que get_profile_badges / select_profile_badge
+GET /x{}/s/community/main-topics  #lo mismo que get_main_topics
+POST /x{}/s/community/main-topics  #lo mismo que set_main_topics
+GET /x{}/s/community/min-info  #lo mismo que get_min_info
+POST /x{}/s/community/settings  #lo mismo que edit_settings
+* /x{}/s/external-source*  #lo mismo que /g/s-x{}/external-source (get_external_sources...)
+DELETE /x{}/s/community/kindred/{}  #lo mismo que remove_kindred_community
+POST /x{}/s/community/kindred/reorder  #lo mismo que reorder_kindred_communities
+#simulacros: el servidor siempre responde lo mismo o no guarda nada (vistos en su código)
+* /g/s/persona/interests*  #intereses: siempre vacío
+POST /g/s/persona/picked-topics  #no hace nada
+POST /g/s/persona/bookmarked-topics/reorder  #no hace nada
+POST /g/s/topic/{}/unbookmark  #no hace nada
+GET /g/s/interest/{}/topics  #siempre vacío
+GET /g/s/topic/{}/feed/story/explore  #siempre vacío
+GET /g/s/topic/{}/feed/story/recommendation  #siempre vacío
+GET /g/s/topic/search  #siempre vacío
+GET /x{}/s/topic/search  #siempre vacío
+* /g/s/asset/sound/*  #siempre vacío
+GET /g/s/asset/story-template  #siempre vacío
+GET /x{}/s/asset/story-template  #siempre vacío
+GET /g/s/store/subscription/config  #siempre vacío
+* /g/s/community-collection/{}/*  #siempre vacío
+GET /g/s/blog/{}/poll/options-pending  #siempre vacío
+GET /x{}/s/blog/{}/poll/options-pending  #siempre vacío
+GET /g/s/blog/{}/uneditable-widgets  #siempre vacío
+GET /x{}/s/blog/{}/uneditable-widgets  #siempre vacío
+GET /x{}/s/community/probation-log  #AltAmino no usa el periodo de prueba
+* /g/s/coupon/*  #AltAmino no tiene cupones
+* /x{}/s/coupon/*  #AltAmino no tiene cupones
+POST /g/s/community  #crear comunidades desde la app está desactivado (create_community usa ACM)
+POST /g/s/community/creatable-check  #crear comunidades desde la app está desactivado
+POST /g/s/community/validation-check  #crear comunidades desde la app está desactivado
+POST /g/s-x{}/community/delete-request  #borrar comunidades desde la app está desactivado
+POST /x{}/s/community/delete-request  #borrar comunidades desde la app está desactivado
+GET /g/s/external-source/{}  #las fuentes externas son de una comunidad; la global no devuelve nada
+POST /g/s/chat/thread/{}/vvchat-presenter/invite  #solo comprueba permisos
+POST /x{}/s/chat/thread/{}/vvchat-presenter/invite  #solo comprueba permisos
+#telemetría de la app
+POST /g/s/device/log  #diagnósticos de la app: se descartan
+POST /x{}/s/device/log  #diagnósticos de la app: se descartan
+GET /x{}/s/device/dev-options  #opciones de desarrollo de la app
+GET /x{}/s/eventlog/profile  #telemetría de la app
+GET /x{}/s/auid  #identificador interno de la app
+* /g/s/attribution/user  #señales de analítica: se descartan
+* /x{}/s/attribution/user  #señales de analítica: se descartan
+POST /g/s/feed/vote  #señales de analítica: se descartan
+POST /x{}/s/feed/vote  #señales de analítica: se descartan
+POST /g/s/headline/channel  #señales de analítica: se descartan
+POST /x{}/s/headline/channel  #señales de analítica: se descartan
+POST /g/s/screenshot/upload  #miniaturas de la sala de cine: se descartan
+POST /x{}/s/screenshot/upload  #miniaturas de la sala de cine: se descartan
+#de la web, internas o del equipo
+* /altteam/s/*  #panel del equipo de AltAmino
+* /g/s/admin/profile-badge/*  #insignias globales (equipo)
+* /internal/*  #descargas de YouTube del propio servidor
+* /static/*  #archivos y páginas de la web
+GET /reset-password  #página web para cambiar la contraseña
+GET /c/{}  #vista previa web de un enlace
+GET /p/{}  #vista previa web de un enlace
+GET /u/{}  #vista previa web de un enlace
+GET /web/x{}/{}/{}  #vista previa web de un enlace
+GET /x{}/s/chat/view-once/{}/stream  #vídeo de una sola vista: lo reproduce la app con su permiso
+GET /g/s/chat/view-once/{}/stream  #vídeo de una sola vista: lo reproduce la app con su permiso
+* /g/s/acm/link-login*  #iniciar sesión en la web de ACM con la app (código en pantalla)
+#seguridad de la cuenta, pagos y Google: se hacen en la app, no desde un bot
+POST /g/s/auth/activate-email  #verificar el correo con un código
+POST /g/s/auth/update-email  #cambiar el correo con un código
+POST /g/s/auth/check-reset-password  #recuperar la contraseña con un código
+POST /g/s/auth/reset-password  #recuperar la contraseña con un código
+POST /g/s/account/delete-request/cancel  #recuperar una cuenta que se va a borrar
+POST /g/s/auth/connect  #vincular una cuenta de Google
+POST /g/s/auth/disconnect  #desvincular una cuenta de Google
+* /g/s/wallet/product/purchase  #comprar monedas con dinero real

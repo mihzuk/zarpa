@@ -839,3 +839,51 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		data = {"taggedBlogCategoryIdList": categoryIds, "timestamp": int(time() * 1000)}
 		return ((self.req.make_request("POST", f"/x{self.comId}/s/blog/{blogId}/blog-category", data)).json()).get("taggedBlogCategoryIdList") or []
+
+
+	def get_next_quiz(self, blogId: str) -> resp.Blog:
+		"""
+		Another quiz of the community to play after this one.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- blogId : ID of the quiz just played.
+		"""
+		return resp.Blog(((self.req.make_request("GET", f"/x{self.comId}/s/blog/{blogId}/quiz/next")).json()).get("blog") or {})
+
+	def get_blog_feed(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The latest posts of the community.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.Blog(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/feed/blog?start={start}&size={size}")).json()).get("blogList") or []]
+
+	def get_following_blogs(self, start: int = 0, size: int = 25) -> list[resp.Blog]:
+		"""
+		The latest posts of the members the account follows in the community.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return [resp.Blog(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/feed/blog-following?start={start}&size={size}")).json()).get("blogList") or []]
+
+	def vote_story_poll(self, sceneId: str, optionId: str) -> dict[str, Any]:
+		"""
+		Vote in the poll of a scene of a story.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- sceneId : ID of the scene.
+		- optionId : ID of the option.
+		"""
+		return (self.req.make_request("POST", f"/x{self.comId}/s/scene/{sceneId}/poll/option/{optionId}/vote")).json()

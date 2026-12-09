@@ -51,6 +51,17 @@ enseña al escribir la función.
 | `follow` / `unfollow` | Seguir o dejar de seguir a alguien (global). |
 | `link_telegram` / `unlink_telegram` | Vincular o desvincular una cuenta de Telegram (AltAmino). |
 | `reset_password_by_support` | Cambiar la contraseña con un código de soporte. |
+| `get_recent_visitors` | Las visitas nuevas del perfil, una fila por comunidad, y el total. |
+| `get_birthday` / `set_birthday` | El cumpleaños de la cuenta (privado). |
+| `follow_users` | Seguir a varias personas a la vez (hasta 50). |
+| `link_community` / `unlink_community` / `reorder_linked_communities` | Las comunidades que se muestran en el perfil global: añadir, quitar y ordenar. |
+| `get_card_color_options` | Los colores para la tarjeta del perfil. |
+| `get_marriage` / `get_marriage_proposals` / `propose_marriage` / `answer_marriage_proposal` / `divorce` | Matrimonio: ver el de alguien, las propuestas, proponer, aceptar, rechazar o cancelar y divorciarse. |
+| `search_music` / `get_youtube_music` / `set_music_clip` / `report_music` | La música del perfil: buscar canciones, usar un vídeo de YouTube, repetir solo un trozo y reportar la de alguien. |
+| `get_youtube_video` | Un vídeo de YouTube a través del servidor, para reproducirlo. |
+| `get_plus_features` / `get_plus_access` | Qué funciones son de Amino+ y cuáles puede usar la cuenta. |
+| `get_wallet_products` | Los paquetes de monedas a la venta. |
+| `account_exists` | Si hay una cuenta con ese correo. |
 
 ## Comunidades (Cliente)
 
@@ -93,6 +104,12 @@ enseña al escribir la función.
 | `get_from_id` | El enlace y los datos de un objeto a partir de su ID y tipo. |
 | `upload_media` | Subir una imagen o un audio (bytes o archivo); devuelve su enlace en `mediaValue`. |
 | `set_proxy` | Cambiar el proxy (ver [Proxys](proxys.md)). |
+| `get_popular_communities` / `get_emerging_communities` | Comunidades populares y nuevas que crecen (por idioma o categoría), sin las de la cuenta. |
+| `get_managed_communities` | Las comunidades donde la cuenta es líder o agente. |
+| `get_highlights` | Lo destacado de AltAmino: lo que elige el equipo y lo popular. |
+| `get_spotlight` / `get_discover_chats` / `get_global_stories` | La pantalla de descubrir: lo destacado, los chats de un módulo y las historias globales. |
+| `vote_announcement` / `unvote_announcement` | Dar o quitar me gusta a un anuncio de AltAmino. |
+| `activate_chat_bubble` / `deactivate_chat_bubble` / `generate_chat_bubble` | Encender o apagar una burbuja de chat propia, o crear una desde una plantilla. |
 
 ## Chats globales (Cliente)
 
@@ -106,6 +123,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_chat` / `get_chat_users` | Un chat y sus miembros. |
 | `join_chat` / `leave_chat` | Entrar o salir. |
 | `send_message` / `send_sticker` / `send_media` | Mandar texto, sticker o un archivo. |
+| `get_reaction_users` / `set_chat_tipping` / `claim_chat_host` / `ring_to_call` / `can_invite_to_chat` / `get_view_once_state` / `get_chat_category` | Lo mismo que en una comunidad (ver Chats), en los chats globales. |
 
 ## Chats (Comunidad)
 
@@ -144,6 +162,13 @@ Los chats fuera de las comunidades (los de la portada global).
 | `tip_chat` / `get_chat_tippers` | Dar monedas (donar, dar propina) a un chat (van al anfitrión, de 1 a 500) y quién se las ha dado. |
 | `get_chat_reputation` | La reputación ganada en las llamadas de un chat. |
 | `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
+| `get_reaction_users` | Quién reaccionó a un mensaje (o con una reacción concreta). |
+| `set_chat_tipping` | Permitir o no las propinas en un chat (anfitrión o coanfitrión). |
+| `claim_chat_host` | Quedarse con un chat cuyo anfitrión se fue. |
+| `ring_to_call` | Llamar a un miembro del chat a la llamada en curso. |
+| `can_invite_to_chat` | Si se puede invitar a alguien a un chat (sin bloqueos y con invitaciones abiertas). |
+| `get_view_once_state` | Si un mensaje de una sola vista se abrió o caducó. |
+| `get_chat_category` | Los chats públicos de una categoría de explorar. |
 
 ## Blogs (Comunidad)
 
@@ -187,6 +212,9 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Reacciones con emoji o sticker en un blog (la app aún no las muestra). |
 | `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Guardar blogs y wikis en los marcadores de la cuenta, quitarlos y listarlos. |
 | `set_blog_categories` | Elegir las categorías de un blog (el autor o el staff). |
+| `get_next_quiz` | Otro quiz de la comunidad para jugar después. |
+| `get_blog_feed` / `get_following_blogs` | Lo último publicado en la comunidad, o solo de quien sigues. |
+| `vote_story_poll` | Votar en la encuesta de una escena de una historia. |
 
 ## Usuarios (Comunidad)
 
@@ -316,6 +344,10 @@ will be implemented later»): zarpa ya los tiene listos para cuando AltAmino los
 | `move_catalog_wikis` / `remove_from_category` | Mover entradas del catálogo a otra categoría o sacarlas de una. |
 | `edit_shared_folder` / `delete_shared_folder` / `reorder_shared_folders` | Cambiar, borrar y ordenar las carpetas de la carpeta compartida. |
 | `grant_fan_club` / `revoke_fan_club` | Dar o quitar un club de fans a un miembro (solo líderes). |
+| `approve_join_request` / `reject_join_request` | Aceptar o rechazar una solicitud para unirse. |
+| `get_message_templates` | Textos listos para los mensajes del staff. |
+| `cancel_role_invite` | Retirar una invitación a líder, curador o agente sin responder. |
+| `reorder_store_stickers` / `remove_store_stickers` | Ordenar o quitar los paquetes de stickers de la tienda de la comunidad. |
 
 ## Gestión de la comunidad (Comunidad, ACM)
 
@@ -330,6 +362,13 @@ will be implemented later»): zarpa ya los tiene listos para cuando AltAmino los
 | `get_modules_schema` / `edit_modules` | Los módulos de la comunidad (blogs, chats, catálogo...) y encenderlos, apagarlos o ajustarlos. |
 | `edit_navigation` | El menú lateral y las pestañas de la portada. |
 | `add_page` / `remove_page` | Páginas propias para el menú (un enlace a un blog, un chat, una web...). |
+| `get_min_info` | La comunidad con solo sus datos básicos. |
+| `get_main_topics` / `set_main_topics` / `suggest_topics` | Las categorías principales de la comunidad y etiquetas sugeridas. |
+| `edit_settings` | Cambiar los ajustes como la app ACM: nombre, icono, descripción, tipo de entrada... |
+| `get_external_sources` / `get_external_source` / `add_external_source` / `remove_external_source` | Fuentes externas (YouTube, Reddit, RSS) cuyas novedades se publican en la comunidad. |
+| `remove_kindred_community` / `reorder_kindred_communities` | Quitar u ordenar las comunidades amigas (la elección de los líderes). |
+| `get_review_requests` / `request_review` / `get_listing_alert` | Pedir que la comunidad vuelva a salir en la lista, y ver las peticiones. |
+| `check_push` / `get_push_tasks` / `get_push_task` / `send_push` / `cancel_push` | Avisos push a los móviles de los miembros: comprobar, ver, mandar y cancelar. |
 
 ## Listas largas
 
