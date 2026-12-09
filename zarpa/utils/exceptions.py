@@ -82,6 +82,19 @@ class ConnectionFailed(LibraryError, ConnectionError):
 
 
 
+class InvalidResponse(LibraryError):
+	"""
+	AltAmino answered with something that is not JSON: almost always an HTML error page (502,
+	503, 504...) from its server while it is failing or restarting. It is temporary: try again
+	later. zarpa already retries a ``GET`` a couple of times before raising it.
+
+	- ``status`` : the HTTP status of the answer.
+	"""
+	def __init__(self, message: str | None = None, response: Any = None) -> None:
+		super().__init__(message, response)
+		self.status: int | None = response.status if response is not None else None
+
+
 class SocketNotStarted(LibraryError):
 	"""
 	Raised when the socket is not running, but an attempt is made to interact with it.

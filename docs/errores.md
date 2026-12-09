@@ -12,6 +12,8 @@ Todas las excepciones están en `zarpa.exceptions`. Hay dos familias:
   argumento de otro tipo...).
 - **`ConnectionFailed`**: no se pudo llegar a AltAmino (sin internet, el DNS no encuentra el
   servidor, la conexión segura falló o tardó demasiado). Ver [Sin conexión](#sin-conexión).
+- **`InvalidResponse`**: AltAmino contestó con una página HTML (502, 503...) en vez de JSON: su
+  servidor está fallando. Ver [Servidor caído y sesión caducada](#servidor-caído-y-sesión-caducada).
 
 ```python
 from zarpa import exceptions
@@ -83,6 +85,22 @@ client.req.limiter.enabled = False
 
 Un error dentro de un manejador no para el bot: zarpa lo registra y sigue. Para tratarlo tú,
 usa `@client.error_handler()` ([Eventos y comandos](eventos.md#errores)).
+
+## Servidor caído y sesión caducada
+
+Cuando el servidor de AltAmino falla o se reinicia, contesta con una página HTML (502, 503, 504) en
+vez de JSON. zarpa repite un `GET` hasta dos veces (tras 1 y 2 segundos) y, si sigue igual, lanza
+`InvalidResponse` con el estado HTTP en `error.status`. Un `POST` o un `DELETE` no se repiten, porque
+podrían hacerse dos veces. Es temporal: vuelve a intentarlo más tarde.
+
+La sesión de `login` dura un día. Si AltAmino dice que caducó (`InvalidSession`), zarpa vuelve a
+entrar con el mismo correo y contraseña, reconecta el websocket y repite la petición, una sola vez
+aunque caduquen muchas peticiones a la vez. Si no puede entrar, ves el `InvalidSession` original.
+Con `login_sid` no hay contraseña que usar, así que ahí no se renueva. Para desactivarlo:
+
+```python
+client = zarpa.AsyncClient(deviceId=device_id, renew_session=False)
+```
 
 ## Sin conexión
 

@@ -56,6 +56,18 @@ class Socket(MessageHandler, SocketActions):
 		self.ping_thread.start()
 
 
+	def reconnect(self) -> None:
+		"""
+		Close the socket and open it again (with the current session). Safe to call from anywhere.
+		"""
+		self.ws_disconnect()
+		for _ in range(50):
+			if self.socket is None:
+				break
+			sleep(0.1)
+		self.socket = None
+		self.ws_connect()
+
 	def ping_handler(self) -> None:
 		log.debug("[WS] Pinger started")
 		while self.socket_enable and self.socket:

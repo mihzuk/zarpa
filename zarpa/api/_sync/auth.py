@@ -6,7 +6,7 @@ from zarpa.api.base import SyncBaseClass
 from zarpa.utils.generators import Generator
 
 from zarpa import args, respObject
-from zarpa.utils import exceptions
+from zarpa.utils import exceptions, log
 
 
 class AuthModule(SyncBaseClass):
@@ -37,8 +37,24 @@ class AuthModule(SyncBaseClass):
 
 		self.set_sid(self.me.sid)
 		self.set_userId(self.me.auid)
+		#para volver a entrar solo cuando caduque la sesión (ver _renew_session)
+		self._login_data = (email, password, secret, clientType)
 		self.ws_connect()
 		return self.me
+
+	def _renew_session(self) -> bool:
+		"""
+		Log in again with the data of the last ``login`` and reconnect the socket with the new
+		session. zarpa calls it by itself when AltAmino says the session expired (it lasts a day),
+		and then repeats the request; turn it off with ``renew_session=False`` in the client.
+		"""
+		if self._login_data is None:
+			return False
+		email, password, secret, clientType = self._login_data
+		log.warning("[auth] the session expired: logging in again")
+		self.login(email, password, secret, clientType)
+		self.reconnect()
+		return True
 
 	def get_account_info(self) -> respObject.UserProfile:
 		"""
@@ -83,6 +99,7 @@ class AuthModule(SyncBaseClass):
 		})).json()
 		self.set_sid(None)
 		self.set_userId(None)
+		self._login_data = None
 		self.me = respObject.AuthData({})
 		self.ws_disconnect()
 		return respObject.BaseObject(result)

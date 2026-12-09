@@ -5,21 +5,31 @@ from httpx import Client
 
 from orjson import loads, dumps
 from re import compile
+from asyncio import Lock, sleep as asleep
+from threading import Lock as ThreadLock
+from time import sleep
 from typing import Any, Callable
 
 from zarpa.objects.args import ProxyConfig, ProxyPool, ProxyUsage, ProxyConnector, ProxyType
 from zarpa.utils import log
 from zarpa.utils.generators import Generator
 from zarpa.utils.constants import BASIC_HEADERS, api_url
+from zarpa.utils import exceptions
 from zarpa.utils.exceptions import checkAsyncException, checkException
 from zarpa.utils.limiter import RateLimiter
 from zarpa.utils.network import NETWORK_ERRORS, connection_failed
 from zarpa.utils.redact import redact_body, redact_headers, redact_url
 
-class ContentTypeError(Exception):
+class ContentTypeError(exceptions.InvalidResponse):
 	"""
-	ContentType found is not valid.
+	The answer is not JSON (see ``exceptions.InvalidResponse``, that it also is).
 	"""
+
+
+def _not_json(response: HTTPResponse | AsyncHTTPResponse, ctype: str) -> ContentTypeError:
+	return ContentTypeError(
+		f"AltAmino answered {ctype or 'something'} instead of JSON (HTTP {response.status}): "
+		"its server is failing, try again later", response)
 
 
 
@@ -108,9 +118,7 @@ class HTTPResponse:
 		if content_type:
 			ctype = self.headers.get("content-type", "").lower()
 			if not _is_expected_content_type(ctype, content_type):
-				raise ContentTypeError(
-						"Attempt to decode JSON with unexpected mimetype: %s" % ctype
-				)
+				raise _not_json(self, ctype)
 
 		stripped = self._body.strip()
 		if not stripped:
@@ -167,9 +175,7 @@ class AsyncHTTPResponse:
 		if content_type:
 			ctype = self.headers.get("content-type", "").lower()
 			if not _is_expected_content_type(ctype, content_type):
-				raise ContentTypeError(
-						"Attempt to decode JSON with unexpected mimetype: %s" % ctype
-				)
+				raise _not_json(self, ctype)
 
 		stripped = self._body.strip()
 		if not stripped:
@@ -179,6 +185,17 @@ class AsyncHTTPResponse:
 		return loads(stripped.decode(encoding))
 
 
+
+
+#un GET que recibe una de estas (el servidor de AltAmino falla o se reinicia) se repite unas veces
+RETRY_STATUS = frozenset({502, 503, 504})
+SERVER_RETRIES = 2
+#con estas no se renueva la sesión: son las que la crean o la cierran
+NO_RENEWAL = ("/g/s/auth/",)
+
+
+def _renewable(endpoint: str | None) -> bool:
+	return not (endpoint or "").startswith(NO_RENEWAL)
 
 
 GLOBAL_PREFIX = "/x0/s"
@@ -207,6 +224,11 @@ class Requester:
 		self.proxy: ProxyConfig | ProxyPool | None = proxy
 		#espera antes de pasarse de los límites de AltAmino (ver zarpa/utils/limiter.py)
 		self.limiter = RateLimiter()
+		#lo pone el cliente: vuelve a iniciar sesión cuando AltAmino dice que caducó (devuelve si pudo)
+		self.session_renewer: Callable[[], Any] | None = None
+		#un solo login aunque caduquen a la vez muchas peticiones
+		self._renewing = Lock()
+		self._renewing_sync = ThreadLock()
 
 
 	def build_headers(self, data: dict[str, Any] | str | bytes | None = None, headers: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -235,6 +257,46 @@ class Requester:
 		allowed_code: int | list[int] = 200,
 		headers: dict[str, Any] | None = None,
 		api: str | None = None,
+	) -> HTTPResponse:
+		allowed = [allowed_code] if isinstance(allowed_code, int) else allowed_code
+		retries = 0
+		renewed = False
+		while True:
+			sid = self.sid
+			response = self._send(method, endpoint, body, headers, api)
+			if response.status in allowed:
+				return response
+			if method == "GET" and response.status in RETRY_STATUS and retries < SERVER_RETRIES:
+				retries += 1
+				log.warning(f"[https] AltAmino answered {response.status}; retrying in {retries}s")
+				sleep(retries)
+				continue
+			try:
+				checkException(response)
+			except exceptions.InvalidSession:
+				if renewed or not _renewable(endpoint) or not self._renew(sid):
+					raise
+				renewed = True
+
+	def _renew(self, failed_sid: str | None) -> bool:
+		if self.session_renewer is None:
+			return False
+		with self._renewing_sync:
+			if self.sid != failed_sid:
+				return True
+			try:
+				return bool(self.session_renewer())
+			except Exception as error:
+				log.warning(f"[auth] could not renew the session: {error}")
+				return False
+
+	def _send(
+		self,
+		method: str,
+		endpoint: str | None,
+		body: dict[str, Any] | str | bytes | None,
+		headers: dict[str, Any] | None,
+		api: str | None,
 	) -> HTTPResponse:
 		if endpoint: endpoint = global_scope(endpoint)
 		if api is None: self.limiter.wait(method, endpoint or "")
@@ -268,10 +330,6 @@ class Requester:
 				f"Headers: {redact_headers(req_headers)}\n"
 				f"Proxy: {redact_url(_proxy.url if _proxy else None)}"
 			)
-			if isinstance(allowed_code, int):
-				allowed_code = [allowed_code]
-			if resp.status_code not in allowed_code:
-				checkException(response)
 			return response
 
 
@@ -287,7 +345,47 @@ class Requester:
 		headers: dict[str, Any] | None = None,
 		api: str | None = None,
 	) -> AsyncHTTPResponse:
+		allowed = [allowed_code] if isinstance(allowed_code, int) else allowed_code
+		retries = 0
+		renewed = False
+		while True:
+			sid = self.sid
+			response = await self._send_async(method, endpoint, body, headers, api)
+			if response.status in allowed:
+				return response
+			if method == "GET" and response.status in RETRY_STATUS and retries < SERVER_RETRIES:
+				retries += 1
+				log.warning(f"[https] AltAmino answered {response.status}; retrying in {retries}s")
+				await asleep(retries)
+				continue
+			try:
+				await checkAsyncException(response)
+			except exceptions.InvalidSession:
+				if renewed or not _renewable(endpoint) or not await self._renew_async(sid):
+					raise
+				renewed = True
 
+	async def _renew_async(self, failed_sid: str | None) -> bool:
+		if self.session_renewer is None:
+			return False
+		async with self._renewing:
+			#otra petición ya la renovó mientras esta esperaba
+			if self.sid != failed_sid:
+				return True
+			try:
+				return bool(await self.session_renewer())
+			except Exception as error:
+				log.warning(f"[auth] could not renew the session: {error}")
+				return False
+
+	async def _send_async(
+		self,
+		method: str,
+		endpoint: str | None,
+		body: dict[str, Any] | bytes | None,
+		headers: dict[str, Any] | None,
+		api: str | None,
+	) -> AsyncHTTPResponse:
 		if endpoint: endpoint = global_scope(endpoint)
 		if api is None: await self.limiter.wait_async(method, endpoint or "")
 		if isinstance(body, dict):
@@ -327,10 +425,6 @@ class Requester:
 						f"Headers: {redact_headers(req_headers)}\n"
 						f"Proxy: {redact_url(_proxy.url if _proxy else None)}"
 					)
-					if isinstance(allowed_code, int):
-						allowed_code = [allowed_code]
-					if response.status not in allowed_code:
-						await checkAsyncException(response)
 					return response
 		except NETWORK_ERRORS as e:
 			raise connection_failed(e, url) from e
