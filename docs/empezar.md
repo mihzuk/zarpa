@@ -15,7 +15,7 @@ está en [PyPI](https://pypi.org/project/zarpa/)) para que una actualización no
 
 <!-- x-release-please-start-version -->
 ```bash
-pip install "zarpa==0.15.1"
+pip install "zarpa==0.16.0"
 ```
 <!-- x-release-please-end -->
 
