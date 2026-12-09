@@ -151,6 +151,26 @@ También en la web, con buscador y la referencia de todas las funciones: **[mihz
 | 📚 [Funciones](https://github.com/mihzuk/zarpa/blob/main/docs/funciones.md) | Todo lo que se puede pedir a AltAmino, por temas. |
 | 🩺 [Errores](https://github.com/mihzuk/zarpa/blob/main/docs/errores.md) · [Proxys](https://github.com/mihzuk/zarpa/blob/main/docs/proxys.md) · [Registro](https://github.com/mihzuk/zarpa/blob/main/docs/registro.md) | Qué falla y cómo verlo. |
 
+## También para Anarchy
+
+[Anarchy](https://anarchyapps.org) es otra app de comunidades con una API oficial para bots. zarpa
+la trae aparte, en `zarpa.anarchy`: mensajes con botones, fotos y embeds, comandos, el perfil del
+bot, las salas en vivo y el webhook firmado. Sin servidor: el bot consulta sus eventos.
+
+```python
+from zarpa.anarchy import AnarchyBot
+
+bot = AnarchyBot(os.environ["ANARCHY_BOT_TOKEN"])
+
+@bot.command("ping")
+async def ping(event):
+    await bot.send(event.thread_id, "pong", reply_to=event.message_id)
+
+asyncio.run(bot.run())
+```
+
+La guía está en [Bots de Anarchy](https://github.com/mihzuk/zarpa/blob/main/docs/anarchy.md).
+
 ## Viene de altamino.py
 
 zarpa nace del fork de [altamino.py](https://github.com/altamino/altamino.py) de **alx0rr**, que
@@ -174,4 +194,4 @@ en local, cómo escribir los commits y cómo pasar las pruebas.
 [MIT](https://github.com/mihzuk/zarpa/blob/main/LICENSE). zarpa se basa en altamino.py de
 **alx0rr** (MIT, 2025): su aviso de copyright se conserva en la licencia.
 
-<p align="center"><sub>zarpa no es un proyecto oficial de AltAmino.</sub></p>
+<p align="center"><sub>zarpa no es un proyecto oficial de AltAmino ni de Anarchy.</sub></p>

@@ -46,6 +46,13 @@ En la carpeta [`ejemplos/`](../ejemplos) hay bots completos, listos para copiar:
 | [`encuesta.py`](../ejemplos/encuesta.py) | `!encuesta Pregunta \| a \| b` publica una encuesta. |
 | [`musica.py`](../ejemplos/musica.py) | Música de YouTube en la sala de proyección de un chat. |
 
+## 🟣 También para Anarchy
+
+[Anarchy](https://anarchyapps.org) es otra app de comunidades con una API oficial para bots. zarpa
+la trae aparte, en `zarpa.anarchy`: mensajes con botones, fotos, embeds, el perfil del bot y las
+salas en vivo. Todo lo de arriba es de AltAmino; lo de Anarchy está en
+[Bots de Anarchy](anarchy.md).
+
 ## 🤝 Buenas costumbres
 
 > [!WARNING]

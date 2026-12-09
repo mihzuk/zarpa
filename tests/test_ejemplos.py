@@ -12,7 +12,7 @@ EJEMPLOS = Path(__file__).resolve().parent.parent / "ejemplos"
 def cargar(nombre):
     especificacion = importlib.util.spec_from_file_location(f"ejemplo_{nombre}", EJEMPLOS / f"{nombre}.py")
     modulo = importlib.util.module_from_spec(especificacion)
-    with mock.patch.dict(os.environ, {"ZARPA_DEVICE_ID": "19" + "0" * 80}):
+    with mock.patch.dict(os.environ, {"ZARPA_DEVICE_ID": "19" + "0" * 80, "ANARCHY_BOT_TOKEN": "anb_prueba"}):
         especificacion.loader.exec_module(modulo)
     return modulo
 
@@ -32,6 +32,12 @@ class PruebasEjemplos(unittest.TestCase):
         self.assertEqual(moderacion.motivo("mirad www.ejemplo.com"), "enlaces sin permiso")
         self.assertIsNone(moderacion.motivo("hola a todos"))
         self.assertIsNone(moderacion.motivo("antispam"))  #palabras enteras
+
+    def test_anarchy(self):
+        votacion = cargar("anarchy_votacion")
+        self.assertEqual(set(votacion.bot._commands), {"ping", "votar", "cerrar"})
+        self.assertTrue(votacion.bot._commands["cerrar"].staff_only)
+        self.assertEqual(set(votacion.bot._handlers), {"interaction", "thread.added"})
 
 
 

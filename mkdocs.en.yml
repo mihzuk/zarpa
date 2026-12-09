@@ -6,7 +6,7 @@ site_description: The Python library for building AltAmino bots.
 docs_dir: docs/en
 site_dir: site/en
 edit_uri: edit/main/docs/en/
-copyright: MIT · zarpa is not an official AltAmino project.
+copyright: MIT · zarpa is not an official AltAmino or Anarchy project.
 
 theme:
   language: en
@@ -48,3 +48,6 @@ nav:
       - Objects: referencia/objetos.md
       - Arguments: referencia/argumentos.md
       - Exceptions: referencia/excepciones.md
+  - Anarchy:
+      - Anarchy bots: anarchy.md
+      - Anarchy reference: referencia/anarchy.md

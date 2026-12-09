@@ -9,7 +9,7 @@ site_url: https://mihzuk.github.io/zarpa/
 repo_url: https://github.com/mihzuk/zarpa
 repo_name: mihzuk/zarpa
 edit_uri: edit/main/docs/
-copyright: MIT · zarpa no es un proyecto oficial de AltAmino.
+copyright: MIT · zarpa no es un proyecto oficial de AltAmino ni de Anarchy.
 strict: true
 #la versión en inglés va aparte (mkdocs.en.yml)
 exclude_docs: |
@@ -92,6 +92,10 @@ nav:
       - Objetos: referencia/objetos.md
       - Argumentos: referencia/argumentos.md
       - Excepciones: referencia/excepciones.md
+  #la otra plataforma: zarpa.anarchy (el selector de plataforma de la cabecera la separa de AltAmino)
+  - Anarchy:
+      - Bots de Anarchy: anarchy.md
+      - Referencia de Anarchy: referencia/anarchy.md
 
 plugins:
   - search:
