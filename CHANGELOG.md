@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.16.0](https://github.com/mihzuk/zarpa/compare/v0.15.1...v0.16.0) (2026-12-09)
+
+
+### Novedades
+
+* renovar la sesión caducada y repetir los GET con el servidor caído ([1a91869](https://github.com/mihzuk/zarpa/commit/1a918693b3db7808a28c3a33fd15f5e2e1781c4e))
+* renovar la sesión caducada y repetir los GET con el servidor caído ([2d554d8](https://github.com/mihzuk/zarpa/commit/2d554d884dea69b95b7fa9491d74baa9bf5d2978))
+* reutilizar la conexión HTTP y cerrar el cliente con close() ([6b5ff4b](https://github.com/mihzuk/zarpa/commit/6b5ff4b484194dd7b1760973a1b8407bc2d4febc))
+* reutilizar la conexión HTTP y cerrar el cliente con close() ([48adbb0](https://github.com/mihzuk/zarpa/commit/48adbb0c2cef045e93746de7e588dae6089e53f4))
+
+
+### Arreglos
+
+* ocultar el índice bajo su encabezado ([0a3f8a1](https://github.com/mihzuk/zarpa/commit/0a3f8a1184585fd17fb5e080fec37d48e7038100))
+* ocultar el índice bajo su encabezado ([966486b](https://github.com/mihzuk/zarpa/commit/966486be7d1cc904cf8ea5b6a21ea2e98401d7f7))
+* versiona recursos de la web de zarpa ([aa8c992](https://github.com/mihzuk/zarpa/commit/aa8c99297012c0cc33368409bffcd29c560e7474))
+
 ## [0.15.1](https://github.com/mihzuk/zarpa/compare/v0.15.0...v0.15.1) (2026-12-04)
 
 
