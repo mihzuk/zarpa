@@ -78,7 +78,7 @@ enseña al escribir la función.
 | `get_reminders` | Lo pendiente en cada comunidad: chats sin leer, notificaciones, si ya hizo check-in. |
 | `get_store_items` | Lo que vende la tienda de AltAmino (marcos y burbujas). |
 | `resolve_link` | A qué apunta un enlace de AltAmino (blog, chat, perfil...). |
-| `identify_community` | La comunidad de un enlace /c/... o de su Amino ID, y si la cuenta ya está dentro. |
+| `identify_community` | La comunidad de un enlace /c/..., de su Amino ID o de una invitación (/invite/... o su código, con su `invitationId`), y si la cuenta ya está dentro o pidió entrar. |
 | `report_global` | Reportar algo del espacio global al equipo de AltAmino. |
 | `delete_global_notification` / `clear_global_notifications` | Borrar una notificación global o todas. |
 | `add_global_bookmark` / `remove_global_bookmark` / `get_global_bookmarks` | Los marcadores globales de la cuenta. |
@@ -101,6 +101,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | Función | Qué hace |
 |---|---|
 | `get_my_chats` | Los chats de la cuenta. |
+| `get_recent_chats` | Los chats de la cuenta en todas las comunidades a la vez (también a los que la invitaron). |
+| `get_chat_invitations` | Los chats a los que invitaron a la cuenta y aún no ha entrado, de todas las comunidades. |
 | `get_chat` / `get_chat_users` | Un chat y sus miembros. |
 | `join_chat` / `leave_chat` | Entrar o salir. |
 | `send_message` / `send_sticker` / `send_media` | Mandar texto, sticker o un archivo. |
@@ -122,6 +124,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_featured_live_chats` | Los chats que el staff destacó en la barra de arriba de la comunidad. |
 | `get_reactions` / `add_reaction` / `remove_reaction` | Ver, poner (o cambiar, con `replace=True`) y quitar reacciones con emoji o sticker. La app aún no las muestra, pero existen. |
 | `get_my_chats` / `get_chat` / `get_chat_users` | Los chats de la cuenta, uno concreto y sus miembros. |
+| `get_chat_invitations` | Los chats de la comunidad a los que invitaron a la cuenta y aún no ha entrado. Se aceptan con `join_chat` y se rechazan con `leave_chat`. |
 | `get_public_chats` | Los chats públicos de la comunidad, también en los que no estás. |
 | `search_my_chats` / `search_public_chats` | Buscar por título entre tus chats o entre los públicos de la comunidad. |
 | `get_active_public_chats` | Los chats públicos donde se está hablando ahora. |

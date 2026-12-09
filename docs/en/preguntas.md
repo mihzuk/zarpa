@@ -106,6 +106,34 @@ await client.request_join_community(com_id, "Hi! I'd like to join")
 
 To leave it, `leave_community(com_id)`.
 
+### Can I invite an account to a community?
+
+Not like in the original app: AltAmino doesn't send community invitations as notifications. What exists are invitation links: someone from the staff creates one and the account joins with its code.
+
+```python
+invitation = await sub.create_invite_link()               #community staff
+await client.join_community(com_id, invitationId=invitation["invitationId"])
+#or with the invitation link (or its code)
+info = await client.identify_community("https://altamino.top/invite/...")
+await client.join_community(info["community"]["ndcId"], invitationId=info["invitationId"])
+```
+
+### How do I accept chat invitations?
+
+Right away, with the `on_chat_invite` event (it says who invited), or by looking at the pending ones (in case the account was offline):
+
+```python
+@client.event(wsEvent.on_chat_invite)
+async def invited(event):
+    if event.payload.uid == OWNER:
+        await event.sub_client.join_chat(event.payload.chatId)
+
+for chat in await client.get_chat_invitations():      #every community
+    await client.get_community_client(chat.comId).join_chat(chat.chatId)
+```
+
+To turn one down, `leave_chat(chat.chatId)`. The list doesn't say who invited (only the event does); `chat.author` is the host of the chat.
+
 ### How do I do the daily check-in?
 
 ```python
