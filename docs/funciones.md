@@ -33,6 +33,7 @@ enseña al escribir la función.
 | `login` | Inicia sesión con correo y contraseña (o `secret`) y conecta el websocket. |
 | `login_sid` | Inicia sesión con un SID que ya tengas y el ID de su cuenta. |
 | `logout` | Cierra la sesión. |
+| `close` | Cierra el websocket y la conexión HTTP; llámala al apagar el bot. |
 | `get_account_info` | Los datos de la cuenta. |
 | `get_wallet_info` | Las monedas de la cuenta (el monedero es global). |
 | `get_coin_history` | Los movimientos de monedas de la cuenta. |

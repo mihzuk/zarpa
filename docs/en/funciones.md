@@ -33,6 +33,7 @@ you type the function. They're also in the [Reference](https://mihzuk.github.io/
 | `login` | Logs in with email and password (or `secret`) and connects the websocket. |
 | `login_sid` | Logs in with a SID you already have and its account's ID. |
 | `logout` | Logs out. |
+| `close` | Closes the websocket and the HTTP connection; call it when the bot stops. |
 | `get_account_info` | The account's data. |
 | `get_wallet_info` | The account's coins (the wallet is global). |
 | `get_coin_history` | The account's coin transactions. |

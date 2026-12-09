@@ -128,6 +128,49 @@ class PruebasPeticiones(unittest.IsolatedAsyncioTestCase):
             req.limiter.wait_async.assert_awaited_once_with("POST", "/x302/s/chat/thread/c1/message")
 
 
+class PruebasConexionCompartida(unittest.IsolatedAsyncioTestCase):
+    async def test_asincrona_reutiliza_la_sesion_y_close_la_cierra(self):
+        async with ServidorLocal() as servidor:
+            req = nuevo()
+            await req.make_async_request("GET", "/a", api=servidor.url)
+            sesion = req._session
+            await req.make_async_request("GET", "/b", api=servidor.url)
+            self.assertIs(req._session, sesion)
+            await req.close_async()
+            self.assertTrue(sesion.closed)
+            self.assertIsNone(req._session)
+            #tras cerrarla, la siguiente abre otra
+            await req.make_async_request("GET", "/c", api=servidor.url)
+            self.assertIsNot(req._session, sesion)
+            await req.close_async()
+            await req.close_async()
+
+    async def test_sincrona_reutiliza_el_cliente_y_close_lo_cierra(self):
+        async with ServidorLocal() as servidor:
+            def pedir():
+                req = nuevo()
+                req.make_request("GET", "/a", api=servidor.url)
+                cliente = req._client
+                req.make_request("GET", "/b", api=servidor.url)
+                self.assertIs(req._client, cliente)
+                req.close()
+                self.assertTrue(cliente.is_closed)
+                req.close()
+            await asyncio.to_thread(pedir)
+
+    async def test_los_clientes_cierran_websocket_y_http(self):
+        from zarpa.clients._async.client import Client
+        from zarpa.clients.client import Client as ClienteSincrono
+        cliente = Client(deviceId="19" + "0" * 80, socket_enable=False)
+        cliente.req.close_async = mock.AsyncMock()
+        await cliente.close()
+        cliente.req.close_async.assert_awaited_once()
+        sincrono = ClienteSincrono(deviceId="19" + "0" * 80, socket_enable=False)
+        sincrono.req.close = mock.Mock()
+        sincrono.close()
+        sincrono.req.close.assert_called_once()
+
+
 class PruebasProxy(unittest.TestCase):
     def test_elegir_proxy(self):
         uno = ProxyConfig.from_url("http://127.0.0.1:8080")
