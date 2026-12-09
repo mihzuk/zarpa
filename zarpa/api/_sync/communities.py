@@ -531,3 +531,173 @@ class GlobalCommunitiesModule(SyncBaseClass):
 		- collectionId : ID of the collection.
 		"""
 		return resp.StickerCollection(((self.req.make_request("GET", f"/g/s/sticker-collection/{collectionId}?includeStickers=true")).json()).get("stickerCollection") or {})
+
+
+	#descubrir
+
+	def get_popular_communities(self, language: str | None = None, categoryId: int | None = None, start: int = 0, size: int = 25) -> list[Community]:
+		"""
+		The popular communities the account has not joined.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- language : Language of the communities ("es", "en"...); the account's if not given.
+		- categoryId : Only the communities of a category.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return self._discover("popular", language, categoryId, start, size)
+
+	def get_emerging_communities(self, language: str | None = None, categoryId: int | None = None, start: int = 0, size: int = 25) -> list[Community]:
+		"""
+		The new communities that are growing, the account has not joined.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- language : Language of the communities ("es", "en"...); the account's if not given.
+		- categoryId : Only the communities of a category.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return self._discover("emerging", language, categoryId, start, size)
+
+	def _discover(self, mode: str, language: str | None, categoryId: int | None, start: int, size: int) -> list[Community]:
+		url = f"/g/s/community/{mode}?start={start}&size={size}"
+		if language: url += f"&language={language}"
+		if categoryId is not None: url += f"&categoryId={categoryId}"
+		return [Community(x) for x in ((self.req.make_request("GET", url)).json()).get("communityList") or []]
+
+	def get_managed_communities(self, query: str = "", start: int = 0, size: int = 25) -> dict[str, Any]:
+		"""
+		The communities where the account is leader or agent: ``communityList``,
+		``communityCount`` and ``userInfoInCommunities``.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- query : Only the communities whose name has this.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/community/managed?start={start}&size={size}"
+		if query: url += f"&q={quote(query)}"
+		return (self.req.make_request("GET", url)).json()
+
+	def get_highlights(self, start: int = 0, size: int = 20) -> dict[str, Any]:
+		"""
+		The highlights of AltAmino: the team's picks first, then the popular ones
+		(``highlightList``, each with ``type`` blog, chat or community, and ``hasMore``).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (self.req.make_request("GET", f"/g/s/highlights?start={start}&size={size}")).json()
+
+	def get_spotlight(self, moduleId: str = "", language: str | None = None, start: int = 0, size: int = 15) -> dict[str, Any]:
+		"""
+		The spotlight of the discover screen of the app.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- moduleId : The module of the screen.
+		- language : Language; the account's if not given.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/topic/0/feed/spotlight?moduleId={quote(moduleId)}&start={start}&size={size}"
+		if language: url += f"&language={language}"
+		return (self.req.make_request("GET", url)).json()
+
+	def get_discover_chats(self, moduleId: str, language: str | None = None, start: int = 0, size: int = 20) -> dict[str, Any]:
+		"""
+		The public chats of a module of the discover screen of the app.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- moduleId : The module of the screen.
+		- language : Language; the account's if not given.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		url = f"/g/s/topic/0/feed/chat?moduleId={quote(moduleId)}&start={start}&size={size}"
+		if language: url += f"&language={language}"
+		return (self.req.make_request("GET", url)).json()
+
+	def get_global_stories(self, start: int = 0, size: int = 15) -> dict[str, Any]:
+		"""
+		The stories published to the global side, newest first (``itemList``, ``blogList``...).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return (self.req.make_request("GET", f"/g/s/topic/0/feed/story?start={start}&size={size}")).json()
+
+	#anuncios y burbujas
+
+	def vote_announcement(self, announcementId: str, value: int = 4) -> dict[str, Any]:
+		"""
+		Like an announcement of AltAmino.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- announcementId : ID of the announcement.
+		- value : The reaction, 4 a like (the same values as a post).
+		"""
+		return (self.req.make_request("POST", f"/g/s/announcement/{announcementId}/vote", {"value": value})).json()
+
+	def unvote_announcement(self, announcementId: str) -> dict[str, Any]:
+		"""
+		Remove the like of an announcement of AltAmino.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- announcementId : ID of the announcement.
+		"""
+		return (self.req.make_request("DELETE", f"/g/s/announcement/{announcementId}/vote")).json()
+
+	def activate_chat_bubble(self, bubbleId: str) -> dict[str, Any]:
+		"""
+		Turn on one of the account's chat bubbles (it can then be used in chats).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- bubbleId : ID of the bubble.
+		"""
+		return (self.req.make_request("POST", f"/g/s/chat/chat-bubble/{bubbleId}/activate")).json()
+
+	def deactivate_chat_bubble(self, bubbleId: str) -> dict[str, Any]:
+		"""
+		Turn off one of the account's chat bubbles.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- bubbleId : ID of the bubble.
+		"""
+		return (self.req.make_request("POST", f"/g/s/chat/chat-bubble/{bubbleId}/deactivate")).json()
+
+	def generate_chat_bubble(self, templateId: str, content: bytes) -> resp.ChatBubble:
+		"""
+		Make a chat bubble of the account's own from a template.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- templateId : ID of the template (``get_global_chat_bubble_templates``).
+		- content : The bubble as a zip: config.json and its images.
+		"""
+		data = (self.req.make_request("POST", f"/g/s/chat/chat-bubble/templates/{templateId}/generate", content, headers={"Content-Type": "application/octet-stream"})).json()
+		return resp.ChatBubble(data.get("chatBubble") or {})

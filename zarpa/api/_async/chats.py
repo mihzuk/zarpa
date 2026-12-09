@@ -6,6 +6,8 @@ from base64 import b64encode
 
 from typing import Any, BinaryIO
 from mimetypes import guess_type
+from urllib.parse import quote
+from zarpa.utils import exceptions
 
 
 class GlobalChatsModule(AsyncBaseClass):
@@ -147,3 +149,98 @@ class GlobalChatsModule(AsyncBaseClass):
 		return resp.Message(await (await self.req.make_async_request("POST",  f"/g/s/chat/thread/{chatId}/message", data)).json())
 
 
+	#lo nuevo de los chats: reacciones, propinas, anfitrión, llamadas
+
+	async def get_reaction_users(self, chatId: str, messageId: str, key: str | None = None, start: int = 0, size: int = 30) -> dict[str, Any]:
+		"""
+		Who reacted to a message: ``userProfileList`` and ``hasMore``.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- chatId : ID of the chat.
+		- messageId : ID of the message.
+		- key : Only who used this reaction.
+		- start : Where to start the list.
+		- size : Size of the list, at most 50.
+		"""
+		url = f"/g/s/chat/thread/{chatId}/message/{messageId}/reaction-users?start={start}&size={size}"
+		if key: url += f"&key={quote(key)}"
+		return await (await self.req.make_async_request("GET", url)).json()
+
+	async def set_chat_tipping(self, chatId: str, enabled: bool = True) -> resp.Chat:
+		"""
+		Allow or forbid coin tips in a chat (host or co-host).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- chatId : ID of the chat.
+		- enabled : True to allow them.
+		"""
+		mode = "enable" if enabled else "disable"
+		return resp.Chat((await (await self.req.make_async_request("POST", f"/g/s/chat/thread/{chatId}/tipping-perm-status/{mode}")).json()).get("thread") or {})
+
+	async def claim_chat_host(self, chatId: str) -> resp.Chat:
+		"""
+		Become the host of a chat whose host is gone (a co-host first, else the oldest member).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- chatId : ID of the chat.
+		"""
+		return resp.Chat((await (await self.req.make_async_request("POST", f"/g/s/chat/thread/{chatId}/transfer-organizer/apply")).json()).get("thread") or {})
+
+	async def ring_to_call(self, chatId: str, userId: str) -> dict[str, Any]:
+		"""
+		Call a member of the chat into the call going on.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- chatId : ID of the chat.
+		- userId : ID of the member.
+		"""
+		return await (await self.req.make_async_request("POST", f"/g/s/chat/thread/{chatId}/member/{userId}/invite-av-chat")).json()
+
+	async def can_invite_to_chat(self, userId: str) -> bool:
+		"""
+		Whether someone can be invited to a chat (no blocks and invitations open).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- userId : ID of the user.
+		"""
+		try:
+			await self.req.make_async_request("GET", f"/g/s/user-profile/{self.userId}/chat-invite-check/{userId}")
+		except (exceptions.ActionNotAllowed, exceptions.AccountDoesntExist):
+			return False
+		return True
+
+	async def get_view_once_state(self, viewOnceId: str) -> dict[str, Any]:
+		"""
+		The state of a view-once message: ``opened``, ``expired``, ``video``, ``viewCount``
+		(to its sender)...
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- viewOnceId : ID of the view-once message.
+		"""
+		return await (await self.req.make_async_request("GET", f"/g/s/chat/view-once/{viewOnceId}")).json()
+
+	async def get_chat_category(self, categoryId: str, language: str = "en", start: int = 0, size: int = 20) -> dict[str, Any]:
+		"""
+		The public chats of a category of the explore screen.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- categoryId : ID of the category.
+		- language : Language of the chats.
+		- start : Where to start the list.
+		- size : Size of the list.
+		"""
+		return await (await self.req.make_async_request("GET", f"/g/s/chat/thread/explore/categories/{categoryId}?language={language}&start={start}&size={size}")).json()

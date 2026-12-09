@@ -748,3 +748,69 @@ class CommunityAdminModule(AsyncBaseClass):
 		- userId : ID of the User.
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/influencer/{userId}")).json()
+
+
+	async def approve_join_request(self, requestId: str, comId: str | int | None = None) -> dict[str, Any]:
+		"""
+		Accept a request to join the community (``get_join_requests``).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- requestId : ``requestId`` of the request.
+		"""
+		return (await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/community/membership-request/{requestId}/approve")).json()).get("communityMembershipRequest") or {}
+
+	async def reject_join_request(self, requestId: str, comId: str | int | None = None) -> dict[str, Any]:
+		"""
+		Reject a request to join the community.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- requestId : ``requestId`` of the request.
+		"""
+		return (await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/community/membership-request/{requestId}/reject")).json()).get("communityMembershipRequest") or {}
+
+	async def get_message_templates(self, comId: str | int | None = None) -> list[dict[str, Any]]:
+		"""
+		Ready texts for the messages of the staff (``title``, ``content``).
+
+		Not tested live: new route of the server, checked against its source.
+		"""
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/admin/message-template")).json()).get("messageTemplateList") or []
+
+	async def cancel_role_invite(self, noticeId: str, comId: str | int | None = None) -> dict[str, Any]:
+		"""
+		Take back an invitation to be leader, curator or agent that was not answered yet.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- noticeId : ID of the notice of the invitation.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/notice/{noticeId}")).json()
+
+	async def reorder_store_stickers(self, sectionId: str, collectionIds: list[str], comId: str | int | None = None) -> dict[str, Any]:
+		"""
+		The order of the sticker packs shared in the community store.
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- sectionId : ID of the section of the store.
+		- collectionIds : IDs of the packs, in the new order.
+		"""
+		return await (await self.req.make_async_request("POST", f"/x{comId or self.comId}/s/store/sections/{sectionId}/items/reorder", {"objectIdList": collectionIds})).json()
+
+	async def remove_store_stickers(self, sectionId: str, collectionId: str, comId: str | int | None = None) -> dict[str, Any]:
+		"""
+		Take a sticker pack out of the community store (its owner keeps it).
+
+		Not tested live: new route of the server, checked against its source.
+
+		**Parameters**
+		- sectionId : ID of the section of the store.
+		- collectionId : ID of the pack.
+		"""
+		return await (await self.req.make_async_request("DELETE", f"/x{comId or self.comId}/s/store/sections/{sectionId}/items/target-object/{collectionId}")).json()
