@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.17.0](https://github.com/mihzuk/zarpa/compare/v0.16.0...v0.17.0) (2026-12-09)
+
+
+### Novedades
+
+* invitaciones a chats y enlaces de invitación a comunidades ([dd54dc4](https://github.com/mihzuk/zarpa/commit/dd54dc4f30a21cf238c73d383fd81e9cd6afaa04))
+* invitaciones a chats y enlaces de invitación a comunidades ([35e03d3](https://github.com/mihzuk/zarpa/commit/35e03d3302af3d43b958fe58a3e05f62b2f2924d))
+* rutas nuevas del servidor: matrimonio, música del perfil, descubrir, avisos push, fuentes externas y más ([13c68d0](https://github.com/mihzuk/zarpa/commit/13c68d081e6e1d4a346295858ae2d8e7e7a2dd3b))
+* rutas nuevas del servidor: matrimonio, música del perfil, descubrir, avisos push, fuentes externas y más ([df41dbf](https://github.com/mihzuk/zarpa/commit/df41dbf2c27bd7427ea314ed91f2cbb33d4e5d48))
+
 ## [0.16.0](https://github.com/mihzuk/zarpa/compare/v0.15.1...v0.16.0) (2026-12-09)
 
 
