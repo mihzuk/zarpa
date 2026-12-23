@@ -111,15 +111,19 @@ class GlobalChatsModule(SyncBaseClass):
 	
 
 
-	def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list[Any] | None = None) -> resp.Message:
+	def send_message(self, chatId: str, message: str, replyId: str | None = None, mentionUserIds: list[Any] | None = None,
+	                       extensions: dict[str, Any] | None = None, diceLanguage: str | None = None) -> resp.Message:
 		"""
-		Send a text message to a chat; ``mentionUserIds`` mentions members and ``replyId`` answers a message.
+		Send a text message to a chat; ``mentionUserIds`` mentions members, ``replyId`` answers a
+		message, ``extensions`` adds AltAmino message extensions and ``diceLanguage`` picks the
+		language (``"es"``, ``"en"``, ``"pt"`` or ``"fr"``) for server dice commands like
+		``/dado`` or ``/coin``.
 
 		Not tested live: the bot account used for the live tests has no global chats; it is the same request as in a community.
 		"""
 		message = message.replace("<@", "‎‏").replace("@>", "‬‭")
 
-		data = {
+		data: dict[str, Any] = {
 		"type": args.MessageTypes.Text,
 		"content": message,
 		"attachedObject": None,
@@ -127,9 +131,12 @@ class GlobalChatsModule(SyncBaseClass):
 		}
 
 		if replyId:data["replyMessageId"] = replyId
-		if mentionUserIds:
-			mentions = [{"uid": mention_uid} for mention_uid in mentionUserIds]
-			data["extensions"] = {"mentionedArray": mentions}
+		if diceLanguage:data["altaminoDiceLanguage"] = diceLanguage
+		if mentionUserIds or extensions:
+			ext = dict(extensions or {})
+			if mentionUserIds:
+				ext["mentionedArray"] = [{"uid": mention_uid} for mention_uid in mentionUserIds]
+			data["extensions"] = ext
 
 		return resp.Message((self.req.make_request("POST",  f"/g/s/chat/thread/{chatId}/message", data)).json())
 
@@ -280,3 +287,40 @@ class GlobalChatsModule(SyncBaseClass):
 		- size : Size of the list.
 		"""
 		return (self.req.make_request("GET", f"/g/s/chat/thread/explore/categories/{categoryId}?language={language}&start={start}&size={size}")).json()
+
+	def thank_chat_tipper(self, chatId: str, userId: str) -> dict[str, Any]:
+		"""
+		Thank someone who gave coins to a global chat (host only; marks ``lastThankedTime``).
+
+		Not tested live: dynamic route of the server, checked against its source.
+
+		**Parameters**
+		- chatId : ID of the chat.
+		- userId : ID of the user who tipped.
+		"""
+		return (self.req.make_request("POST", f"/g/s/chat/thread/{chatId}/tipping/tipped-users/{userId}/thank")).json()
+
+	def roll_dice(self, chatId: str, sides: int = 6, language: str | None = None) -> resp.Message:
+		"""
+		Ask the AltAmino server to roll a die in a global chat (``/d{sides}``, 1 to 1,000,000,000).
+
+		Not tested live: server-generated dice command, checked against its source.
+
+		**Parameters**
+		- chatId : ID of the chat.
+		- sides : Number of sides (default 6).
+		- language : ``"es"``, ``"en"``, ``"pt"`` or ``"fr"`` (optional).
+		"""
+		return self.send_message(chatId, f"/d{sides}", diceLanguage=language)
+
+	def flip_coin(self, chatId: str, language: str | None = None) -> resp.Message:
+		"""
+		Ask the AltAmino server to flip a coin in a global chat (``/coin``).
+
+		Not tested live: server-generated coin command, checked against its source.
+
+		**Parameters**
+		- chatId : ID of the chat.
+		- language : ``"es"``, ``"en"``, ``"pt"`` or ``"fr"`` (optional).
+		"""
+		return self.send_message(chatId, "/coin", diceLanguage=language)

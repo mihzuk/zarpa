@@ -66,3 +66,28 @@ class PruebasCobertura(unittest.TestCase):
         self.assertIn("/x{}/s/blog/{}", rutas)
         self.assertIn("/g/s/blog/{}", rutas)  #las de comunidad también valen en global (get_global_client)
         self.assertGreater(len(rutas), 200)
+
+    def test_rutas_dinamicas_thank(self):
+        con_thank = '''
+_KINDS = {
+    "chat/thread": ("Chats", "hostId"),
+    "blog": ("Blogs", "authorId"),
+}
+chats.add_api_route(
+    f"{_prefix}{_kind}/{{objectId}}/{_scope}/tipped-users/{{tipper}}/thank",
+    _thank_route,
+    methods=["POST"],
+)
+'''
+        rutas = cobertura.rutas_del_servidor({"chats.py": con_thank})
+        self.assertIn(("POST", "/x{}/s/chat/thread/{}/tipping/tipped-users/{}/thank"), rutas)
+        self.assertIn(("POST", "/g/s/blog/{}/g-tipping/tipped-users/{}/thank"), rutas)
+        self.assertEqual(len(rutas), 8)
+        sin_kinds = '''
+chats.add_api_route(
+    f"{_prefix}{_kind}/{{objectId}}/{_scope}/tipped-users/{{tipper}}/thank",
+    _thank_route,
+    methods=["POST"],
+)
+'''
+        self.assertEqual(cobertura.rutas_del_servidor({"chats.py": sin_kinds}), set())
