@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.19.0](https://github.com/mihzuk/zarpa/compare/v0.18.0...v0.19.0) (2026-12-23)
+
+
+### Novedades
+
+* agradecer propinas, detalle de live-layer, dados y extensiones de chat ([384dfcd](https://github.com/mihzuk/zarpa/commit/384dfcd124de6703fe5117e47352c16708fdf9f0))
+* agradecer propinas, detalle de live-layer, dados y extensiones de chat ([d786128](https://github.com/mihzuk/zarpa/commit/d78612808fce216203fff8b0796c5d6319f1e60e))
+
 ## [0.18.0](https://github.com/mihzuk/zarpa/compare/v0.17.0...v0.18.0) (2026-12-23)
 
 
