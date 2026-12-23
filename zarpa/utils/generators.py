@@ -6,8 +6,8 @@ from time import timezone as tz_raw
 from time import time as timestamp
 from random import choice
 from hashlib import sha1
+import json
 from os import urandom
-from orjson import dumps
 from uuid import uuid4
 from hmac import new
 import re
@@ -22,6 +22,11 @@ from zarpa.utils.constants import (
 )
 
 import time
+
+
+def json_dumps(data: Any) -> bytes:
+    """Serialize JSON compactly as UTF-8 bytes."""
+    return json.dumps(data, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 class WSIdGenerator:
@@ -71,7 +76,7 @@ class Generator:
     @staticmethod
     def signature(data: str | bytes | dict[str, Any]) -> str:
         data = data.encode("utf-8") if isinstance(data, str) else data
-        return Generator.bytes_to_b64(PREFIX + new(SIG_KEY, dumps(data) if isinstance(data, dict) else data, sha1).digest())
+        return Generator.bytes_to_b64(PREFIX + new(SIG_KEY, json_dumps(data) if isinstance(data, dict) else data, sha1).digest())
 
     @staticmethod
     def update_deviceId(device: str) -> str:

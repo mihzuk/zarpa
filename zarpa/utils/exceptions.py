@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from orjson import JSONDecodeError
+from json import JSONDecodeError
 
 from typing import Any, TYPE_CHECKING
 

@@ -3,13 +3,13 @@ from __future__ import annotations
 import ssl
 import websocket
 from time import sleep
-from orjson import loads, dumps
+from json import loads
 
 from threading import Thread
 from typing import Any
 
 from zarpa.utils.network import NETWORK_ERRORS, connection_failed
-from zarpa.utils.generators import Generator, WSIdGenerator
+from zarpa.utils.generators import Generator, WSIdGenerator, json_dumps
 from zarpa.utils.constants import ws_url, ws_ping_time, ws_reconnect_time
 from zarpa.utils import log
 from zarpa.ws.handler import MessageHandler
@@ -36,7 +36,7 @@ class Socket(MessageHandler, SocketActions):
 		self.active = False
 		self.socket_thread: Thread | None = None
 		self.ping_thread: Thread | None = None
-		self.ping_payload = dumps({"t": 116, "o": {"threadChannelUserInfoList": []}}).decode()
+		self.ping_payload = json_dumps({"t": 116, "o": {"threadChannelUserInfoList": []}}).decode()
 		self.reconnect_thread: Thread | None = None
 		websocket.enableTrace(self.socket_trace)
 		self._id_gen = WSIdGenerator()
@@ -108,7 +108,7 @@ class Socket(MessageHandler, SocketActions):
 		if not self.active or self.socket is None:
 			log.debug("[WS] Socket no started")
 			return
-		data = dumps(dict(t=req_t, **kwargs))
+		data = json_dumps(dict(t=req_t, **kwargs))
 		log.debug(f"[WS] Sending Data : {data.decode()}")
 		try:return self.socket.send(data)
 		except websocket._exceptions.WebSocketConnectionClosedException:

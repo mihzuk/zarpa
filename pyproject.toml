@@ -34,7 +34,6 @@ dependencies = [
     "aiohttp-socks>=0.9",
     "colorama>=0.4.6",
     "httpx[socks]>=0.27",
-    "orjson>=3.10",
     "websocket-client>=1.8",
 ]
 
