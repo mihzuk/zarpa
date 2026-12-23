@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zarpa"
-version = "0.17.0"
+version = "0.18.0"
 description = "Librería de Python para crear bots de AltAmino (API, chat y websocket, síncrona y asíncrona) y de Anarchy."
 readme = "README.md"
 license = "MIT"
