@@ -380,6 +380,30 @@ class CommunityBlogsModule(SyncBaseClass):
 		"""
 		return [resp.Tipper(x) for x in ((self.req.make_request("GET", f"/x{self.comId}/s/item/{wikiId}/tipping/tipped-users-summary?start={start}&size={size}")).json()).get("tippedUserList") or []]
 
+	def thank_blog_tipper(self, blogId: str, userId: str) -> dict[str, Any]:
+		"""
+		Thank someone who gave coins to a blog (author only; marks ``lastThankedTime``).
+
+		Not tested live: dynamic route of the server, checked against its source.
+
+		**Parameters**
+		- blogId : ID of the Blog.
+		- userId : ID of the user who tipped.
+		"""
+		return (self.req.make_request("POST", f"/x{self.comId}/s/blog/{blogId}/tipping/tipped-users/{userId}/thank")).json()
+
+	def thank_wiki_tipper(self, wikiId: str, userId: str) -> dict[str, Any]:
+		"""
+		Thank someone who gave coins to a wiki entry (author only; marks ``lastThankedTime``).
+
+		Not tested live: dynamic route of the server, checked against its source.
+
+		**Parameters**
+		- wikiId : ID of the wiki entry.
+		- userId : ID of the user who tipped.
+		"""
+		return (self.req.make_request("POST", f"/x{self.comId}/s/item/{wikiId}/tipping/tipped-users/{userId}/thank")).json()
+
 	def search_blogs(self, query: str, start: int = 0, size: int = 25) -> list[resp.Blog]:
 		"""
 		Search posts of the community by text (tested live).

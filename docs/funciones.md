@@ -122,15 +122,18 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_chat_invitations` | Los chats a los que invitaron a la cuenta y aún no ha entrado, de todas las comunidades. |
 | `get_chat` / `get_chat_users` | Un chat y sus miembros. |
 | `join_chat` / `leave_chat` | Entrar o salir. |
-| `send_message` / `send_sticker` / `send_media` | Mandar texto, sticker o un archivo. |
+| `send_message` / `send_sticker` / `send_media` | Mandar texto (con `extensions` y `diceLanguage`), sticker o un archivo. |
+| `roll_dice` / `flip_coin` | Tirar un dado o lanzar una moneda con el generador del servidor. |
+| `thank_chat_tipper` | Agradecer a quien dio monedas a un chat global (anfitrión). |
 | `get_reaction_users` / `set_chat_tipping` / `claim_chat_host` / `ring_to_call` / `can_invite_to_chat` / `get_view_once_state` / `get_chat_category` | Lo mismo que en una comunidad (ver Chats), en los chats globales. |
 
 ## Chats (Comunidad)
 
 | Función | Qué hace |
 |---|---|
-| `send_message` | Mandar un texto, con respuesta (`replyId`) y menciones (`mentionUserIds`). |
-| `send_image` | Una imagen (bytes) con un texto en el mismo mensaje. |
+| `send_message` | Mandar un texto, con respuesta (`replyId`), menciones (`mentionUserIds`), `extensions` y `diceLanguage`. |
+| `send_image` | Una imagen (bytes) con un texto en el mismo mensaje, `spoiler`, `album` y `extensions`. |
+| `roll_dice` / `flip_coin` | Tirar un dado o lanzar una moneda con el generador del servidor (`/d{n}`, `/coin`). |
 | `send_voice` | Una nota de voz (AAC en bytes). |
 | `send_sticker` / `send_media` | Un sticker o un archivo abierto. |
 | `get_chat_messages` | Los últimos mensajes de un chat (los borrados salen con otro tipo y sin texto). |
@@ -159,7 +162,7 @@ Los chats fuera de las comunidades (los de la portada global).
 | `get_co_hosts` | Los coanfitriones de un chat (solo los ve el anfitrión). |
 | `set_members_can_invite` | Dejar o no que los miembros inviten a otros. |
 | `get_chat_tips` | Las monedas que ha recibido un chat. |
-| `tip_chat` / `get_chat_tippers` | Dar monedas (donar, dar propina) a un chat (van al anfitrión, de 1 a 500) y quién se las ha dado. |
+| `tip_chat` / `get_chat_tippers` / `thank_chat_tipper` | Dar monedas (donar, dar propina) a un chat (van al anfitrión, de 1 a 500), ver quién se las ha dado y agradecerle. |
 | `get_chat_reputation` | La reputación ganada en las llamadas de un chat. |
 | `transfer_host` / `accept_host` | Pasar el chat a otra persona o aceptar que te lo pasen. |
 | `get_reaction_users` | Quién reaccionó a un mensaje (o con una reacción concreta). |
@@ -207,8 +210,8 @@ Los chats fuera de las comunidades (los de la portada global).
 | `add_poll_option` / `get_my_poll_votes` | Añadir una respuesta a una encuesta (la cuenta la vota) y en cuáles ha votado la cuenta. |
 | `create_quiz` / `answer_quiz` | Publicar un quiz (preguntas, respuestas y la correcta) y responder uno: devuelve la nota. |
 | `get_quiz_ranking` / `get_best_quizzes` / `get_trending_quizzes` | El ranking de un quiz, los mejores elegidos por el staff y los más jugados. |
-| `tip_blog` / `get_blog_tippers` | Dar monedas (donar, dar propina) a un blog y ver quién le ha dado. |
-| `tip_wiki` / `get_wiki_tippers` | Dar monedas (donar, dar propina) a una wiki y ver quién le ha dado. |
+| `tip_blog` / `get_blog_tippers` / `thank_blog_tipper` | Dar monedas (donar, dar propina) a un blog, ver quién le ha dado y agradecerle. |
+| `tip_wiki` / `get_wiki_tippers` / `thank_wiki_tipper` | Dar monedas (donar, dar propina) a una wiki, ver quién le ha dado y agradecerle. |
 | `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Reacciones con emoji o sticker en un blog (la app aún no las muestra). |
 | `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Guardar blogs y wikis en los marcadores de la cuenta, quitarlos y listarlos. |
 | `set_blog_categories` | Elegir las categorías de un blog (el autor o el staff). |
@@ -247,6 +250,7 @@ Los chats fuera de las comunidades (los de la portada global).
 |---|---|
 | `check_in` / `play_lottery` | El check-in diario y su lotería (con el cliente global, la recompensa diaria). |
 | `get_leaderboard` | El ranking (día, semana, reputación...). |
+| `get_live_layer_detail` | Listado en directo detallado por tipo (`pages`, `blogs`, `quizzes`, `polls`, `commenting-blogs`, `voting-blogs`, `public-chats`, `public-live-chats`, `public-vv-chats`, `public-watching-videos`). |
 | `get_notices` / `accept_notice` | Los avisos del staff para la cuenta y aceptarlos (por ejemplo, ser curador). |
 | `get_notifications_page` | Las notificaciones de la cuenta (me gusta, comentarios, seguidores...), por páginas. |
 | `mark_notifications_read` | Marcar todas las notificaciones como leídas. |

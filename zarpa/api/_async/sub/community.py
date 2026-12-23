@@ -11,6 +11,19 @@ from zarpa.utils.media import read_media
 from zarpa.utils.pagination import Page
 from urllib.parse import quote
 
+_LIVE_LAYER_KINDS = (
+	"pages",
+	"blogs",
+	"quizzes",
+	"polls",
+	"commenting-blogs",
+	"voting-blogs",
+	"public-chats",
+	"public-live-chats",
+	"public-vv-chats",
+	"public-watching-videos",
+)
+
 
 class CommunityModule(AsyncBaseClass):
 	comId: str | int | None
@@ -158,6 +171,27 @@ class CommunityModule(AsyncBaseClass):
 		``topic`` (tested live).
 		"""
 		return [resp.LiveLayer(x) for x in (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/live-layer/homepage?v=2")).json()).get("liveLayerList") or []]
+
+	async def get_live_layer_detail(self, kind: str, start: int = 0, size: int = 20, pageToken: str | None = None, comId: str | int | None = None) -> dict[str, Any]:
+		"""
+		Detailed live-layer list for what people are doing right now.
+
+		Not tested live: checked against the server source (``routers/live_detail.py``).
+
+		**Parameters**
+		- kind : ``"pages"``, ``"blogs"``, ``"quizzes"``, ``"polls"``, ``"commenting-blogs"``,
+		  ``"voting-blogs"``, ``"public-chats"``, ``"public-live-chats"``, ``"public-vv-chats"``
+		  or ``"public-watching-videos"``.
+		- start : Where to start the list.
+		- size : Size of the list.
+		- pageToken : Token of the next page.
+		- comId : Community ID (optional).
+		"""
+		if kind not in _LIVE_LAYER_KINDS:
+			raise exceptions.WrongType(f"Unknown live-layer kind: {kind!r}")
+		url = f"/x{comId or self.comId}/s/live-layer/{kind}?start={start}&size={size}"
+		if pageToken: url += f"&pageToken={quote(pageToken, safe='')}"
+		return await (await self.req.make_async_request("GET", url)).json()
 
 	async def get_shared_folders(self, start: int = 0, size: int = 25, comId: str | int | None = None) -> list[resp.SharedFolder]:
 		"""

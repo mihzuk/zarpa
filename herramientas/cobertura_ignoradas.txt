@@ -135,6 +135,12 @@ GET /g/s/item/{}/g-tipping/tipped-users  #lo mismo que get_wiki_tippers
 GET /x{}/s/item/{}/g-tipping/tipped-users  #lo mismo que get_wiki_tippers
 GET /g/s/chat/thread/{}/g-tipping/tipped-users  #lo mismo que get_chat_tippers
 GET /x{}/s/chat/thread/{}/g-tipping/tipped-users  #lo mismo que get_chat_tippers
+POST /g/s/blog/{}/g-tipping/tipped-users/{}/thank  #lo mismo que thank_blog_tipper
+POST /x{}/s/blog/{}/g-tipping/tipped-users/{}/thank  #lo mismo que thank_blog_tipper
+POST /g/s/item/{}/g-tipping/tipped-users/{}/thank  #lo mismo que thank_wiki_tipper
+POST /x{}/s/item/{}/g-tipping/tipped-users/{}/thank  #lo mismo que thank_wiki_tipper
+POST /g/s/chat/thread/{}/g-tipping/tipped-users/{}/thank  #lo mismo que thank_chat_tipper
+POST /x{}/s/chat/thread/{}/g-tipping/tipped-users/{}/thank  #lo mismo que thank_chat_tipper
 GET /g/s/topic/{}/feed/story/{}  #lo mismo que get_global_stories
 GET /x{}/s/account/recent-visitors  #lo mismo que get_recent_visitors (es de la cuenta)
 GET /x{}/s/user-profile/me/card-color/options  #lo mismo que get_card_color_options

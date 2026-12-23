@@ -130,7 +130,7 @@ await client.approve_speaker(chat_id, com_id, user_id)
 
 ## Hecha para durar
 
-- **Todas las rutas de AltAmino que un bot puede usar** (446 de 446), comprobadas contra el código
+- **Todas las rutas de AltAmino que un bot puede usar** (601 de 601), comprobadas contra el código
   de su servidor y su app con [`herramientas/cobertura.py`](https://github.com/mihzuk/zarpa/blob/main/herramientas/cobertura.py).
 - **Pruebas en cada línea**: el 100 % del código pasa por las pruebas, en Python 3.11 a 3.14 y en
   Windows y Linux. Las funciones nuevas se prueban además en vivo contra AltAmino.

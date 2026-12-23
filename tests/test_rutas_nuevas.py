@@ -9,6 +9,7 @@ from zarpa.api._async.sub.adm import CommunityAdminModule
 from zarpa.api._async.sub.altacm import AltACMModule
 from zarpa.api._async.sub.blogs import CommunityBlogsModule
 from zarpa.api._async.sub.chats import CommunityChatsModule
+from zarpa.api._async.sub.community import CommunityModule
 from zarpa.api._async.users import GlobalUsersModule
 from zarpa.utils import exceptions
 
@@ -60,6 +61,10 @@ CASOS = [
     (CommunityBlogsModule, lambda m: m.get_blog_feed(), "GET", "/x123/s/feed/blog?start=0&size=25", None),
     (CommunityBlogsModule, lambda m: m.get_following_blogs(), "GET", "/x123/s/feed/blog-following?start=0&size=25", None),
     (CommunityBlogsModule, lambda m: m.vote_story_poll("s1", "o1"), "POST", "/x123/s/scene/s1/poll/option/o1/vote", None),
+    (CommunityBlogsModule, lambda m: m.thank_blog_tipper("b1", "u1"), "POST", "/x123/s/blog/b1/tipping/tipped-users/u1/thank", None),
+    (CommunityBlogsModule, lambda m: m.thank_wiki_tipper("w1", "u1"), "POST", "/x123/s/item/w1/tipping/tipped-users/u1/thank", None),
+    (CommunityModule, lambda m: m.get_live_layer_detail("public-live-chats"), "GET", "/x123/s/live-layer/public-live-chats?start=0&size=20", None),
+    (CommunityModule, lambda m: m.get_live_layer_detail("public-vv-chats", 10, 5, "tok 1", 99), "GET", "/x99/s/live-layer/public-vv-chats?start=10&size=5&pageToken=tok%201", None),
     #moderación
     (CommunityAdminModule, lambda m: m.approve_join_request("r1"), "POST", "/x123/s/community/membership-request/r1/approve", None),
     (CommunityAdminModule, lambda m: m.reject_join_request("r1"), "POST", "/x123/s/community/membership-request/r1/reject", None),
@@ -103,6 +108,11 @@ def chats(clase, prefijo):
         (clase, lambda m: m.can_invite_to_chat("u1"), "GET", f"{prefijo}/user-profile/yo/chat-invite-check/u1", None),
         (clase, lambda m: m.get_view_once_state("v1"), "GET", f"{prefijo}/chat/view-once/v1", None),
         (clase, lambda m: m.get_chat_category("k1", "es"), "GET", f"{prefijo}/chat/thread/explore/categories/k1?language=es&start=0&size=20", None),
+        (clase, lambda m: m.thank_chat_tipper("c1", "u1"), "POST", f"{prefijo}/chat/thread/c1/tipping/tipped-users/u1/thank", None),
+        (clase, lambda m: m.roll_dice("c1", 20, "es"), "POST", f"{prefijo}/chat/thread/c1/message", {"content": "/d20", "altaminoDiceLanguage": "es"}),
+        (clase, lambda m: m.flip_coin("c1", "en"), "POST", f"{prefijo}/chat/thread/c1/message", {"content": "/coin", "altaminoDiceLanguage": "en"}),
+        (clase, lambda m: m.send_message("c1", "hola", mentionUserIds=["u1"], extensions={"custom": 1}, diceLanguage="es"), "POST", f"{prefijo}/chat/thread/c1/message", {"content": "hola", "altaminoDiceLanguage": "es", "extensions": {"custom": 1, "mentionedArray": [{"uid": "u1"}]}}),
+        (clase, lambda m: m.send_message("c1", "hola", extensions={"altaminoPersona": {"personaId": "p1"}}), "POST", f"{prefijo}/chat/thread/c1/message", {"content": "hola", "extensions": {"altaminoPersona": {"personaId": "p1"}}}),
     ]
 
 
@@ -204,6 +214,21 @@ class PruebasRespuestasDeSiONo(unittest.TestCase):
         for ch in ambos(CommunityChatsModule):
             with self.assertRaises(exceptions.InvalidSession):
                 hacer(que_falle(ch, exceptions.InvalidSession).can_invite_to_chat("u1"))
+
+    def test_live_layer_detail_tipo_invalido(self):
+        for com in ambos(CommunityModule):
+            with self.assertRaises(exceptions.WrongType):
+                hacer(com.get_live_layer_detail("no-existe"))
+
+    def test_send_image_spoiler_y_album(self):
+        album = {"id": "11111111-1111-1111-1111-111111111111", "index": 0, "size": 2}
+        for ch in ambos(CommunityChatsModule, {"message": {"messageId": "m1"}}):
+            hacer(ch.send_image("c1", b"jpg", "hola", mentionUserIds=["u1"], spoiler=True, album=album, extensions={"extra": "ok"}))
+            metodo, ruta, datos = ch.req.llamadas[-1]
+            self.assertEqual((metodo, ruta), ("POST", "/x123/s/chat/thread/c1/message"))
+            self.assertEqual(datos["extensions"], {"extra": "ok", "mentionedArray": [{"uid": "u1"}], "altaminoSpoiler": True, "altaminoAlbum": album})
+            hacer(ch.send_image("c1", b"jpg"))
+            self.assertNotIn("extensions", ch.req.llamadas[-1][2])
 
 
 if __name__ == "__main__":

@@ -122,15 +122,18 @@ The chats outside the communities (the ones on the global home).
 | `get_chat_invitations` | The chats the account was invited to and hasn't joined yet, in every community. |
 | `get_chat` / `get_chat_users` | A chat and its members. |
 | `join_chat` / `leave_chat` | Join or leave. |
-| `send_message` / `send_sticker` / `send_media` | Send text, a sticker or a file. |
+| `send_message` / `send_sticker` / `send_media` | Send text (with `extensions` and `diceLanguage`), a sticker or a file. |
+| `roll_dice` / `flip_coin` | Roll a die or flip a coin using the server generator. |
+| `thank_chat_tipper` | Thank someone who gave coins to a global chat (host only). |
 | `get_reaction_users` / `set_chat_tipping` / `claim_chat_host` / `ring_to_call` / `can_invite_to_chat` / `get_view_once_state` / `get_chat_category` | The same as in a community (see Chats), in global chats. |
 
 ## Chats (Community)
 
 | Function | What it does |
 |---|---|
-| `send_message` | Send a text, with a reply (`replyId`) and mentions (`mentionUserIds`). |
-| `send_image` | An image (bytes) with a text in the same message. |
+| `send_message` | Send a text, with a reply (`replyId`), mentions (`mentionUserIds`), `extensions` and `diceLanguage`. |
+| `send_image` | An image (bytes) with a text in the same message, `spoiler`, `album` and `extensions`. |
+| `roll_dice` / `flip_coin` | Roll a die or flip a coin using the server generator (`/d{n}`, `/coin`). |
 | `send_voice` | A voice note (AAC in bytes). |
 | `send_sticker` / `send_media` | A sticker or an open file. |
 | `get_chat_messages` | A chat's latest messages (deleted ones come with another type and no text). |
@@ -159,7 +162,7 @@ The chats outside the communities (the ones on the global home).
 | `get_co_hosts` | A chat's co-hosts (only the host sees them). |
 | `set_members_can_invite` | Let members invite others, or not. |
 | `get_chat_tips` | The coins a chat has received. |
-| `tip_chat` / `get_chat_tippers` | Give coins (donate, tip) to a chat (they go to the host, 1 to 500) and who gave them. |
+| `tip_chat` / `get_chat_tippers` / `thank_chat_tipper` | Give coins (donate, tip) to a chat (they go to the host, 1 to 500), see who gave them and thank them. |
 | `get_chat_reputation` | The reputation earned in a chat's calls. |
 | `transfer_host` / `accept_host` | Hand the chat over to someone else or accept it being handed to you. |
 | `get_reaction_users` | Who reacted to a message (or with one reaction). |
@@ -207,8 +210,8 @@ The chats outside the communities (the ones on the global home).
 | `add_poll_option` / `get_my_poll_votes` | Add an answer to a poll (the account votes it) and which ones the account voted in. |
 | `create_quiz` / `answer_quiz` | Post a quiz (questions, answers and the right one) and answer one: returns the score. |
 | `get_quiz_ranking` / `get_best_quizzes` / `get_trending_quizzes` | A quiz's ranking, the best ones picked by the staff and the most played. |
-| `tip_blog` / `get_blog_tippers` | Give coins (donate, tip) to a blog and see who gave it some. |
-| `tip_wiki` / `get_wiki_tippers` | Give coins (donate, tip) to a wiki and see who gave it some. |
+| `tip_blog` / `get_blog_tippers` / `thank_blog_tipper` | Give coins (donate, tip) to a blog, see who gave it some and thank them. |
+| `tip_wiki` / `get_wiki_tippers` / `thank_wiki_tipper` | Give coins (donate, tip) to a wiki, see who gave it some and thank them. |
 | `get_blog_reactions` / `add_blog_reaction` / `remove_blog_reaction` | Emoji or sticker reactions on a blog (the app doesn't show them yet). |
 | `add_bookmark` / `remove_bookmark` / `get_bookmarks` | Save blogs and wikis in the account's bookmarks, remove them and list them. |
 | `set_blog_categories` | Choose a blog's categories (the author or the staff). |
@@ -247,6 +250,7 @@ The chats outside the communities (the ones on the global home).
 |---|---|
 | `check_in` / `play_lottery` | The daily check-in and its lottery (with the global client, the daily reward). |
 | `get_leaderboard` | The ranking (day, week, reputation...). |
+| `get_live_layer_detail` | Detailed live-layer list by kind (`pages`, `blogs`, `quizzes`, `polls`, `commenting-blogs`, `voting-blogs`, `public-chats`, `public-live-chats`, `public-vv-chats`, `public-watching-videos`). |
 | `get_notices` / `accept_notice` | The staff's notices for the account and accepting them (for example, becoming a curator). |
 | `get_notifications_page` | The account's notifications (likes, comments, followers...), by pages. |
 | `mark_notifications_read` | Mark all notifications as read. |

@@ -29,6 +29,9 @@ DE_LA_APP = Path(__file__).resolve().parent / "cobertura_app.txt"
 DESCARGA = "https://codeload.github.com/altamino/api/tar.gz/refs/heads/{rama}"
 
 _DECORADOR = re.compile(r"@\w+\.(get|post|put|delete|patch)\(\s*\"([^\"]+)\"", re.S)
+_THANK_KINDS = re.compile(r"_KINDS\s*=\s*\{(.*?)\}", re.S)
+_THANK_KEY = re.compile(r'"([a-z/]+)"\s*:')
+_THANK_ROUTE = re.compile(r"add_api_route\(\s*f\"\{_prefix\}\{_kind\}/\{\{objectId\}\}/\{_scope\}/tipped-users/\{\{tipper\}\}/thank\"", re.S)
 _CADENA = re.compile(r"f?\"(/(?:g|x|altacm)[^\"]*)\"")
 _LLAVES = re.compile(r"\{[^{}]*\}")
 
@@ -38,12 +41,28 @@ def normalizar(ruta: str) -> str:
 	return _LLAVES.sub("{}", ruta.split("?", 1)[0]).rstrip("/") or "/"
 
 
+def _rutas_dinamicas_thank(texto: str) -> set[tuple[str, str]]:
+	"""Detecta las rutas dinámicas de agradecimiento de propinas en routers/chats.py."""
+	if not _THANK_ROUTE.search(texto):
+		return set()
+	bloque = _THANK_KINDS.search(texto)
+	if not bloque:
+		return set()
+	salida = set()
+	for tipo in _THANK_KEY.findall(bloque.group(1)):
+		for ambito in ("tipping", "g-tipping"):
+			for prefijo in ("/x{}/s/", "/g/s/"):
+				salida.add(("POST", f"{prefijo}{tipo}/{{}}/{ambito}/tipped-users/{{}}/thank"))
+	return salida
+
+
 def rutas_del_servidor(archivos: dict[str, str]) -> set[tuple[str, str]]:
 	"""(MÉTODO, ruta) de los routers del servidor, a partir del texto de cada archivo."""
 	rutas = set()
 	for texto in archivos.values():
 		for metodo, ruta in _DECORADOR.findall(texto):
 			rutas.add((metodo.upper(), normalizar(ruta)))
+		rutas |= _rutas_dinamicas_thank(texto)
 	return rutas
 
 
