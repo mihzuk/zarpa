@@ -3,7 +3,7 @@ from __future__ import annotations
 from aiohttp import ClientSession
 from httpx import Client
 
-from orjson import loads, dumps
+from json import loads
 from re import compile
 from asyncio import AbstractEventLoop, Lock, get_running_loop, sleep as asleep
 from threading import Lock as ThreadLock
@@ -12,7 +12,7 @@ from typing import Any, Callable
 
 from zarpa.objects.args import ProxyConfig, ProxyPool, ProxyUsage, ProxyConnector, ProxyType
 from zarpa.utils import log
-from zarpa.utils.generators import Generator
+from zarpa.utils.generators import Generator, json_dumps
 from zarpa.utils.constants import BASIC_HEADERS, api_url
 from zarpa.utils import exceptions
 from zarpa.utils.exceptions import checkAsyncException, checkException
@@ -332,7 +332,7 @@ class Requester:
 		if isinstance(body, dict):
 			body["timestamp"] = Generator.reqtime()
 
-		data = dumps(body) if isinstance(body, dict) else body
+		data = json_dumps(body) if isinstance(body, dict) else body
 		req_headers = self.build_headers(data, headers)
 		url = f"{api or api_url}{endpoint or ''}"
 
@@ -424,7 +424,7 @@ class Requester:
 		if isinstance(body, dict):
 			body["timestamp"] = Generator.reqtime()
 
-		data = dumps(body) if isinstance(body, dict) else body
+		data = json_dumps(body) if isinstance(body, dict) else body
 		req_headers = self.build_headers(data, headers)
 		url = f"{api or api_url}{endpoint or ''}"
 

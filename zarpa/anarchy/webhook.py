@@ -8,10 +8,9 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import time
 from collections.abc import Mapping
-
-import orjson
 
 from zarpa.anarchy.objects import Event
 
@@ -57,8 +56,8 @@ def verify_webhook(raw_body: bytes | str, headers: Mapping[str, str], secret: st
 	if len(firma) != len(esperada) or not hmac.compare_digest(firma, esperada):
 		return None
 	try:
-		datos = orjson.loads(raw_body)
-	except orjson.JSONDecodeError:
+		datos = json.loads(raw_body)
+	except (json.JSONDecodeError, UnicodeDecodeError):
 		return None
 	return Event.from_dict(datos)
 

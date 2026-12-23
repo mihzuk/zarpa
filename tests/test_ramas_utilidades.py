@@ -192,14 +192,14 @@ class PruebasUtilidades(unittest.TestCase):
 
 class PruebasRespuestaNoJson(unittest.IsolatedAsyncioTestCase):
     async def test_error_que_no_es_json(self):
-        import orjson
+        import json
 
         class Respuesta:
             status = 502
             request = None
 
             async def json(self):
-                return orjson.loads("<html>")
+                return json.loads("<html>")
 
             async def text(self):
                 return "<html>Bad gateway</html>"

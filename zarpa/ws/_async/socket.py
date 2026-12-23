@@ -10,7 +10,7 @@ from aiohttp import (
 )
 from asyncio import create_task, CancelledError
 from asyncio import sleep as asleep
-from orjson import loads
+from json import loads
 import asyncio
 from typing import Any
 

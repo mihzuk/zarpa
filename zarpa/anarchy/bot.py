@@ -6,6 +6,7 @@ pública) o por webhook (``zarpa.anarchy.verify_webhook``). Asíncrono, sobre ht
 from __future__ import annotations
 
 import asyncio
+import json
 import random
 import time
 import uuid
@@ -17,7 +18,6 @@ from typing import Any, TypeVar
 from urllib.parse import quote
 
 import httpx
-import orjson
 
 from zarpa.anarchy.errors import AnarchyError
 from zarpa.anarchy.objects import Button, Embed, Event, LiveGrant, LiveRoom, Me, Message, Thread
@@ -168,8 +168,8 @@ class AnarchyBot:
 				await self._sleep(intento)
 				continue
 			try:
-				datos = orjson.loads(respuesta.content) if respuesta.content else {}
-			except orjson.JSONDecodeError:
+				datos = json.loads(respuesta.content) if respuesta.content else {}
+			except (json.JSONDecodeError, UnicodeDecodeError):
 				datos = {"anarchy:message": respuesta.text[:200]}
 			if not isinstance(datos, dict):
 				datos = {}
